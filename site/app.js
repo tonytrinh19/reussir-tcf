@@ -7984,6 +7984,18 @@
         <div class="history-entries">${items.map(card).join("")}</div></details>`;
     }).join("");
   }
+  const historyFormats = [["all", "Tous les formats"], ["exercise", "Exercices"], ["exam", "Examens blancs"]];
+  const historyPeriods = [["all", "Toutes les dates"], ["7", "7 derniers jours"], ["30", "30 derniers jours"]];
+  function activeHistoryFilters() {
+    const { filter, type, period, query } = ui.hist;
+    const label = (options, value) => options.find(([key]) => key === value)?.[1];
+    return [
+      ["filter", filter !== "all" && (filter === "comp" ? "Compréhension" : label(H_FILTERS, filter))],
+      ["type", type !== "all" && label(historyFormats, type)],
+      ["period", period !== "all" && label(historyPeriods, period)],
+      ["query", query.trim() && `« ${query.trim()} »`],
+    ].filter(([, text]) => text);
+  }
   function historyList() {
     const today = todayStr();
     const since = ["7", "30"].includes(ui.hist.period) ? addDays(today, 1 - Number(ui.hist.period)) : "";
@@ -7992,11 +8004,14 @@
     const ips = unfinished().filter(matches);
     const retakes = retakeIds();
     const pending = ui.hist.status === "pending", shown = all.slice(0, ui.hist.limit), count = pending ? ips.length : all.length;
-    return `<div class="results-status" role="group" aria-label="État des tentatives">
+    const filters = activeHistoryFilters();
+    const chips = filters.map(([field, text]) => `<button class="result-chip" data-act="h-reset" data-field="${field}"><span class="sr">Retirer le filtre </span><bdi>${esc(text)}</bdi><span aria-hidden="true">×</span></button>`).join("");
+    return `${filters.length ? `<div class="result-filters" role="group" aria-label="Filtres actifs">${chips}${filters.length > 1 ? '<button class="result-reset" data-act="h-reset">Réinitialiser les filtres</button>' : ""}</div>` : ""}
+      <div class="results-status" role="group" aria-label="État des tentatives">
       <button data-act="h-status" data-status="done" aria-pressed="${!pending}">Terminés <span>${all.length}</span></button>
       <button data-act="h-status" data-status="pending" aria-pressed="${pending}">À reprendre <span>${ips.length}</span></button></div>
       <p class="small muted" role="status" aria-live="polite">${count} résultat${count === 1 ? "" : "s"} · du plus récent au plus ancien</p>
-      ${count ? `<div class="results-list">${pending ? historyDays(ips, today, unfinishedCard) : historyDays(shown, today, x => resultCard(x, retakes))}</div>` : `<div class="results-empty">${ico("papers")}<h2>${since || ui.hist.query || ui.hist.filter !== "all" || ui.hist.type !== "all" ? "Aucun résultat avec ces filtres" : pending ? "Tout est à jour" : "Tes résultats commencent ici"}</h2><p>${pending ? "Tes exercices et examens inachevés seront disponibles ici pour les reprendre." : "Retrouve ici tes exercices, tes examens et tes corrections après chaque tentative."}</p><button class="btn sm" data-act="h-reset">Réinitialiser les filtres</button><a class="btn primary sm" href="#comp.co">Choisir un exercice</a></div>`}
+      ${count ? `<div class="results-list">${pending ? historyDays(ips, today, unfinishedCard) : historyDays(shown, today, x => resultCard(x, retakes))}</div>` : `<div class="results-empty">${ico("papers")}<h2>${filters.length ? "Aucun résultat avec ces filtres" : pending ? "Tout est à jour" : "Tes résultats commencent ici"}</h2><p>${filters.length ? "Retire un filtre pour élargir ta recherche." : pending ? "Tes exercices et examens inachevés seront disponibles ici pour les reprendre." : "Retrouve ici tes exercices, tes examens et tes corrections après chaque tentative."}</p>${filters.length ? "" : '<a class="btn primary sm" href="#comp.co">Choisir un exercice</a>'}</div>`}
       ${!pending && all.length > shown.length ? `<button class="btn" data-act="h-more">Voir plus de résultats</button>` : ""}`;
   }
   function historyView(head, tabs) {
@@ -8004,8 +8019,8 @@
       <section class="results-hero"><div><p class="eyebrow">Ton carnet de pratique</p><h2>Mes résultats</h2><p>Reprends un exercice, retrouve une correction et suis tes examens au même endroit.</p></div><span class="results-hero-mark" aria-hidden="true">${ico("papers")}</span></section>
       <section class="results-browser" aria-label="Rechercher dans mes résultats">
         <div class="results-tools"><label class="field">Rechercher<input id="h-query" type="search" data-input="h-query" value="${esc(ui.hist.query || "")}" placeholder="Sujet, examen, date…" aria-controls="results-content"></label>
-          <label class="field">Type de pratique<select id="h-type" data-change="h-type">${[["all", "Tous les formats"], ["exercise", "Exercices"], ["exam", "Examens blancs"]].map(([value, label]) => `<option value="${value}"${(ui.hist.type || "all") === value ? " selected" : ""}>${label}</option>`).join("")}</select></label>
-          <label class="field">Période<select id="h-period" data-change="h-period">${[["all", "Toutes les dates"], ["7", "7 derniers jours"], ["30", "30 derniers jours"]].map(([value, label]) => `<option value="${value}"${ui.hist.period === value ? " selected" : ""}>${label}</option>`).join("")}</select></label></div>
+          <label class="field">Type de pratique<select id="h-type" data-change="h-type">${historyFormats.map(([value, label]) => `<option value="${value}"${(ui.hist.type || "all") === value ? " selected" : ""}>${label}</option>`).join("")}</select></label>
+          <label class="field">Période<select id="h-period" data-change="h-period">${historyPeriods.map(([value, label]) => `<option value="${value}"${ui.hist.period === value ? " selected" : ""}>${label}</option>`).join("")}</select></label></div>
         <div class="results-skills" role="group" aria-label="Compétence">${H_FILTERS.map(([k, l]) => `<button data-act="h-filter" data-f="${k}" aria-pressed="${ui.hist.filter === k}">${l}</button>`).join("")}</div>
         <div id="results-content" class="stack">${historyList()}</div>
       </section></div>`;
@@ -9095,7 +9110,19 @@
     },
     "h-filter": (el) => { ui.hist.filter = el.dataset.f; ui.hist.limit = 30; ui.hist.open = null; document.querySelectorAll("[data-act=h-filter]").forEach(b => b.setAttribute("aria-pressed", b === el)); updateHistoryList(); },
     "h-status": (el) => { ui.hist.status = el.dataset.status; ui.hist.limit = 30; ui.hist.open = null; updateHistoryList(); document.querySelector(`[data-act=h-status][data-status="${ui.hist.status}"]`)?.focus(); },
-    "h-reset": () => { Object.assign(ui.hist, { filter: "all", type: "all", period: "all", query: "", limit: 30, open: null }); render(true); document.getElementById("h-query")?.focus(); },
+    "h-reset": el => {
+      const field = el.dataset.field;
+      const defaults = { filter: "all", type: "all", period: "all", query: "" };
+      if (field && Object.hasOwn(defaults, field)) ui.hist[field] = defaults[field];
+      else Object.assign(ui.hist, defaults);
+      ui.hist.limit = 30;
+      ui.hist.open = null;
+      for (const key of ["query", "type", "period"]) document.getElementById("h-" + key).value = ui.hist[key];
+      document.querySelectorAll("[data-act=h-filter]").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === ui.hist.filter));
+      updateHistoryList();
+      const control = field === "filter" ? document.querySelector('[data-act=h-filter][data-f="all"]') : document.getElementById("h-" + (field || "query"));
+      control?.focus();
+    },
     "h-review": (el) => {
       const x = resultEntries().find(x => x.id === el.dataset.id);
       if (!x) return;

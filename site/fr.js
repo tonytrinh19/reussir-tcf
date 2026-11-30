@@ -1192,6 +1192,7 @@ window.TCF.FR = {
 "Filled: first try": "Rempli : premier essai",
 "Filled: first try · hollow: another try": "Rempli : premier essai · vide : autre essai",
 "Filter by kind": "Filtrer par type",
+"Filtres actifs": "Filtres actifs",
 "Find the missing elisions and type the whole sentence, corrected.": "Trouve les élisions manquantes et tape toute la phrase corrigée.",
 "Find the mistake and type the whole sentence, corrected.": "Trouve l'erreur et tape toute la phrase corrigée.",
 "Find the mistakes": "Relecture",

@@ -17311,6 +17311,15 @@
   ]
  },
  {
+  "id": "4952632563a5",
+  "text": "Filtres actifs",
+  "kind": "exact",
+  "where": "attr:aria-label",
+  "ctx": [
+   "……"
+  ]
+ },
+ {
   "id": "9f6f045724d4",
   "text": "Find the missing elisions and type the whole sentence, corrected.",
   "kind": "exact",
