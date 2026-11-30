@@ -29,7 +29,14 @@
 <div class="titlebar"><h2 id="title"></h2><a id="original" target="_blank" rel="noopener">Lire le document ↗</a></div>
 <div class="layout"><section id="listening" hidden>
 <p class="eyebrow">RÉVISION LIBRE</p><p>Choisis une question, réécoute l’enregistrement et ouvre sa transcription quand tu le souhaites.</p>
-<nav id="questions" aria-label="Questions"></nav><h3 id="question-title" tabindex="-1"></h3>
+<div class="question-guide">
+  <div class="question-progress">
+    <div class="question-tally"><label for="answer-progress">Réponses choisies</label><span id="answer-count" aria-live="polite" aria-atomic="true"></span></div>
+    <progress id="answer-progress" value="0" max="39"></progress>
+  </div>
+  <button id="next-unanswered" type="button">Question sans réponse <span aria-hidden="true">→</span></button>
+  <nav id="questions" aria-label="Questions"></nav>
+</div><h3 id="question-title" tabindex="-1"></h3>
 <img id="picture" hidden alt="">
 <div id="record-player" hidden>
   <span class="turntable" aria-hidden="true"><i class="record"></i><i class="tonearm"></i></span>

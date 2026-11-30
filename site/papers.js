@@ -6,11 +6,32 @@
   const choices = new Map();
   const viewerUrl = (file, page = 1) => `pdf-viewer.html?file=${encodeURIComponent(file)}#page=${page}`;
   const status = (text) => { $("status").textContent = text; };
+  const choiceKey = i => `${current.id}-${i}`;
+  function updateQuestionGuide() {
+    let count = 0;
+    Array.from($("questions").children).forEach((button, i) => {
+      const answered = choices.has(choiceKey(i));
+      if (answered) count++;
+      button.toggleAttribute("data-answered", answered);
+      button.setAttribute("aria-current", String(i === index));
+      button.setAttribute("aria-label", `Question ${i + 1}, ${answered ? "réponse choisie" : "sans réponse"}`);
+    });
+    const tally = `${count} / ${items.length}`;
+    if ($("answer-count").textContent !== tally) $("answer-count").textContent = tally;
+    $("answer-progress").max = items.length;
+    $("answer-progress").value = count;
+    $("next-unanswered").disabled = !items.some((_, i) => i !== index && !choices.has(choiceKey(i)));
+  }
+  function goToQuestion(i) {
+    index = i;
+    showQuestion();
+    $("question-title").focus();
+  }
   function showQuestion() {
     const it = items[index];
     $("audio").pause();
     $("question-title").textContent = `Question ${index + 1} sur ${items.length}`;
-    document.querySelectorAll("#questions button").forEach((b, i) => b.setAttribute("aria-current", String(i === index)));
+    updateQuestionGuide();
     $("document").src = viewerUrl(current.pdf, it.page);
     $("picture").hidden = !it.image;
     if (it.image) { $("picture").src = it.image; $("picture").alt = `Illustration de la question ${index + 1}`; }
@@ -22,8 +43,11 @@
     $("choices").replaceChildren();
     it.options.forEach((text, k) => {
       const label = document.createElement("label"), input = document.createElement("input");
-      input.type = "radio"; input.name = "answer"; input.checked = choices.get(`${current.id}-${index}`) === k;
-      input.addEventListener("change", () => choices.set(`${current.id}-${index}`, k));
+      input.type = "radio"; input.name = "answer"; input.checked = choices.get(choiceKey(index)) === k;
+      input.addEventListener("change", () => {
+        choices.set(choiceKey(index), k);
+        updateQuestionGuide();
+      });
       label.append(input, document.createTextNode(`${"ABCD"[k]}. ${text === "ABCD"[k] ? "" : text}`)); $("choices").append(label);
     });
     $("key").open = false;
@@ -56,8 +80,8 @@
       if (items.length) {
         index = 0; $("questions").replaceChildren();
         items.forEach((it, i) => {
-          const b = document.createElement("button"); b.textContent = i + 1; b.setAttribute("aria-label", `Question ${i + 1}`);
-          b.addEventListener("click", () => { index = i; showQuestion(); $("question-title").focus(); }); $("questions").append(b);
+          const b = document.createElement("button"); b.textContent = i + 1;
+          b.addEventListener("click", () => goToQuestion(i)); $("questions").append(b);
         });
         showQuestion();
       } else $("document").src = viewerUrl(current.pdf);
@@ -75,6 +99,12 @@
   }
   document.querySelectorAll("[data-skill]").forEach(b => b.addEventListener("click", () => { skill = b.dataset.skill; $("search").value = ""; history.replaceState(null, "", `?skill=${skill}`); filter(); }));
   $("search").addEventListener("input", filter); $("paper").addEventListener("change", openPaper);
+  $("next-unanswered").addEventListener("click", () => {
+    for (let step = 1; step < items.length; step++) {
+      const i = (index + step) % items.length;
+      if (!choices.has(choiceKey(i))) { goToQuestion(i); return; }
+    }
+  });
   $("previous").addEventListener("click", () => { if (index > 0) { index--; showQuestion(); } });
   $("next").addEventListener("click", () => { if (index < items.length - 1) { index++; showQuestion(); } });
   // The record follows native playback, including pauses caused by buffering or a source change.
