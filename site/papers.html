@@ -22,11 +22,16 @@
     <span class="collection-name">Production écrite</span>
   </button>
 </nav>
-<section class="picker"><label>Rechercher un sujet<input id="search" type="search" placeholder="Mois, année, numéro…"></label><label>Choisir un sujet<select id="paper"></select></label></section>
-<p id="collection-count" class="small"></p>
+<form class="picker" id="paper-picker" role="search" aria-label="Rechercher dans les annales">
+  <label>Rechercher un sujet<input id="search" type="search" placeholder="Mois, année, numéro…" aria-controls="paper" enterkeyhint="go"></label>
+  <div class="paper-selection"><label>Choisir un sujet<select id="paper" disabled></select></label>
+    <button id="open-paper" type="submit" disabled>Ouvrir <span aria-hidden="true">→</span></button></div>
+</form>
+<div class="picker-feedback"><span id="collection-count" role="status" class="small"></span>
+  <button id="clear-search" type="button" hidden>Effacer la recherche</button></div>
 <p id="status" role="status"></p>
 <section id="content" hidden>
-<div class="titlebar"><h2 id="title"></h2><a id="original" target="_blank" rel="noopener">Lire le document ↗</a></div>
+<div class="titlebar"><h2 id="title" tabindex="-1"></h2><a id="original" target="_blank" rel="noopener">Lire le document ↗</a></div>
 <div class="layout"><section id="listening" hidden>
 <p class="eyebrow">RÉVISION LIBRE</p><p>Choisis une question, réécoute l’enregistrement et ouvre sa transcription quand tu le souhaites.</p>
 <div class="question-guide">

@@ -132,6 +132,13 @@
 }
 #questions button[aria-current=true] { color:var(--paper); background:var(--blue); }
 .answers label:has(input:checked) { background:var(--wash); border-color:var(--blue); }
+.picker { margin-bottom:6px; }
+.picker label { min-width:0; }
+.paper-selection { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:end; min-width:0; }
+#open-paper { align-self:end; background:var(--blue); border-color:var(--blue); color:var(--paper); }
+#open-paper:enabled:hover { text-decoration:underline; text-underline-offset:3px; }
+.picker-feedback { display:flex; align-items:center; flex-wrap:wrap; gap:4px 14px; min-height:32px; }
+#clear-search { padding:5px 2px; color:var(--blue); background:none; border:0; font-size:13px; text-decoration:underline; text-underline-offset:3px; }
 @media (prefers-reduced-motion:no-preference) {
   #answer-progress::-webkit-progress-value { transition:width .2s ease-out; }
   #next-unanswered span { transition:transform .18s ease-out; }

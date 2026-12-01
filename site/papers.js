@@ -59,11 +59,16 @@
     $("transcript").querySelector(".transcript").textContent = it.lines.map(line => line.text).join("\n\n") || "Aucune transcription vérifiée pour cet enregistrement. Le recueil complet est accessible ci-dessous.";
     $("previous").disabled = index === 0; $("next").disabled = index === items.length - 1;
   }
-  async function openPaper() {
+  async function openPaper(focusTitle = false) {
+    const selected = catalog.find(e => e.id === $("paper").value);
+    if (!selected) return;
+    if (selected === current && !$("content").hidden) {
+      if (focusTitle) $("title").focus();
+      return;
+    }
     const token = ++request;
     $("audio").pause(); $("content").hidden = true;
-    current = catalog.find(e => e.id === $("paper").value);
-    if (!current) return;
+    current = selected;
     status("Ouverture du sujet…");
     try {
       items = [];
@@ -86,19 +91,43 @@
         showQuestion();
       } else $("document").src = viewerUrl(current.pdf);
       $("content").hidden = false; status("");
+      if (focusTitle) $("title").focus();
     } catch (_) { if (token === request) status("Impossible d’ouvrir le sujet. Choisis-le à nouveau pour réessayer."); }
   }
-  function filter() {
-    const search = $("search").value.toLocaleLowerCase("fr");
-    const papers = catalog.filter(e => e.skill === skill && e.title.toLocaleLowerCase("fr").includes(search));
-    $("paper").replaceChildren(...papers.map(e => new Option(e.title, e.id)));
-    $("collection-count").textContent = `${papers.length} sujet${papers.length === 1 ? "" : "s"} disponible${papers.length === 1 ? "" : "s"}`;
-    document.querySelectorAll("[data-skill]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.skill === skill)));
-    if (!papers.length) { request++; $("audio").pause(); $("content").hidden = true; status("Aucun sujet trouvé."); }
-    else openPaper();
+  function searchWords(text) {
+    const plain = text.toLocaleLowerCase("fr").normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d");
+    return (plain.match(/\p{L}+|\d+/gu) || []).map(word => word.replace(/^0+(?=\d)/, ""));
   }
-  document.querySelectorAll("[data-skill]").forEach(b => b.addEventListener("click", () => { skill = b.dataset.skill; $("search").value = ""; history.replaceState(null, "", `?skill=${skill}`); filter(); }));
-  $("search").addEventListener("input", filter); $("paper").addEventListener("change", openPaper);
+  function filter() {
+    const query = $("search").value.trim(), terms = searchWords(query);
+    const papers = catalog.filter(paper => {
+      if (paper.skill !== skill) return false;
+      const words = searchWords(paper.title);
+      return terms.every(term => words.some(word => {
+        if (!/^\d+$/.test(term)) return word.includes(term);
+        return word.length === 4 ? word.startsWith(term) : word === term;
+      }));
+    });
+    const picker = $("paper");
+    picker.replaceChildren(...papers.map(paper => new Option(paper.title, paper.id)));
+    if (papers.includes(current)) picker.value = current.id;
+    picker.disabled = $("open-paper").disabled = papers.length === 0;
+    $("clear-search").hidden = !query;
+    const ending = papers.length > 1 ? "s" : "";
+    $("collection-count").textContent = papers.length
+      ? `${papers.length} sujet${ending} ${query ? "trouvé" : "disponible"}${ending}`
+      : "Aucun sujet trouvé.";
+  }
+  function showCollection() {
+    document.querySelectorAll("[data-skill]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.skill === skill)));
+    filter();
+    openPaper();
+  }
+  document.querySelectorAll("[data-skill]").forEach(b => b.addEventListener("click", () => { skill = b.dataset.skill; $("search").value = ""; history.replaceState(null, "", `?skill=${skill}`); showCollection(); }));
+  $("search").addEventListener("input", filter);
+  $("paper").addEventListener("change", () => openPaper());
+  $("paper-picker").addEventListener("submit", event => { event.preventDefault(); openPaper(true); });
+  $("clear-search").addEventListener("click", () => { $("search").value = ""; filter(); $("search").focus(); });
   $("next-unanswered").addEventListener("click", () => {
     for (let step = 1; step < items.length; step++) {
       const i = (index + step) % items.length;
@@ -116,5 +145,5 @@
     });
   }
   $("audio").addEventListener("error", () => { $("missing").textContent = "Impossible de lire cet enregistrement. Recharge le sujet pour réessayer."; });
-  fetch("exam-sources/catalog.json").then(r => { if (!r.ok) throw new Error("catalog_failed"); return r.json(); }).then(data => { catalog = data; if (!["co","eo","ee"].includes(skill)) skill = "co"; filter(); }).catch(() => status("Impossible de charger les annales. Recharge la page pour réessayer."));
+  fetch("exam-sources/catalog.json").then(r => { if (!r.ok) throw new Error("catalog_failed"); return r.json(); }).then(data => { catalog = data; if (!["co","eo","ee"].includes(skill)) skill = "co"; showCollection(); }).catch(() => status("Impossible de charger les annales. Recharge la page pour réessayer."));
 }());
