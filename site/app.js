@@ -6297,12 +6297,15 @@
       return { n: n || Math.min(auto, 6), pos: auto, words, lab: lab || "" };
     });
   }
-  function fxChain(src, mk) {
+  function fxChain(src, mk, recall) {
     const slots = fxChainParse(src);
     return `<div class="fx-chain"${mk("slots")}>${slots.map((s, i) => {
       const arrow = i ? `<span class="fx-arrow" aria-hidden="true">→</span>` : "";
       if (s.verb) return arrow + `<div class="fx-slot verb"><span>${typo(s.text)}</span></div>`;
-      return arrow + `<button type="button" class="fx-slot s${s.n}" data-act="fx-slot" data-n="${s.n}"${s.lab ? ` aria-label="${esc(`${s.pos}: ${s.words.join(" ")}, ${s.lab}`)}"` : ""}><span class="num">${s.pos}</span><span class="chips">${s.words.map((w) => `<span class="chip">${typo(w)}</span>`).join("")}</span>${s.lab ? `<span class="lab">${typo(s.lab)}</span>` : ""}</button>`;
+      const words = `<span class="chips">${s.words.map((w) => `<span class="chip">${typo(w)}</span>`).join("")}</span>${s.lab ? `<span class="lab">${typo(s.lab)}</span>` : ""}`;
+      const action = `data-act="fx-slot" data-n="${s.n}"`;
+      if (recall) return arrow + `<div class="fx-slot s${s.n}"><button type="button" class="num" ${action} aria-label="${esc(`Position ${s.pos}${s.lab ? " · " + s.lab : ""}`)}">${s.pos}</button>${words}</div>`;
+      return arrow + `<button type="button" class="fx-slot s${s.n}" ${action}${s.lab ? ` aria-label="${esc(`${s.pos}: ${s.words.join(" ")}, ${s.lab}`)}"` : ""}><span class="num">${s.pos}</span>${words}</button>`;
     }).join("")}</div>`;
   }
   function fxTable(rows, mk) {
@@ -6344,7 +6347,7 @@
         while (blocks.length && /^<h[23]/.test(blocks[blocks.length - 1])) tail.unshift(blocks.pop());
         endScope();
         blocks = tail;
-        blocks.push(fxChain(t.slice(2), mk));
+        blocks.push(fxChain(t.slice(2), mk, o.recall));
         continue;
       }
       const h = t.match(/^(#{1,2})\s+(.*)$/);
@@ -6381,6 +6384,8 @@
     },
     after(args) {
       if (!args[0]) fxFilter(false);
+      const sheet = document.getElementById("fx-sheet");
+      if (sheet) fxPrepareAnswers(sheet);
       fxPill();
       if (document.getElementById("fx-body")) fxPreview();
     },
@@ -6470,9 +6475,39 @@
     pill.style.transform = `translate(${cur.offsetLeft}px, ${cur.offsetTop}px)`;
     if (first) { void pill.offsetWidth; pill.style.transition = ""; }
   }
+  const fxAnswerTargets = "td:not(:first-child), .chip, mark.hl, .pen-right";
+  let fxRecall = { id: null, body: "", shown: new Set() };
+  function fxSetAnswer(button, shown) {
+    button.setAttribute("aria-expanded", String(shown));
+    if (shown) button.removeAttribute("aria-label");
+    else button.setAttribute("aria-label", `Révéler la réponse ${button.dataset.number}`);
+  }
+  function fxPrepareAnswers(sheet) {
+    const targets = [...sheet.querySelector(".fx-body").querySelectorAll(fxAnswerTargets)]
+      .filter(el => el.textContent.trim() && !el.parentElement.closest(fxAnswerTargets));
+    sheet.querySelector("#fx-mode").hidden = !targets.length;
+    const counter = sheet.querySelector("#fx-answer-count");
+    if (!counter) return;
+    counter.closest(".fx-cacher-tip").hidden = !targets.length;
+    targets.forEach((el, i) => {
+      const button = document.createElement("button"), value = document.createElement("span");
+      button.type = "button";
+      button.className = "fx-answer";
+      button.dataset.act = "fx-answer";
+      button.dataset.number = String(i + 1);
+      value.className = "fx-answer-value";
+      value.append(...el.childNodes);
+      button.append(value);
+      el.append(button);
+      fxSetAnswer(button, fxRecall.shown.has(button.dataset.number));
+    });
+    counter.textContent = `${fxRecall.shown.size} / ${targets.length}`;
+  }
   function fxSheet(f) {
     const tag = fxTagOf(f), [label, icon] = FX_TAGS[tag];
-    const { html, heads } = ficheHTML(fxBody(f), { key: f.id });
+    const body = fxBody(f), recall = ui.fx.cacher;
+    if (!recall || f.id !== fxRecall.id || body !== fxRecall.body) fxRecall = { id: f.id, body, shown: new Set() };
+    const { html, heads } = ficheHTML(body, { key: f.id, recall });
     const topic = f.for && f.for.startsWith("grammar.") ? TOPIC[f.for.split(".")[1]] : null;
     const practise = f.for ? `<a class="btn primary sm" href="#${esc(f.for)}">${ico(topic ? "grammar" : "writing")}S'entraîner : ${esc(topic ? topic.title : fxRouteLabel(f.for).replace(/^Écrit · /, ""))}</a>` : "";
     const restore = f.starter && f.changed ? (ui.confirm === "fx-restore" ? `<button class="btn danger sm" data-act="fx-restore" data-id="${esc(f.id)}">Restore the original</button><button class="btn ghost sm" data-act="confirm-cancel">Keep my edits</button>` : `<button class="btn ghost sm" data-act="confirm" data-key="fx-restore">Restore the original</button>`) : "";
@@ -6487,11 +6522,11 @@
             ${f.en ? `<p class="fx-en">${esc(f.en)}</p>` : ""}
           </div>
           <div class="fx-sheet-acts">
-            <button type="button" class="btn sm${ui.fx.cacher ? " primary" : ""}" data-act="fx-cacher" aria-pressed="${!!ui.fx.cacher}" title="Hide the answers and test yourself">${ui.fx.cacher ? "Tout montrer" : "Cacher"}</button>
+            <button type="button" id="fx-mode" class="btn sm${ui.fx.cacher ? " primary" : ""}" data-act="fx-cacher" aria-pressed="${!!ui.fx.cacher}" title="Hide the answers and test yourself">${ui.fx.cacher ? "Tout montrer" : "Cacher"}</button>
             <a class="btn ghost sm" href="#fiches.${esc(f.id)}.edit">Edit</a>${restore}${remove}
           </div>
         </header>
-        ${ui.fx.cacher ? `<p class="fx-cacher-tip small">Cache-réponses : tap a dotted blank to check yourself.</p>` : ""}
+        ${recall ? `<div class="fx-cacher-tip"><span>Choisis une case pour révéler ou masquer sa réponse.</span><span role="status">Réponses révélées <b id="fx-answer-count"></b></span></div>` : ""}
         ${heads.length > 1 ? `<div class="fx-guide">
           <div class="fx-guide-scale" aria-hidden="true">
             <span class="fx-guide-label">Section</span>
@@ -9255,6 +9290,14 @@
       if (!was) el.classList.add("on");
     },
     "fx-cacher": () => { ui.fx.cacher = !ui.fx.cacher; render(true); },
+    "fx-answer": el => {
+      const number = el.dataset.number, shown = !fxRecall.shown.has(number);
+      if (shown) fxRecall.shown.add(number); else fxRecall.shown.delete(number);
+      fxSetAnswer(el, shown);
+      const sheet = el.closest(".fx-sheet");
+      sheet.querySelector("#fx-answer-count").textContent = `${fxRecall.shown.size} / ${sheet.querySelectorAll(".fx-answer").length}`;
+      if (shown) window.TCFMotion?.reveal?.(el);
+    },
     "fx-note-del": (el) => fxNoteDel(el.dataset.id),
     "fx-note-up": (el) => fxNoteUp(el.dataset.id),
     "fx-etag": (el) => { if (ui.fx.edit) { ui.fx.edit.tag = el.dataset.tag; render(true); } },
@@ -9538,18 +9581,6 @@
     tabSoon();
   });
   document.addEventListener("mousedown", (e) => { if (e.target.closest("[data-act='accent'], #grab-btn")) e.preventDefault(); });
-  // In Cacher mode the answers are dotted blanks: a tap turns one over, before the slot or line under it hears the tap.
-  document.addEventListener("click", (e) => {
-    if (!e.target.closest) return;
-    const b = e.target.closest(".fx-sheet.cacher td:not(:first-child):not(.shown)") || e.target.closest(".fx-sheet.cacher :is(.chip, mark.hl, .pen-right):not(.shown)");
-    if (!b) return;
-    e.preventDefault();
-    e.stopPropagation();
-    b.classList.add("shown");
-    b.querySelectorAll("mark.hl, .pen-right, .chip").forEach((x) => x.classList.add("shown"));
-    const M = window.TCFMotion;
-    if (M && M.reveal) M.reveal(b);
-  }, true);
   // The button follows the selection once it settles, so it doesn't flicker while you drag across the words.
   document.addEventListener("selectionchange", () => { clearTimeout(grabT); grabT = setTimeout(grabCheck, 250); });
   if (grabBtn) grabBtn.addEventListener("pointerdown", () => { grabHold = Date.now(); });

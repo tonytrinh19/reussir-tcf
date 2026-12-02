@@ -673,7 +673,6 @@ window.TCF.FR = {
 "CO exam": "Test de CO",
 "COPIE IMPECCABLE ★": "COPIE IMPECCABLE ★",
 "COPIE PROPRE ★": "COPIE PROPRE ★",
-"Cache-réponses : tap a dotted blank to check yourself.": "Cache-réponses : tapoter un espace pointillé pour s'auto-évaluer.",
 "Cacher": "Cacher",
 "Calendrier": "Calendrier",
 "Cameras « semblent réduire certains délits » in car parks and on transit, but in streets and parks « leur effet… est faible, voire nul ». The researchers want « un usage ciblé ».": "Les caméras « semblent réduire certains délits » dans les parkings et les transports, mais dans les rues et les parcs « leur effet… est faible, voire nul ». Les chercheurs souhaitent « un usage ciblé ».",
@@ -2269,6 +2268,7 @@ window.TCF.FR = {
 "Politesse": "Politesse",
 "Porte": "Porte",
 "Porte · Gate": "Porte",
+"Position": "Position",
 "Position in the recording": "Position dans l'enregistrement",
 "Pour + laquelle (feminine, like l'entreprise). The preposition can't go at the end.": "Pour + laquelle (féminin, comme l'entreprise). La préposition ne peut pas se placer à la fin.",
 "Pour que + subjonctif: puissent, never the conditionnel.": "Pour que + subjonctif : puissent, jamais le conditionnel.",
@@ -4019,7 +4019,6 @@ window.TCF.FR = {
 "listening is 458–502": "l'écoute vaut 458–502",
 "listening sets": "séries d'écoute",
 "logged": "enregistré",
-"mark.hl, .pen-right, .chip": "mark.hl, .pen-right, .chip",
 "mastered": "maîtrisée",
 "meaning, usage, a reminder…": "sens, usage, un rappel…",
 "messages": "messages",
@@ -4138,7 +4137,6 @@ window.TCF.FR = {
 "set, untimed, then your misses.": "série, sans chrono, puis tes erreurs.",
 "set: once through, then your misses with the transcript.": "série : une fois en entier, puis tes erreurs avec la transcription.",
 "show": "Afficher",
-"shown": "Affiché",
 "since you started": "",
 "so far, newest first": "pour l'instant, plus récents en premier",
 "spelling, accents, agreement and elision": "orthographe, accents, accord et élision",
@@ -6893,6 +6891,10 @@ window.TCF.FR = {
 [
 "played {0}×",
 "écouté {0}×"
+],
+[
+"Position {0}{1}",
+"Position {0}{1}"
 ],
 [
 "Practice only: the schedule didn't change.{0}",

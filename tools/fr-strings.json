@@ -11811,15 +11811,6 @@
   ]
  },
  {
-  "id": "0a6917af0c2d",
-  "text": "Cache-réponses : tap a dotted blank to check yourself.",
-  "kind": "exact",
-  "where": "app",
-  "ctx": [
-   "<p>Cache-réponses : tap a dotted blank to check yourself.</p>"
-  ]
- },
- {
   "id": "ff3359d1a4b1",
   "text": "Cacher",
   "kind": "exact",
@@ -22250,15 +22241,6 @@
   "ctx": []
  },
  {
-  "id": "440b3b0c7024",
-  "text": "mark.hl, .pen-right, .chip",
-  "kind": "exact",
-  "where": "app",
-  "ctx": [
-   "mark.hl, .pen-right, .chip"
-  ]
- },
- {
   "id": "fc5285f16284",
   "text": "Masculine plural: tous.",
   "kind": "exact",
@@ -28201,6 +28183,24 @@
   ]
  },
  {
+  "id": "cf1c85adba54",
+  "text": "Position",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Position ……"
+  ]
+ },
+ {
+  "id": "764da89bf9fb",
+  "text": "Position {0}{1}",
+  "kind": "pattern",
+  "where": "app",
+  "ctx": [
+   "Position ……"
+  ]
+ },
+ {
   "id": "786a273b0e5d",
   "text": "Position in the recording",
   "kind": "exact",
@@ -32771,15 +32771,6 @@
   "where": "app",
   "ctx": [
    "Showing"
-  ]
- },
- {
-  "id": "552a9a57db09",
-  "text": "shown",
-  "kind": "exact",
-  "where": "app",
-  "ctx": [
-   "shown"
   ]
  },
  {
