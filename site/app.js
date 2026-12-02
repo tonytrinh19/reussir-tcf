@@ -7560,12 +7560,23 @@
       "Choose what you'd enjoy in English too. Twenty minutes you look forward to beat an hour you put off.",
       co ? "A few times a week, pick a Canadian source: the TCF Canada uses some Canadian accents." : "A word that keeps coming back is worth a card: add it in Vocabulaire, two or three a session at most.",
     ];
-    return `<div class="wrap">
-      <header class="stack tight"><h1 class="title">${co ? "Écoute libre" : "Lecture libre"}<small>Easy French every day, outside your study time</small></h1>${fold("intro-free", "Pourquoi · Why", `<p class="small muted">On your commute, while you cook, before bed. It's the input half of the plan, and it's how vocabulary and speed grow.</p>`)}</header>
+    const illustration = co
+      ? `<span class="free-radio"><i class="free-radio-speaker"></i><i class="free-radio-scale"></i><i class="free-radio-knobs"></i></span>`
+      : `<span class="free-book"><i class="free-leaf left"></i><i class="free-leaf right"></i><i class="free-leaf turning"></i></span>`;
+    return `<div class="wrap free-practice free-${skill}">
+      <header class="free-cover">
+        <div class="free-cover-copy"><h1>${co ? "Écoute libre" : "Lecture libre"}</h1><p>Easy French every day, outside your study time</p></div>
+        <div class="free-art" aria-hidden="true">${illustration}</div>
+      </header>
       ${tabs}
-      <div class="grid2">
-        <section class="panel stack" style="align-content:start"><p class="h3">How to do it</p><ul class="small" style="margin:0;padding-left:20px">${tips.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>
-        <section class="panel stack" style="align-content:start"><p class="h3">Where to find it</p><ul class="links">${src.map((r) => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)} ↗</a><span class="small muted">${esc(r.what)}</span></li>`).join("")}</ul></section>
+      <div class="free-columns">
+        <section class="free-sources"><h2>Where to find it</h2><ul>${src.map((r, i) => `<li>
+          <a href="${esc(r.url)}" target="_blank" rel="noopener" aria-labelledby="free-name-${i}" aria-describedby="free-desc-${i}">
+            <strong id="free-name-${i}">${esc(r.name)}</strong><span class="free-blurb" id="free-desc-${i}">${esc(r.what)}</span><span class="free-arrow" aria-hidden="true">↗</span>
+          </a></li>`).join("")}</ul></section>
+        <section class="free-guide"><h2>How to do it</h2><ul>${tips.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+          ${fold("intro-free", "Pourquoi · Why", `<p class="small muted">On your commute, while you cook, before bed. It's the input half of the plan, and it's how vocabulary and speed grow.</p>`)}
+        </section>
       </div>
       <div class="row"><button class="btn primary" data-act="free-done" data-skill="${skill}">Done for today</button><span class="small muted">Ticks today's easy listening or reading block.</span></div>
     </div>`;
