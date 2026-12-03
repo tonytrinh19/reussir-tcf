@@ -919,6 +919,24 @@ input[type="text"].blank:focus-visible { outline: 2px solid var(--accent); outli
 .verdict .why { color: var(--ink-2); font-size: 14px; }
 .misses { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .misses li { display: grid; gap: 4px; padding: 13px 15px; border: 1px solid var(--rule); border-radius: 14px; background: var(--surface); }
+.dr-round { min-width: 0; }
+.dr-round + .dr-round { margin-top: 16px; }
+.dr-round-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 6px 0; border-bottom: 2px solid var(--rule-2); }
+.dr-round-head h4 { margin: 0; color: var(--ink); font: 600 20px/1.3 var(--f-text); }
+.dr-round-head h4 small { display: inline-block; margin-inline-start: 4px; color: var(--ink-2); font: 700 13px/1.5 var(--f-ui); font-variant-numeric: tabular-nums; }
+.dr-filter { display: inline-flex; align-items: center; min-height: 44px; gap: 7px; padding: 5px 10px; border: 1px solid var(--rule-2); border-radius: 10px; background: var(--surface); color: var(--ink-2); font: 700 13px/1.3 var(--f-ui); cursor: pointer; }
+.dr-filter input { margin: 0; width: 17px; height: 17px; accent-color: var(--accent); }
+.dr-filter b { padding: 2px 6px; border-radius: 5px; background: var(--sunk); font-variant-numeric: tabular-nums; }
+.dr-filter:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dr-misses-only .dr-filter { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+.dr-round > .misses { margin-top: 10px; }
+.dr-round .dr-missed { border-inline-start: 3px solid var(--red); }
+.dr-misses-only .dr-correct { display: none; }
+.dr-question { display: flex; align-items: center; gap: 7px; margin-bottom: 2px; color: var(--ink-2); font: 600 12px/1.4 var(--f-ui); }
+.dr-question b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.dr-verdict { display: grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; background: var(--green-soft); color: var(--green); font-size: 14px; font-weight: 800; }
+.dr-missed .dr-verdict { background: var(--red-soft); color: var(--red); }
+.dr-round .misses p { overflow-wrap: anywhere; }
 /* Find the mistakes: words marked in red pen, then found (green), missed (red) and fine but marked (crossed) */
 .pr-text { font: 400 18px/1.8 var(--f-text); }
 .pr-text p { margin: 0 0 10px; }

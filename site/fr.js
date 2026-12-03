@@ -1157,6 +1157,7 @@ window.TCF.FR = {
 "Exercices": "Exercices",
 "Exercise:": "Exercice :",
 "Exercises": "Exercices",
+"Expected answer": "Réponse attendue",
 "Expected answer(s) for the gap:": "Réponse(s) attendue(s) pour le trou :",
 "Explain your top 3": "Explique tes 3 principales",
 "Expression": "Expression",
@@ -1204,6 +1205,7 @@ window.TCF.FR = {
 "Finish today's plan to start a streak": "Termine ta séance du jour pour lancer une série",
 "Finished. It's in your writing history.": "Terminé. C'est dans ton historique d'écriture.",
 "First CO diagnostic set": "Première série de diagnostic CO",
+"First attempt": "Première tentative",
 "Five grammar topics mastered": "Cinq points de grammaire maîtrisés",
 "Five homework tasks done": "Cinq devoirs faits",
 "Fixed": "Corrigé",
@@ -1438,6 +1440,7 @@ window.TCF.FR = {
 "In « Quel chemin va vers le sommet ? », the question matches the stick figure equipped for hiking (poles, backpack) who is stopping at a fork signpost to decide which trail to follow. Option B is ruled out because the person is outdoors on a path, not at a railway station ticket counter. Option C is contradicted because the setting is a mountain trail, not a swimming pool. Option D is contradicted because the hiker is in nature, not shopping in a department store.": "Dans « Quel chemin va vers le sommet ? », la question correspond au personnage équipé pour la randonnée (bâtons, sac à dos) qui s'arrête devant un panneau à une bifurcation pour choisir son sentier. L'option B est éliminée car la personne est dehors sur un sentier, pas au guichet d'une gare. L'option C est contredite car le lieu est un sentier de montagne, pas une piscine. L'option D est contredite car le randonneur est dans la nature, pas en train de faire des achats dans un grand magasin.",
 "In « Voici mon billet sur mon téléphone », the speaker shows a digital boarding pass on their phone at an airport boarding barrier, matching the drawing. Option A describes ordering bread in a bakery, option B asking for a fitting room in a clothing store, and option D reporting a car problem to a mechanic; none of these correspond to an airport boarding area.": "Dans « Voici mon billet sur mon téléphone », la personne montre une carte d'embarquement numérique sur son téléphone à une porte d'embarquement d'aéroport, ce qui correspond au dessin. L'option A décrit la commande de pain dans une boulangerie, l'option B la demande d'une cabine d'essayage dans un magasin de vêtements, et l'option D le signalement d'un problème mécanique à un garagiste ; aucune ne correspond à une zone d'embarquement d'aéroport.",
 "Inauguré agrees with le nouvel hôpital (masculine singular).": "Inauguré s'accorde avec le nouvel hôpital (masculin singulier).",
+"Incorrect": "Incorrect",
 "Indicative forms; passive recognition of the subjunctive.": "Formes de l'indicatif ; reconnaissance passive du subjonctif.",
 "Infinitif passé of a pronominal verb: nous être reposé(e)s.": "Infinitif passé d'un verbe pronominal : nous être reposé(e)s.",
 "Infinitif passé of a pronominal verb: s'être levée, agreeing with elle.": "Infinitif passé d'un verbe pronominal : s'être levée, avec accord avec elle.",
@@ -1732,6 +1735,7 @@ window.TCF.FR = {
 "Missed the most: an example of your own helps (Edit card, or E while reviewing)": "Le plus souvent raté : un exemple personnel aide (Modifier la carte, ou E pendant la révision)",
 "Mistakes": "Erreurs",
 "Mistakes by category": "Erreurs par catégorie",
+"Mistakes only": "Erreurs uniquement",
 "Mistakes per 100 words": "Erreurs pour 100 mots",
 "Mistakes per 100 words in each text Claude corrected": "Erreurs pour 100 mots dans chaque texte corrigé par Claude",
 "Mistakes that aren't in one of your texts. Pick the right version of each.": "Erreurs ne figurant pas dans tes textes. Choisis la bonne version pour chacune.",
@@ -2523,7 +2527,6 @@ window.TCF.FR = {
 "Retake": "Refaire",
 "Retake this set": "Refaire cette série",
 "Retour gagnant": "Retour gagnant",
-"Retried the misses": "Erreurs reprises",
 "Retry": "Recommencer",
 "Retry saving review": "Réessayer l’enregistrement",
 "Retry today's": "Reprendre la série du jour",
@@ -7017,7 +7020,7 @@ window.TCF.FR = {
 ],
 [
 "Retry {0}",
-"Reprendre {0}"
+"Reprise {0}"
 ],
 [
 "Retry today's {0}",

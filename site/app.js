@@ -7844,24 +7844,37 @@
     for (const w of list("writing")) { const W = T.WRITING[w.task]; out.push({ kind: "writing", id: w.id, ts: w.ts || 0, date: w.date, title: `${W ? W.name : "Écrit"} · ${clip(w.prompt, 80)}`, result: w.fb && w.fb.score20 != null ? `${w.fb.score20}/20 · ${w.fb.level}` : writingReviewStatus(w), doc: w }); }
     return out.sort((a, b) => b.ts - a.ts);
   }
-  function drillReview(d) {
-    const items = arr(d.items);
-    const qs = items.length ? items : arr(d.misses).map((m) => ({ q: m.q, src: m.src, a: [m.a], given: m.given, ok: false }));
-    const li = (it) => `<li>
+  const drillMissFilters = new Set();
+  function drillReviewRound(round, key, title, legacyMisses = []) {
+    const items = arr(round.items), numbered = items.length > 0;
+    const rows = numbered ? items : legacyMisses.map(m => ({ ...m, a: Array.isArray(m.a) ? m.a : [m.a], ok: false }));
+    const missed = rows.filter(it => !it.ok).length;
+    const canFilter = missed > 0 && missed < rows.length;
+    const filtered = canFilter && drillMissFilters.has(key);
+    const row = (it, index) => `<li class="${it.ok ? "dr-correct" : "dr-missed"}">
+        <div class="dr-question"><span class="dr-verdict" aria-hidden="true">${it.ok ? "✓" : "×"}</span>
+          ${numbered ? `<b>Question ${index + 1}</b>` : ""}<span>${it.ok ? "Correct" : "Incorrect"}</span></div>
         ${it.found === false ? `<p><span class="pill bad">Not spotted in the text</span></p>` : ""}
         ${it.ask ? `<p class="small muted">${esc(it.ask)}</p>` : ""}
         ${it.src ? `<p class="small muted fr">${typo(it.src)}</p>` : ""}
         <p class="fr">${typo(it.q).replace("___", "<b>___</b>")}</p>
-        <p>${it.ok ? `<span class="pen-ok">${esc(it.given)}</span>${it.overturned ? ` <span class="small muted">· accepted by Claude</span>` : ""}` : `<span class="pen-wrong">${esc(it.given || "—")}</span> <span class="pen-right">${esc(arr(it.a)[0] || "")}</span>`}</p>
+        <p>${it.ok ? `<span class="pen-ok">${esc(it.given)}</span>${it.overturned ? ` <span class="small muted">· accepted by Claude</span>` : ""}` : `<span class="sr">Your answer</span> <span class="pen-wrong">${esc(it.given || "—")}</span> <span aria-hidden="true">→</span> <span class="sr">Expected answer</span> <span class="pen-right">${esc(arr(it.a)[0] || "")}</span>`}</p>
         ${it.why ? `<p class="small muted">${typo(it.why)}</p>` : ""}
       </li>`;
+    return `<section class="dr-round${filtered ? " dr-misses-only" : ""}">
+      <header class="dr-round-head"><h4>${esc(title)} ${round.score != null && round.total != null ? `<small>${esc(round.score)}/${esc(round.total)}</small>` : ""}</h4>
+        ${canFilter ? `<label class="dr-filter"><input type="checkbox" data-change="dr-misses" data-key="${esc(key)}"${filtered ? " checked" : ""}> <span>Mistakes only</span> <b>${missed}</b></label>` : ""}
+      </header>
+      ${rows.length ? `<ul class="misses">${rows.map(row).join("")}</ul>` : ""}</section>`;
+  }
+  function drillReview(d) {
     // A text (Find the mistakes, Your mistakes) can be seen again whole, as you left it.
     const whole = (d.topic === "hunt" && huntRebuild(d)) || (d.topic === "mine" && mineRebuild(d)) ? `<div class="row"><button class="btn sm" data-act="h-text" data-id="${esc(d.id)}">${ico("read")}See the whole text</button><span class="small muted">with your marks and corrections, as you left it</span></div>` : "";
     return `<div class="stack tight">
       ${whole}
-      ${items.length ? "" : `<p class="small muted">This round is from before whole rounds were saved, so only the questions you missed are here.</p>`}
-      <ul class="misses">${qs.map(li).join("")}</ul>
-      ${retriesOf(d).map((r, i, all) => `<p class="small">${all.length > 1 ? `Retry ${i + 1}` : "Retried the misses"}: ${r.score}/${r.total}.</p>${arr(r.items).length ? `<ul class="misses">${arr(r.items).map(li).join("")}</ul>` : ""}`).join("")}
+      ${arr(d.items).length ? "" : `<p class="small muted">This round is from before whole rounds were saved, so only the questions you missed are here.</p>`}
+      ${drillReviewRound(d, d.id + "-0", "First attempt", arr(d.misses))}
+      ${retriesOf(d).map((r, i) => drillReviewRound(r, d.id + "-" + (i + 1), `Retry ${i + 1}`)).join("")}
     </div>`;
   }
   function prodReview(d) {
@@ -9569,6 +9582,11 @@
     "e-del": (el) => { ui.confirm = ""; remove("errors", el.dataset.id); },
   };
   const CHANGES = {
+    "dr-misses": el => {
+      if (el.checked) drillMissFilters.add(el.dataset.key);
+      else drillMissFilters.delete(el.dataset.key);
+      el.closest(".dr-round").classList.toggle("dr-misses-only", el.checked);
+    },
     "h-period": (el) => { ui.hist.period = el.value; ui.hist.limit = 30; ui.hist.open = null; updateHistoryList(); },
     "h-type": (el) => { ui.hist.type = el.value; ui.hist.limit = 30; ui.hist.open = null; updateHistoryList(); },
     "ee-paper": (el) => { ui.form["ee-paper"] = el.value; render(true); document.getElementById("ee-paper")?.focus(); },

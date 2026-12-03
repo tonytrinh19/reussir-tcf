@@ -2747,7 +2747,7 @@
  "Retry": "Recommencer",
  "Retry today's": "Reprendre la série du jour",
  "Retry today's {0}": "Reprendre les {0} d'aujourd'hui",
- "Retry {0}": "Reprendre {0}",
+ "Retry {0}": "Reprise {0}",
  "Retrying asks the sentences you missed today, exactly as they were, until you get each one right. A new round starts with sentences you haven't had yet and gives extra room to the rules you keep missing.": "La reprise te propose les phrases manquées aujourd'hui, à l'identique, jusqu'à ce que tu les réussisses toutes. Un nouveau tour commence avec les phrases que tu n'as pas encore vues et insiste davantage sur les règles que tu rates souvent.",
  "Review": "Révision",
  "Review + 10–15 new words": "Révision + 10 à 15 nouveaux mots",
@@ -5619,5 +5619,9 @@
  "matching cards": "cartes trouvées",
  "No matching cards.": "Aucune carte trouvée.",
  "Search all themes": "Rechercher dans tous les thèmes",
- "Find a card": "Trouver une carte"
+ "Find a card": "Trouver une carte",
+ "Expected answer": "Réponse attendue",
+ "First attempt": "Première tentative",
+ "Incorrect": "Incorrect",
+ "Mistakes only": "Erreurs uniquement"
 }

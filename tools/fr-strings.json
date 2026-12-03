@@ -17003,6 +17003,15 @@
   ]
  },
  {
+  "id": "143e55c053d2",
+  "text": "Expected answer",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<span>Your answer</span> <span>…</span> <span>→</span> <span>Expected answer</span> <span>…</span>"
+  ]
+ },
+ {
   "id": "251c491fb6cd",
   "text": "Expected answer(s) for the gap:",
   "kind": "exact",
@@ -17431,6 +17440,15 @@
   "where": "app",
   "ctx": [
    "first"
+  ]
+ },
+ {
+  "id": "d8219786e6f4",
+  "text": "First attempt",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "First attempt"
   ]
  },
  {
@@ -19855,6 +19873,15 @@
   "kind": "exact",
   "where": "content:drill",
   "ctx": []
+ },
+ {
+  "id": "78318ed3e6ca",
+  "text": "Incorrect",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Incorrect"
+  ]
  },
  {
   "id": "bb559e737ef9",
@@ -22931,6 +22958,15 @@
   "where": "app",
   "ctx": [
    "Mistakes by category"
+  ]
+ },
+ {
+  "id": "8268ad9848a4",
+  "text": "Mistakes only",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<span>Mistakes only</span> <b>…</b>"
   ]
  },
  {
@@ -30776,15 +30812,6 @@
   "where": "app",
   "ctx": [
    "RETOUR GAGNANT ★"
-  ]
- },
- {
-  "id": "4c8c7c9eda4a",
-  "text": "Retried the misses",
-  "kind": "exact",
-  "where": "app",
-  "ctx": [
-   "Retried the misses"
   ]
  },
  {
@@ -42540,7 +42567,8 @@
   "kind": "exact",
   "where": "attr:aria-label",
   "ctx": [
-   "…"
+   "…",
+   "<span>Your answer</span> <span>…</span> <span>→</span> <span>Expected answer</span> <span>…</span>"
   ]
  },
  {

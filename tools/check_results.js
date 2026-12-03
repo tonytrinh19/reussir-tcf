@@ -56,3 +56,28 @@ vm.runInContext(status + '\n' + intro, context);
 assert.match(context.eeIntro(), /not corrected/);
 writing[2] = { ...writing[2], aiReviews: [{ text: 'Feedback without a grade' }] };
 assert.match(context.eeIntro(), /Review saved · no score/);
+
+// Old rounds may have saved only the misses; their original question numbers are unknown.
+context.typo = String;
+const review = source.slice(source.indexOf('  const drillMissFilters'), source.indexOf('  function prodReview('));
+const retries = source.split('\n').find(line => line.includes('const retriesOf ='));
+vm.runInContext(retries + '\n' + review, context);
+const good = { q: 'Je ___ vois.', given: 'le', a: ['le'], ok: true, overturned: true };
+const bad = { q: 'Elle ___ parle.', given: 'le', a: ['lui'], ok: false };
+const saved = { id: 'grammar-round', score: 1, total: 2, items: [good, bad], retry: { score: 1, total: 1, items: [good] } };
+const savedBefore = JSON.stringify(saved);
+let html = context.drillReview(saved);
+assert.equal((html.match(/data-change="dr-misses"/g) || []).length, 1, 'Offer the filter only for mixed rounds');
+assert.match(html, /Question 2/);
+assert.match(html, /accepted by Claude/);
+assert.match(html, /Retry 1/);
+vm.runInContext('drillMissFilters.add("grammar-round-0")', context);
+html = context.drillReview(saved);
+assert.equal((html.match(/class="dr-round dr-misses-only"/g) || []).length, 1);
+assert.match(html, /data-key="grammar-round-0" checked/);
+assert.equal(JSON.stringify(saved), savedBefore);
+const legacy = context.drillReview({ id: 'old', score: 0, total: 4, misses: [{ q: bad.q, a: 'lui', given: 'le' }] });
+assert.match(legacy, /0\/4/);
+assert.match(legacy, /pen-right">lui/);
+assert.doesNotMatch(legacy, /Question \d|data-change="dr-misses"/);
+console.log('Grammar results: numbered answers, accepted corrections, independent retry filters and older misses pass.');
