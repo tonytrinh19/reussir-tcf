@@ -7900,11 +7900,15 @@
     if (x.kind === "exam") return XSPEC[skillOf(x.doc)].bank().some((e) => e.id === x.doc.setId) || x.doc.snap ? `<button class="btn ghost sm" data-act="x-review" data-id="${esc(x.id)}">Open</button>` : "";
     return `<button class="btn ghost sm" data-act="h-open" data-id="${esc(x.id)}">${ui.hist.open === x.id ? "Close" : "Open"}</button>`;
   }
-  // Group the month's saved evidence. A repeated grade for one card on the same day is one studied card.
-  function calendarActivity(month) {
+  // Keep details for the visible month and dates for navigating the rest of the journal.
+  function calendarActivity(selected, today) {
+    const month = selected.slice(0, 7) + "-";
     const days = new Map();
+    const studyDates = new Set();
     function day(date) {
-      if (typeof date !== "string" || !date.startsWith(month + "-")) return null;
+      if (typeof date !== "string" || date > today) return null;
+      studyDates.add(date);
+      if (!date.startsWith(month)) return null;
       if (!days.has(date)) days.set(date, { attempts: [], cards: [], blocks: [] });
       return days.get(date);
     }
@@ -7923,14 +7927,21 @@
       for (const date of cardStudyDates(st)) day(date)?.cards.push(c);
     }
     for (const [date, doc] of S.days) {
-      if (!date.startsWith(month) || !doc.done) continue;
+      if (date > today || !Object.values(doc.done || {}).some(Boolean)) continue;
+      if (!date.startsWith(month) && studyDates.has(date)) continue;
       const phase = doc.phase || settings().phase;
       const plan = planFor(phase, date) || [];
       plan.forEach((block, i) => {
-        if (doc.done[blockKey(phase, i, plan)]) day(date).blocks.push(block[2]);
+        if (doc.done[blockKey(phase, i, plan)]) day(date)?.blocks.push(block[2]);
       });
     }
-    return days;
+    let previousDay = "", nextDay = "";
+    for (const date of studyDates) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || ymd(parse(date)) !== date) continue;
+      if (date < selected && date > previousDay) previousDay = date;
+      if (date > selected && (!nextDay || date < nextDay)) nextDay = date;
+    }
+    return { days, previousDay, nextDay };
   }
 
   function calendarAttempt(x) {
@@ -7952,7 +7963,7 @@
     ["plan", "Programme", d => d.blocks.length > 0],
   ];
   const calendarMark = kind => `<i class="cal-mark cal-mark-${kind}" aria-hidden="true"></i>`;
-  function calendarDay(date, data) {
+  function calendarDay(date, data, previousDay, nextDay) {
     const group = (name, icon, items) => items.length ? `<section class="cal-group"><h3>${ico(icon)}${name}<small>${items.length}</small></h3><ul>${items.join("")}</ul></section>` : "";
     let groups = "";
     if (data) {
@@ -7962,12 +7973,17 @@
         + group("Vocabulary cards", "vocab", data.cards.map((c) => `<li><b lang="fr" translate="no">${typo(c.fr)}</b><small lang="en" translate="no">${esc(c.en)}</small></li>`))
         + group("Completed plan blocks", "today", data.blocks.map((label) => `<li>${esc(label)}</li>`));
     }
+    const jump = (target, forward) => target ? `<button type="button" class="cal-study-jump${forward ? " cal-forward" : ""}" data-act="cal-day" data-date="${target}">
+      <span class="cal-jump-arrow" aria-hidden="true">${forward ? "→" : "←"}</span>
+      <span>${forward ? "<small>Next study day</small>" : "<small>Previous study day</small>"}<time lang="fr" datetime="${target}">${frDate(target)}</time></span>
+    </button>` : "";
     const d = parse(date);
     return `<section class="cal-journal" aria-labelledby="cal-date"><header>
       <h2 id="cal-date" lang="fr" tabindex="-1"><span class="sr">${DAYS[dow(date)]} ${frDate(date)}</span>
         <span class="cal-date-face" aria-hidden="true" data-m="calendarLeaf" data-k="journal-${date}">${d.getDate()}</span>
         <span class="cal-date-caption" aria-hidden="true"><small>${DAYS[dow(date)]}</small>${MONTHS[d.getMonth()]} ${d.getFullYear()}</span>
       </h2></header>
+      ${previousDay || nextDay ? `<div class="cal-study-links">${jump(previousDay, false)}${jump(nextDay, true)}</div>` : ""}
       ${groups || '<p class="cal-empty">No saved activity for this date.</p>'}</section>`;
   }
 
@@ -7975,7 +7991,7 @@
     const today = todayStr();
     const selected = /^\d{4}-\d{2}-\d{2}$/.test(ui.calendarDay) && ui.calendarDay <= today && ymd(parse(ui.calendarDay)) === ui.calendarDay ? ui.calendarDay : today;
     const first = selected.slice(0, 7) + "-01", start = parse(first);
-    const days = calendarActivity(first.slice(0, 7));
+    const { days, previousDay, nextDay } = calendarActivity(selected, today);
     const monthDays = new Date(start.getFullYear(), start.getMonth() + 1, 0).getDate();
     const cells = [];
     for (let i = 0; i < dow(first); i++) cells.push('<span aria-hidden="true"></span>');
@@ -7992,7 +8008,7 @@
           <button id="cal-next" class="btn sm" data-act="cal-day" data-date="${next}" aria-label="Next month"${next > today ? " disabled" : ""}>›</button></div></header>
         <div class="cal-grid" data-m="calendarLeaf" data-k="month-${first}">${DAYS_SHORT.map((name) => `<span class="cal-weekday" aria-hidden="true">${name}</span>`).join("")}${cells.join("")}</div>
         <footer><ul class="cal-legend" aria-label="Saved activity">${calendarMarks.map(([kind, name]) => `<li>${calendarMark(kind)}${name}</li>`).join("")}</ul><button id="cal-today" class="btn ghost sm" data-act="cal-day" data-date="${today}">Today</button></footer>
-      </section>${calendarDay(selected, days.get(selected))}</div></div>`;
+      </section>${calendarDay(selected, days.get(selected), previousDay, nextDay)}</div></div>`;
   }
 
   // Results are a view of existing records. Group EE tasks here only: charts, calendars and scoring
@@ -9199,9 +9215,10 @@
       render(true);
       const next = document.getElementById(el.id);
       const journal = document.querySelector(".cal-journal"), month = document.querySelector(".cal-month");
-      if (el.classList.contains("cal-cell") && journal.offsetTop >= month.offsetTop + month.offsetHeight) {
+      const stacked = journal.offsetTop >= month.offsetTop + month.offsetHeight;
+      if (el.classList.contains("cal-study-jump") || (el.classList.contains("cal-cell") && stacked)) {
         document.getElementById("cal-date").focus({ preventScroll: true });
-        journal.scrollIntoView({ block: "start" });
+        if (stacked) journal.scrollIntoView({ block: "start" });
       } else if (!next || next.disabled) {
         document.getElementById("cal-" + ui.calendarDay)?.focus({ preventScroll: true });
       }

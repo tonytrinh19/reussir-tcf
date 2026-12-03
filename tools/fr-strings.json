@@ -24293,6 +24293,15 @@
   ]
  },
  {
+  "id": "6a1e8a418379",
+  "text": "Next study day",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<small>Next study day</small>"
+  ]
+ },
+ {
   "id": "f4fdb2e4d88d",
   "text": "next text",
   "kind": "exact",
@@ -28705,6 +28714,15 @@
   "where": "attr:aria-label",
   "ctx": [
    "…… <h2>… …</h2> <button>‹</button> <button>›</button> …… … <button>Today</button> …"
+  ]
+ },
+ {
+  "id": "b4706aa318e0",
+  "text": "Previous study day",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<small>Previous study day</small>"
   ]
  },
  {

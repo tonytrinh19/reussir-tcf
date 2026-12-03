@@ -81,3 +81,35 @@ assert.match(legacy, /0\/4/);
 assert.match(legacy, /pen-right">lui/);
 assert.doesNotMatch(legacy, /Question \d|data-change="dr-misses"/);
 console.log('Grammar results: numbered answers, accepted corrections, independent retry filters and older misses pass.');
+
+// The journal and the jump buttons must agree about what counts as a study day.
+const calendar = source.slice(source.indexOf('  function calendarActivity('), source.indexOf('  function calendarAttempt('));
+const cardDates = source.slice(source.indexOf('  function cardStudyDates('), source.indexOf('  // The schedule to save'));
+const oldCard = { last: '2025-12-30', log: [['2025-12-30', 2]], due: '2026-02-15' };
+const drill = { kind: 'drill', date: '2026-02-11', doc: { retry: { date: '2026-03-04', score: 2, total: 2 } } };
+const calendarContext = vm.createContext({
+  arr: context.arr, finishedAttempts: () => [drill], allCards: () => new Map([['v', { fr: 'hier' }]]),
+  S: { srs: new Map([['v', oldCard]]), days: new Map([
+    ['2026-03-10', { phase: 1, done: { p1b0: true } }],
+    ['2026-03-09', { phase: 1, done: { p1b0: false } }],
+    ['2026-03-08', { phase: 1, done: { obsolete: true } }],
+    ['2026-03-15', { phase: 1, done: { p1b0: true } }],
+    ['2026-02-31', { phase: 1, done: { p1b0: true } }],
+  ]) }, planFor: () => [[0, 0, 'Lecture']], blockKey: () => 'p1b0',
+});
+vm.runInContext(dates + cardDates + retries + '\n' + calendar, calendarContext);
+const journal = day => calendarContext.calendarActivity(day, '2026-03-12');
+const neighbors = day => { const { previousDay, nextDay } = journal(day); return [previousDay, nextDay]; };
+assert.deepEqual(neighbors('2026-03-12'), ['2026-03-10', '']);
+assert.deepEqual(neighbors('2026-03-04'), ['2026-02-11', '2026-03-10']);
+assert.deepEqual(neighbors('2026-02-11'), ['2025-12-30', '2026-03-04']);
+assert.deepEqual(neighbors('2025-12-30'), ['', '2026-02-11']);
+assert.deepEqual(neighbors('2026-01-01'), ['2025-12-30', '2026-02-11']);
+assert.equal(journal('2025-12-30').days.get('2025-12-30').cards.length, 1);
+assert.equal(journal('2026-03-04').days.get('2026-03-04').attempts[0].kind, 'retry');
+assert.equal(journal('2026-03-04').days.get('2026-03-10').blocks[0], 'Lecture');
+calendarContext.S.srs.clear();
+calendarContext.S.days.clear();
+calendarContext.finishedAttempts = () => [];
+assert.deepEqual(neighbors('2026-03-12'), ['', '']);
+console.log('Calendar: study days span years and include legacy reviews, retries and completed plan blocks.');
