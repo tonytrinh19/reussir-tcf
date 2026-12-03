@@ -5676,6 +5676,20 @@
   }
   // The same round keeps the same key across redraws and a refresh, so its animations play once (motion.js).
   const roundKey = (d) => hk([d.topic, d.set, d.src, d.items.length, (d.items[0] || {}).q].join("|"));
+  function drillBoard(d, rk) {
+    const cells = d.items.map((_, i) => {
+      const r = d.results[i], current = !d.done && i === d.i;
+      const state = r ? (r.ok ? "right" : "miss") : "waiting";
+      const number = String(i + 1).padStart(2, "0");
+      const flip = current && d.checked && r ? ` data-m="flap" data-k="flap-${rk}-${i}-${state}"` : "";
+      const label = r ? (r.ok ? "Correct" : "À revoir") : "";
+      return `<li class="drill-tile ${state}"${current ? ' aria-current="step"' : ""}>
+        <span class="sr"><span>Question ${i + 1}</span>${label ? ` · <span>${label}</span>` : ""}</span>
+        <span class="drill-flap" aria-hidden="true"${flip}><i class="flap-number">${number}</i>${r ? `<i class="flap-mark">${r.ok ? "✓" : "×"}</i>` : ""}</span>
+      </li>`;
+    }).join("");
+    return `<ol class="drill-board" role="list" aria-label="Questions">${cells}</ol>`;
+  }
   function drillCard(d) {
     const it = d.items[d.i], n = d.items.length, rk = roundKey(d), at = `${rk}-${d.i}`;
     // A right answer pops; a wrong one gives a small shake before the red-pen correction.
@@ -5710,10 +5724,12 @@
         ? `<div class="row"><button class="btn primary" data-act="drill-check">Check <span class="kbd">Enter</span></button><button class="btn ghost sm" data-act="drill-quit" title="Your answers so far are kept">Pause</button></div>`
         : `<div class="row"><span class="small muted">Pick an answer, or press 1–${it.options.length}.</span><button class="btn ghost sm" data-act="drill-quit" title="Your answers so far are kept">Pause</button></div>`;
     }
-    const done = d.results.filter((r) => r && r.ok).length, w = (d.i / n) * 100;
+    const done = d.results.filter((r) => r && r.ok).length;
     return `<section class="panel drill" id="drill-area">
-      <div class="drill-head"><span class="eyebrow">${esc(d.title)}${d.src === "claude" ? " · new items from Claude" : d.src === "retry" ? " · retrying today's misses" : ""}</span><span class="small muted num">${d.i + 1} / ${n} · ${done} correct</span></div>
-      <div class="bar"><i style="width:${w}%" data-tween="bar-${rk}" data-tw="width" data-to="${w}"></i></div>
+      <div class="drill-console">
+        <div class="drill-head"><span class="eyebrow">${esc(d.title)}${d.src === "claude" ? " · new items from Claude" : d.src === "retry" ? " · retrying today's misses" : ""}</span><span class="small muted num">${d.i + 1} / ${n} · ${done} correct</span></div>
+        ${drillBoard(d, rk)}
+      </div>
       <div class="drill-q" data-m="slide" data-k="q-${at}">
         ${drillAsk(d, it)}
         ${it.src ? `<p class="src">${typo(it.src)}</p>` : ""}
@@ -5749,6 +5765,7 @@
     return `<section class="panel drill" id="drill-area" data-m="pop" data-k="done-${rk}">
       <div class="row between"><span class="eyebrow">${esc(d.title)} · results</span>${target != null && d.src !== "retry" ? `<span class="pill ${met ? "ok" : "warn"}"${met ? ` data-m="pop" data-k="met-${rk}"` : ""}>${met ? "Target met" : `Target ${pct(target)}`}</span>` : ""}</div>
       <div class="row"><span class="scorebig"><span data-tween="score-${rk}" data-tw="count" data-to="${score}">${score}</span>/${n}</span><span class="muted">${pct(score / n)}${d.src === "retry" ? " · retry rounds don't count toward mastery" : ""}</span></div>
+      ${drillBoard(d, rk)}
       ${greet(...remyScore("drill", score, n, { key: rk, met: met && d.src !== "retry", retry: d.src === "retry" }), "sm")}
       ${breakdown}
       ${misses.length ? `<div class="stack tight"><p class="h3">Review</p><ul class="misses">${misses.map(({ it, k, r }) => `<li>
@@ -6280,12 +6297,15 @@
       return { n: n || Math.min(auto, 6), pos: auto, words, lab: lab || "" };
     });
   }
-  function fxChain(src, mk) {
+  function fxChain(src, mk, recall) {
     const slots = fxChainParse(src);
     return `<div class="fx-chain"${mk("slots")}>${slots.map((s, i) => {
       const arrow = i ? `<span class="fx-arrow" aria-hidden="true">→</span>` : "";
       if (s.verb) return arrow + `<div class="fx-slot verb"><span>${typo(s.text)}</span></div>`;
-      return arrow + `<button type="button" class="fx-slot s${s.n}" data-act="fx-slot" data-n="${s.n}"${s.lab ? ` aria-label="${esc(`${s.pos}: ${s.words.join(" ")}, ${s.lab}`)}"` : ""}><span class="num">${s.pos}</span><span class="chips">${s.words.map((w) => `<span class="chip">${typo(w)}</span>`).join("")}</span>${s.lab ? `<span class="lab">${typo(s.lab)}</span>` : ""}</button>`;
+      const words = `<span class="chips">${s.words.map((w) => `<span class="chip">${typo(w)}</span>`).join("")}</span>${s.lab ? `<span class="lab">${typo(s.lab)}</span>` : ""}`;
+      const action = `data-act="fx-slot" data-n="${s.n}"`;
+      if (recall) return arrow + `<div class="fx-slot s${s.n}"><button type="button" class="num" ${action} aria-label="${esc(`Position ${s.pos}${s.lab ? " · " + s.lab : ""}`)}">${s.pos}</button>${words}</div>`;
+      return arrow + `<button type="button" class="fx-slot s${s.n}" ${action}${s.lab ? ` aria-label="${esc(`${s.pos}: ${s.words.join(" ")}, ${s.lab}`)}"` : ""}><span class="num">${s.pos}</span>${words}</button>`;
     }).join("")}</div>`;
   }
   function fxTable(rows, mk) {
@@ -6327,7 +6347,7 @@
         while (blocks.length && /^<h[23]/.test(blocks[blocks.length - 1])) tail.unshift(blocks.pop());
         endScope();
         blocks = tail;
-        blocks.push(fxChain(t.slice(2), mk));
+        blocks.push(fxChain(t.slice(2), mk, o.recall));
         continue;
       }
       const h = t.match(/^(#{1,2})\s+(.*)$/);
@@ -6364,6 +6384,8 @@
     },
     after(args) {
       if (!args[0]) fxFilter(false);
+      const sheet = document.getElementById("fx-sheet");
+      if (sheet) fxPrepareAnswers(sheet);
       fxPill();
       if (document.getElementById("fx-body")) fxPreview();
     },
@@ -6453,9 +6475,39 @@
     pill.style.transform = `translate(${cur.offsetLeft}px, ${cur.offsetTop}px)`;
     if (first) { void pill.offsetWidth; pill.style.transition = ""; }
   }
+  const fxAnswerTargets = "td:not(:first-child), .chip, mark.hl, .pen-right";
+  let fxRecall = { id: null, body: "", shown: new Set() };
+  function fxSetAnswer(button, shown) {
+    button.setAttribute("aria-expanded", String(shown));
+    if (shown) button.removeAttribute("aria-label");
+    else button.setAttribute("aria-label", `Révéler la réponse ${button.dataset.number}`);
+  }
+  function fxPrepareAnswers(sheet) {
+    const targets = [...sheet.querySelector(".fx-body").querySelectorAll(fxAnswerTargets)]
+      .filter(el => el.textContent.trim() && !el.parentElement.closest(fxAnswerTargets));
+    sheet.querySelector("#fx-mode").hidden = !targets.length;
+    const counter = sheet.querySelector("#fx-answer-count");
+    if (!counter) return;
+    counter.closest(".fx-cacher-tip").hidden = !targets.length;
+    targets.forEach((el, i) => {
+      const button = document.createElement("button"), value = document.createElement("span");
+      button.type = "button";
+      button.className = "fx-answer";
+      button.dataset.act = "fx-answer";
+      button.dataset.number = String(i + 1);
+      value.className = "fx-answer-value";
+      value.append(...el.childNodes);
+      button.append(value);
+      el.append(button);
+      fxSetAnswer(button, fxRecall.shown.has(button.dataset.number));
+    });
+    counter.textContent = `${fxRecall.shown.size} / ${targets.length}`;
+  }
   function fxSheet(f) {
     const tag = fxTagOf(f), [label, icon] = FX_TAGS[tag];
-    const { html, heads } = ficheHTML(fxBody(f), { key: f.id });
+    const body = fxBody(f), recall = ui.fx.cacher;
+    if (!recall || f.id !== fxRecall.id || body !== fxRecall.body) fxRecall = { id: f.id, body, shown: new Set() };
+    const { html, heads } = ficheHTML(body, { key: f.id, recall });
     const topic = f.for && f.for.startsWith("grammar.") ? TOPIC[f.for.split(".")[1]] : null;
     const practise = f.for ? `<a class="btn primary sm" href="#${esc(f.for)}">${ico(topic ? "grammar" : "writing")}S'entraîner : ${esc(topic ? topic.title : fxRouteLabel(f.for).replace(/^Écrit · /, ""))}</a>` : "";
     const restore = f.starter && f.changed ? (ui.confirm === "fx-restore" ? `<button class="btn danger sm" data-act="fx-restore" data-id="${esc(f.id)}">Restore the original</button><button class="btn ghost sm" data-act="confirm-cancel">Keep my edits</button>` : `<button class="btn ghost sm" data-act="confirm" data-key="fx-restore">Restore the original</button>`) : "";
@@ -6470,11 +6522,11 @@
             ${f.en ? `<p class="fx-en">${esc(f.en)}</p>` : ""}
           </div>
           <div class="fx-sheet-acts">
-            <button type="button" class="btn sm${ui.fx.cacher ? " primary" : ""}" data-act="fx-cacher" aria-pressed="${!!ui.fx.cacher}" title="Hide the answers and test yourself">${ui.fx.cacher ? "Tout montrer" : "Cacher"}</button>
+            <button type="button" id="fx-mode" class="btn sm${ui.fx.cacher ? " primary" : ""}" data-act="fx-cacher" aria-pressed="${!!ui.fx.cacher}" title="Hide the answers and test yourself">${ui.fx.cacher ? "Tout montrer" : "Cacher"}</button>
             <a class="btn ghost sm" href="#fiches.${esc(f.id)}.edit">Edit</a>${restore}${remove}
           </div>
         </header>
-        ${ui.fx.cacher ? `<p class="fx-cacher-tip small">Cache-réponses : tap a dotted blank to check yourself.</p>` : ""}
+        ${recall ? `<div class="fx-cacher-tip"><span>Choisis une case pour révéler ou masquer sa réponse.</span><span role="status">Réponses révélées <b id="fx-answer-count"></b></span></div>` : ""}
         ${heads.length > 1 ? `<div class="fx-guide">
           <div class="fx-guide-scale" aria-hidden="true">
             <span class="fx-guide-label">Section</span>
@@ -6646,6 +6698,7 @@
 
   /* =============== view: vocab =============== */
   let libraryScroll = 0;
+  let libraryLookup = [], librarySearchLimit = LIBRARY_PAGE;
   VIEWS.vocab = {
     render(args) {
       libraryScroll = document.querySelector(".library-index")?.scrollTop || 0;
@@ -6657,15 +6710,16 @@
     after() {
       const index = document.querySelector(".library-index");
       if (index) index.scrollTop = libraryScroll;
+      if (document.getElementById("library-query")) paintLibrarySearch();
     },
   };
   // One card in Deck by theme: tap it to see its meaning, notes and examples without starting a review.
-  function cardPeek(c) {
+  function cardPeek(c, search = false) {
     const st = S.srs.get(c.id);
     const state = st ? (st.pri ? "priority" : st.stage >= 5 ? "mastered" : "due " + shortDate(st.due)) : c.en ? "new" : "needs a meaning";
     const notes = [c.frNote, c.enNote].map((n) => str(n).trim()).filter(Boolean);
     const rc = srsRecall(st), sd = st && Math.max(1, Math.round(st.s || 0));
-    return `<li><details class="peek" ${foldAttr("peek-" + c.id)}><summary><span class="peek-fr"><span lang="fr" translate="no">${typo(c.fr)}</span>${c.src ? `<small class="muted"> · ${esc(c.src)}</small>` : ""}</span><span class="muted small">${state}</span></summary>
+    return `<li><details class="peek" ${foldAttr((search ? "lookup-" : "peek-") + c.id)}><summary><span class="peek-fr"><span lang="fr" translate="no">${typo(c.fr)}</span>${c.src ? `<small class="muted"> · ${esc(c.src)}</small>` : ""}${search && THEME[c.theme] ? `<small class="lookup-theme" lang="fr">${esc(THEME[c.theme].label)}</small>` : ""}</span><span class="muted small">${state}</span></summary>
       <div class="peek-body">
         <p class="peek-en" lang="en" translate="no">${esc(c.en || "")}</p>
         ${notes.length ? `<p class="small muted" translate="no">${notes.map(esc).join("<br>")}</p>` : ""}
@@ -6741,6 +6795,7 @@
   }
   function themeLibrary(cards, phaseThemes, defaultId) {
     const theme = THEME[ui.libraryTheme] || THEME[defaultId];
+    libraryLookup = Array.from(cards.values(), card => ({ card, front: bare(card.fr), back: bare(card.en) }));
     const collections = new Map(T.VOCAB.map((t) => [t.id, []]));
     for (const card of cards.values()) collections.get(card.theme)?.push(card);
     const deck = collections.get(theme.id);
@@ -6752,7 +6807,15 @@
     const build = theme.own ? "" : claudeBtn("build-" + theme.id, "v-build", deck.length < 10 ? "Build this theme" : "+20 with Claude", `data-theme="${theme.id}"`, "btn sm");
     return `<details class="theme-library" ${foldAttr("deck", true)} data-m="paper" data-k="vocab-deck">
       <summary class="library-cover"><span class="library-cover-title" role="heading" aria-level="2">Deck by theme</span><span class="library-art" aria-hidden="true"><i></i><i></i><i>${ico("vocab")}</i></span><span class="library-toggle" aria-hidden="true"></span></summary>
-      <div class="library-layout">
+      <div class="library-search">
+        <label for="library-query">Search all themes</label>
+        <div class="library-search-line"><input type="search" id="library-query" data-input="library-query" value="${formVal("libraryQuery")}" placeholder="French word or English meaning" autocomplete="off" aria-controls="library-hits">
+          <button type="button" class="btn ghost sm" data-act="library-clear" hidden>Clear search</button></div>
+        <p class="small muted" role="status" id="library-count"></p>
+      </div>
+      <div class="library-collection library-hits" id="library-hits" hidden><ul class="cards-list"></ul>
+        <button type="button" class="btn sm" data-act="library-next" hidden>Show more cards</button></div>
+      <div class="library-layout" id="library-browse">
         <div class="library-nav" role="group" aria-labelledby="library-index-title">
           <p id="library-index-title" class="library-index-title">Themes <span>${T.VOCAB.length}</span></p>
           <div class="library-index">${index}</div>
@@ -6762,7 +6825,7 @@
           <header class="library-heading"><div><h3 id="library-name" lang="fr">${esc(theme.label)}</h3><p class="en-gloss" lang="en">${esc(theme.en)}</p></div>
             ${phaseThemes.includes(theme.id) ? '<span class="library-phase">this phase</span>' : ""}</header>
           <dl class="library-metrics"><div><dt>Cards</dt><dd>${deck.length}</dd></div><div><dt>Learned</dt><dd>${learned}</dd></div><div><dt>Mastered cards</dt><dd>${mastered}</dd></div></dl>
-          ${deck.length ? `<ul class="cards-list">${deck.slice(0, limit).map(cardPeek).join("")}</ul>` : '<p class="small muted">No cards in this theme yet.</p>'}
+          ${deck.length ? `<ul class="cards-list">${deck.slice(0, limit).map(c => cardPeek(c)).join("")}</ul>` : '<p class="small muted">No cards in this theme yet.</p>'}
           ${deck.length > limit ? '<button id="library-more" class="btn sm" data-act="library-more">Show more cards</button>' : ""}
           ${build}
           <p class="library-tip small muted">Collocations and connectors are worth more than isolated nouns.</p>
@@ -6774,6 +6837,34 @@
     ui.libraryTheme = el.dataset.theme || el.value;
     ui.libraryLimit = LIBRARY_PAGE;
     render(true);
+  }
+
+  function paintLibrarySearch(append = false) {
+    const query = str(ui.form.libraryQuery).trim(), normalized = bare(query);
+    const words = normalized.split(/\s+/).filter(Boolean);
+    const hits = document.getElementById("library-hits"), list = hits.querySelector("ul");
+    const count = document.getElementById("library-count");
+    document.getElementById("library-browse").hidden = !!query;
+    document.querySelector('[data-act="library-clear"]').hidden = !query;
+    if (!append) list.replaceChildren();
+    const matches = !words.length ? [] : libraryLookup.filter(({ front, back }) =>
+      words.every(word => front.includes(word) || back.includes(word)));
+    const rank = ({ front, back }) => {
+      if (front === normalized || back === normalized) return 0;
+      return front.startsWith(normalized) || back.startsWith(normalized) ? 1 : 2;
+    };
+    matches.sort((a, b) => rank(a) - rank(b));
+    const start = list.children.length;
+    list.insertAdjacentHTML("beforeend", matches.slice(start, librarySearchLimit).map(({ card }) => cardPeek(card, true)).join(""));
+    hits.hidden = !matches.length;
+    hits.querySelector("button[data-act='library-next']").hidden = matches.length <= librarySearchLimit;
+    count.textContent = !query ? "" : !matches.length ? "No matching cards." : matches.length === 1 ? "1 matching card" : `${matches.length} matching cards`;
+    if (append) list.children[start]?.querySelector("summary").focus();
+  }
+  function searchLibrary(value) {
+    ui.form.libraryQuery = value;
+    librarySearchLimit = LIBRARY_PAGE;
+    paintLibrarySearch();
   }
 
   function vocabHome(args) {
@@ -6811,7 +6902,7 @@
       ${left ? "" : `<p class="small muted">No new cards left in this theme. ${claudeBtn("build-" + theme, "v-build", "Build 20 more with Claude", `data-theme="${theme}"`, "btn ghost sm")}</p>`}
     </section>`;
     return `<div class="wrap">
-      <header class="stack tight"><h1 class="title chapter-title chapter-vocab"><span class="chapter-mark" aria-hidden="true" data-m="press" data-k="chapter-vocab">${ico("vocab")}</span>Vocabulaire</h1>${fold("intro-vocab", "Comment ça marche · How it works", `<p class="small muted">Spaced repetition with FSRS, the scheduler Anki offers. Each card has a memory state: how long it holds (its stability) and how hard it is for you (its difficulty). After you recall it, grade it Again, Hard, Good or Easy, and it comes back when your chance of remembering it falls to 90%, never more than 30 days away; each button shows when that would be. Again also brings it back later in the session, and makes it count as harder. A soft tone marks each grade; the sound button in a session (or M) turns it off. A new card is shown with its answer, then checked in the session, and your first check's grade sets when it comes back: Again tomorrow, Hard in 2 days, Good in 3, Easy in about a week. Reviews ask English → French, the direction you need for writing; French → English is practice and doesn't change the schedule. To save a word or phrase from any page, select it, then press “Save to cards”.</p>${learned ? `<p class="small muted">Reviews ask English → French and move the schedule. French → English practice takes ${Math.min(learned, PRACTICE_N)} card${Math.min(learned, PRACTICE_N) === 1 ? "" : "s"}, starting with those you've never practised in that direction, then those practised longest ago, and leaves their schedule as it is.</p>` : ""}`)}</header>
+      <header class="stack tight"><div class="row between"><h1 class="title chapter-title chapter-vocab"><span class="chapter-mark" aria-hidden="true" data-m="press" data-k="chapter-vocab">${ico("vocab")}</span>Vocabulaire</h1><button type="button" class="btn sm" data-act="library-find">Find a card</button></div>${fold("intro-vocab", "Comment ça marche · How it works", `<p class="small muted">Spaced repetition with FSRS, the scheduler Anki offers. Each card has a memory state: how long it holds (its stability) and how hard it is for you (its difficulty). After you recall it, grade it Again, Hard, Good or Easy, and it comes back when your chance of remembering it falls to 90%, never more than 30 days away; each button shows when that would be. Again also brings it back later in the session, and makes it count as harder. A soft tone marks each grade; the sound button in a session (or M) turns it off. A new card is shown with its answer, then checked in the session, and your first check's grade sets when it comes back: Again tomorrow, Hard in 2 days, Good in 3, Easy in about a week. Reviews ask English → French, the direction you need for writing; French → English is practice and doesn't change the schedule. To save a word or phrase from any page, select it, then press “Save to cards”.</p>${learned ? `<p class="small muted">Reviews ask English → French and move the schedule. French → English practice takes ${Math.min(learned, PRACTICE_N)} card${Math.min(learned, PRACTICE_N) === 1 ? "" : "s"}, starting with those you've never practised in that direction, then those practised longest ago, and leaves their schedule as it is.</p>` : ""}`)}</header>
       <div class="v-home">${due.length ? review + fresh : fresh + review}</div>
       ${cardMaker(theme)}
       ${srs.length ? `<section class="deck-stats" data-m="paper" data-k="vocab-week">
@@ -7508,12 +7599,23 @@
       "Choose what you'd enjoy in English too. Twenty minutes you look forward to beat an hour you put off.",
       co ? "A few times a week, pick a Canadian source: the TCF Canada uses some Canadian accents." : "A word that keeps coming back is worth a card: add it in Vocabulaire, two or three a session at most.",
     ];
-    return `<div class="wrap">
-      <header class="stack tight"><h1 class="title">${co ? "Écoute libre" : "Lecture libre"}<small>Easy French every day, outside your study time</small></h1>${fold("intro-free", "Pourquoi · Why", `<p class="small muted">On your commute, while you cook, before bed. It's the input half of the plan, and it's how vocabulary and speed grow.</p>`)}</header>
+    const illustration = co
+      ? `<span class="free-radio"><i class="free-radio-speaker"></i><i class="free-radio-scale"></i><i class="free-radio-knobs"></i></span>`
+      : `<span class="free-book"><i class="free-leaf left"></i><i class="free-leaf right"></i><i class="free-leaf turning"></i></span>`;
+    return `<div class="wrap free-practice free-${skill}">
+      <header class="free-cover">
+        <div class="free-cover-copy"><h1>${co ? "Écoute libre" : "Lecture libre"}</h1><p>Easy French every day, outside your study time</p></div>
+        <div class="free-art" aria-hidden="true">${illustration}</div>
+      </header>
       ${tabs}
-      <div class="grid2">
-        <section class="panel stack" style="align-content:start"><p class="h3">How to do it</p><ul class="small" style="margin:0;padding-left:20px">${tips.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>
-        <section class="panel stack" style="align-content:start"><p class="h3">Where to find it</p><ul class="links">${src.map((r) => `<li><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)} ↗</a><span class="small muted">${esc(r.what)}</span></li>`).join("")}</ul></section>
+      <div class="free-columns">
+        <section class="free-sources"><h2>Where to find it</h2><ul>${src.map((r, i) => `<li>
+          <a href="${esc(r.url)}" target="_blank" rel="noopener" aria-labelledby="free-name-${i}" aria-describedby="free-desc-${i}">
+            <strong id="free-name-${i}">${esc(r.name)}</strong><span class="free-blurb" id="free-desc-${i}">${esc(r.what)}</span><span class="free-arrow" aria-hidden="true">↗</span>
+          </a></li>`).join("")}</ul></section>
+        <section class="free-guide"><h2>How to do it</h2><ul>${tips.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+          ${fold("intro-free", "Pourquoi · Why", `<p class="small muted">On your commute, while you cook, before bed. It's the input half of the plan, and it's how vocabulary and speed grow.</p>`)}
+        </section>
       </div>
       <div class="row"><button class="btn primary" data-act="free-done" data-skill="${skill}">Done for today</button><span class="small muted">Ticks today's easy listening or reading block.</span></div>
     </div>`;
@@ -7742,24 +7844,37 @@
     for (const w of list("writing")) { const W = T.WRITING[w.task]; out.push({ kind: "writing", id: w.id, ts: w.ts || 0, date: w.date, title: `${W ? W.name : "Écrit"} · ${clip(w.prompt, 80)}`, result: w.fb && w.fb.score20 != null ? `${w.fb.score20}/20 · ${w.fb.level}` : writingReviewStatus(w), doc: w }); }
     return out.sort((a, b) => b.ts - a.ts);
   }
-  function drillReview(d) {
-    const items = arr(d.items);
-    const qs = items.length ? items : arr(d.misses).map((m) => ({ q: m.q, src: m.src, a: [m.a], given: m.given, ok: false }));
-    const li = (it) => `<li>
+  const drillMissFilters = new Set();
+  function drillReviewRound(round, key, title, legacyMisses = []) {
+    const items = arr(round.items), numbered = items.length > 0;
+    const rows = numbered ? items : legacyMisses.map(m => ({ ...m, a: Array.isArray(m.a) ? m.a : [m.a], ok: false }));
+    const missed = rows.filter(it => !it.ok).length;
+    const canFilter = missed > 0 && missed < rows.length;
+    const filtered = canFilter && drillMissFilters.has(key);
+    const row = (it, index) => `<li class="${it.ok ? "dr-correct" : "dr-missed"}">
+        <div class="dr-question"><span class="dr-verdict" aria-hidden="true">${it.ok ? "✓" : "×"}</span>
+          ${numbered ? `<b>Question ${index + 1}</b>` : ""}<span>${it.ok ? "Correct" : "Incorrect"}</span></div>
         ${it.found === false ? `<p><span class="pill bad">Not spotted in the text</span></p>` : ""}
         ${it.ask ? `<p class="small muted">${esc(it.ask)}</p>` : ""}
         ${it.src ? `<p class="small muted fr">${typo(it.src)}</p>` : ""}
         <p class="fr">${typo(it.q).replace("___", "<b>___</b>")}</p>
-        <p>${it.ok ? `<span class="pen-ok">${esc(it.given)}</span>${it.overturned ? ` <span class="small muted">· accepted by Claude</span>` : ""}` : `<span class="pen-wrong">${esc(it.given || "—")}</span> <span class="pen-right">${esc(arr(it.a)[0] || "")}</span>`}</p>
+        <p>${it.ok ? `<span class="pen-ok">${esc(it.given)}</span>${it.overturned ? ` <span class="small muted">· accepted by Claude</span>` : ""}` : `<span class="sr">Your answer</span> <span class="pen-wrong">${esc(it.given || "—")}</span> <span aria-hidden="true">→</span> <span class="sr">Expected answer</span> <span class="pen-right">${esc(arr(it.a)[0] || "")}</span>`}</p>
         ${it.why ? `<p class="small muted">${typo(it.why)}</p>` : ""}
       </li>`;
+    return `<section class="dr-round${filtered ? " dr-misses-only" : ""}">
+      <header class="dr-round-head"><h4>${esc(title)} ${round.score != null && round.total != null ? `<small>${esc(round.score)}/${esc(round.total)}</small>` : ""}</h4>
+        ${canFilter ? `<label class="dr-filter"><input type="checkbox" data-change="dr-misses" data-key="${esc(key)}"${filtered ? " checked" : ""}> <span>Mistakes only</span> <b>${missed}</b></label>` : ""}
+      </header>
+      ${rows.length ? `<ul class="misses">${rows.map(row).join("")}</ul>` : ""}</section>`;
+  }
+  function drillReview(d) {
     // A text (Find the mistakes, Your mistakes) can be seen again whole, as you left it.
     const whole = (d.topic === "hunt" && huntRebuild(d)) || (d.topic === "mine" && mineRebuild(d)) ? `<div class="row"><button class="btn sm" data-act="h-text" data-id="${esc(d.id)}">${ico("read")}See the whole text</button><span class="small muted">with your marks and corrections, as you left it</span></div>` : "";
     return `<div class="stack tight">
       ${whole}
-      ${items.length ? "" : `<p class="small muted">This round is from before whole rounds were saved, so only the questions you missed are here.</p>`}
-      <ul class="misses">${qs.map(li).join("")}</ul>
-      ${retriesOf(d).map((r, i, all) => `<p class="small">${all.length > 1 ? `Retry ${i + 1}` : "Retried the misses"}: ${r.score}/${r.total}.</p>${arr(r.items).length ? `<ul class="misses">${arr(r.items).map(li).join("")}</ul>` : ""}`).join("")}
+      ${arr(d.items).length ? "" : `<p class="small muted">This round is from before whole rounds were saved, so only the questions you missed are here.</p>`}
+      ${drillReviewRound(d, d.id + "-0", "First attempt", arr(d.misses))}
+      ${retriesOf(d).map((r, i) => drillReviewRound(r, d.id + "-" + (i + 1), `Retry ${i + 1}`)).join("")}
     </div>`;
   }
   function prodReview(d) {
@@ -7785,11 +7900,15 @@
     if (x.kind === "exam") return XSPEC[skillOf(x.doc)].bank().some((e) => e.id === x.doc.setId) || x.doc.snap ? `<button class="btn ghost sm" data-act="x-review" data-id="${esc(x.id)}">Open</button>` : "";
     return `<button class="btn ghost sm" data-act="h-open" data-id="${esc(x.id)}">${ui.hist.open === x.id ? "Close" : "Open"}</button>`;
   }
-  // Group the month's saved evidence. A repeated grade for one card on the same day is one studied card.
-  function calendarActivity(month) {
+  // Keep details for the visible month and dates for navigating the rest of the journal.
+  function calendarActivity(selected, today) {
+    const month = selected.slice(0, 7) + "-";
     const days = new Map();
+    const studyDates = new Set();
     function day(date) {
-      if (typeof date !== "string" || !date.startsWith(month + "-")) return null;
+      if (typeof date !== "string" || date > today) return null;
+      studyDates.add(date);
+      if (!date.startsWith(month)) return null;
       if (!days.has(date)) days.set(date, { attempts: [], cards: [], blocks: [] });
       return days.get(date);
     }
@@ -7808,14 +7927,21 @@
       for (const date of cardStudyDates(st)) day(date)?.cards.push(c);
     }
     for (const [date, doc] of S.days) {
-      if (!date.startsWith(month) || !doc.done) continue;
+      if (date > today || !Object.values(doc.done || {}).some(Boolean)) continue;
+      if (!date.startsWith(month) && studyDates.has(date)) continue;
       const phase = doc.phase || settings().phase;
       const plan = planFor(phase, date) || [];
       plan.forEach((block, i) => {
-        if (doc.done[blockKey(phase, i, plan)]) day(date).blocks.push(block[2]);
+        if (doc.done[blockKey(phase, i, plan)]) day(date)?.blocks.push(block[2]);
       });
     }
-    return days;
+    let previousDay = "", nextDay = "";
+    for (const date of studyDates) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || ymd(parse(date)) !== date) continue;
+      if (date < selected && date > previousDay) previousDay = date;
+      if (date > selected && (!nextDay || date < nextDay)) nextDay = date;
+    }
+    return { days, previousDay, nextDay };
   }
 
   function calendarAttempt(x) {
@@ -7829,7 +7955,15 @@
     return `<li class="cal-attempt"><div><b>${typo(x.title)}</b><small>${x.kind === "retry" ? "<span>Retry</span> · " : ""}${x.kind === "drill" ? scorePill(x.doc) : esc(x.result)}</small></div>${open}</li>`;
   }
 
-  function calendarDay(date, data) {
+  // Calendar markers use the same four activity groups as the day's journal.
+  const calendarMarks = [
+    ["writing", "Écrit", d => d.attempts.some(x => x.kind === "writing")],
+    ["exercise", "Exercices", d => d.attempts.some(x => x.kind !== "writing")],
+    ["vocab", "Cartes", d => d.cards.length > 0],
+    ["plan", "Programme", d => d.blocks.length > 0],
+  ];
+  const calendarMark = kind => `<i class="cal-mark cal-mark-${kind}" aria-hidden="true"></i>`;
+  function calendarDay(date, data, previousDay, nextDay) {
     const group = (name, icon, items) => items.length ? `<section class="cal-group"><h3>${ico(icon)}${name}<small>${items.length}</small></h3><ul>${items.join("")}</ul></section>` : "";
     let groups = "";
     if (data) {
@@ -7839,7 +7973,17 @@
         + group("Vocabulary cards", "vocab", data.cards.map((c) => `<li><b lang="fr" translate="no">${typo(c.fr)}</b><small lang="en" translate="no">${esc(c.en)}</small></li>`))
         + group("Completed plan blocks", "today", data.blocks.map((label) => `<li>${esc(label)}</li>`));
     }
-    return `<section class="cal-journal" aria-labelledby="cal-date"><header><small lang="fr">${DAYS[dow(date)]}</small><h2 id="cal-date" lang="fr" tabindex="-1">${frDate(date)}</h2></header>
+    const jump = (target, forward) => target ? `<button type="button" class="cal-study-jump${forward ? " cal-forward" : ""}" data-act="cal-day" data-date="${target}">
+      <span class="cal-jump-arrow" aria-hidden="true">${forward ? "→" : "←"}</span>
+      <span>${forward ? "<small>Next study day</small>" : "<small>Previous study day</small>"}<time lang="fr" datetime="${target}">${frDate(target)}</time></span>
+    </button>` : "";
+    const d = parse(date);
+    return `<section class="cal-journal" aria-labelledby="cal-date"><header>
+      <h2 id="cal-date" lang="fr" tabindex="-1"><span class="sr">${DAYS[dow(date)]} ${frDate(date)}</span>
+        <span class="cal-date-face" aria-hidden="true" data-m="calendarLeaf" data-k="journal-${date}">${d.getDate()}</span>
+        <span class="cal-date-caption" aria-hidden="true"><small>${DAYS[dow(date)]}</small>${MONTHS[d.getMonth()]} ${d.getFullYear()}</span>
+      </h2></header>
+      ${previousDay || nextDay ? `<div class="cal-study-links">${jump(previousDay, false)}${jump(nextDay, true)}</div>` : ""}
       ${groups || '<p class="cal-empty">No saved activity for this date.</p>'}</section>`;
   }
 
@@ -7847,23 +7991,24 @@
     const today = todayStr();
     const selected = /^\d{4}-\d{2}-\d{2}$/.test(ui.calendarDay) && ui.calendarDay <= today && ymd(parse(ui.calendarDay)) === ui.calendarDay ? ui.calendarDay : today;
     const first = selected.slice(0, 7) + "-01", start = parse(first);
-    const days = calendarActivity(first.slice(0, 7));
+    const { days, previousDay, nextDay } = calendarActivity(selected, today);
     const monthDays = new Date(start.getFullYear(), start.getMonth() + 1, 0).getDate();
     const cells = [];
     for (let i = 0; i < dow(first); i++) cells.push('<span aria-hidden="true"></span>');
     for (let n = 1; n <= monthDays; n++) {
-      const date = first.slice(0, 8) + pad(n), active = days.has(date);
-      cells.push(`<button type="button" id="cal-${date}" class="cal-cell${active ? " has-work" : ""}" data-act="cal-day" data-date="${date}" aria-pressed="${date === selected}"${date === today ? ' aria-current="date"' : ""}${date > today ? " disabled" : ""}>
-        <span aria-hidden="true">${n}</span><span class="sr">${frDate(date)}</span>${active ? '<span class="sr">Saved activity</span>' : ""}</button>`);
+      const date = first.slice(0, 8) + pad(n), data = days.get(date);
+      const marks = data ? calendarMarks.filter(([, , hasActivity]) => hasActivity(data)) : [];
+      cells.push(`<button type="button" id="cal-${date}" class="cal-cell${marks.length ? " has-work" : ""}" data-act="cal-day" data-date="${date}" aria-pressed="${date === selected}"${date === today ? ' aria-current="date"' : ""}${date > today ? " disabled" : ""}>
+        <span aria-hidden="true">${n}</span><span class="sr">${frDate(date)}</span>${marks.length ? `<span class="cal-marks">${marks.map(([kind, name]) => calendarMark(kind) + `<span class="sr"> · ${name}</span>`).join("")}</span>` : ""}</button>`);
     }
     const previous = addDays(first, -1), next = addDays(first, monthDays);
     return `<div class="wrap">${head}${tabs}<div class="study-calendar">
       <section class="cal-month" aria-labelledby="cal-month-title"><header><h2 id="cal-month-title" lang="fr">${MONTHS[start.getMonth()]} ${start.getFullYear()}</h2>
         <div class="cal-nav"><button id="cal-prev" class="btn sm" data-act="cal-day" data-date="${previous}" aria-label="Previous month">‹</button>
           <button id="cal-next" class="btn sm" data-act="cal-day" data-date="${next}" aria-label="Next month"${next > today ? " disabled" : ""}>›</button></div></header>
-        <div class="cal-grid">${DAYS_SHORT.map((name) => `<span class="cal-weekday" aria-hidden="true">${name}</span>`).join("")}${cells.join("")}</div>
-        <footer><span class="cal-key">Saved activity</span><button id="cal-today" class="btn ghost sm" data-act="cal-day" data-date="${today}">Today</button></footer>
-      </section>${calendarDay(selected, days.get(selected))}</div></div>`;
+        <div class="cal-grid" data-m="calendarLeaf" data-k="month-${first}">${DAYS_SHORT.map((name) => `<span class="cal-weekday" aria-hidden="true">${name}</span>`).join("")}${cells.join("")}</div>
+        <footer><ul class="cal-legend" aria-label="Saved activity">${calendarMarks.map(([kind, name]) => `<li>${calendarMark(kind)}${name}</li>`).join("")}</ul><button id="cal-today" class="btn ghost sm" data-act="cal-day" data-date="${today}">Today</button></footer>
+      </section>${calendarDay(selected, days.get(selected), previousDay, nextDay)}</div></div>`;
   }
 
   // Results are a view of existing records. Group EE tasks here only: charts, calendars and scoring
@@ -7953,6 +8098,18 @@
         <div class="history-entries">${items.map(card).join("")}</div></details>`;
     }).join("");
   }
+  const historyFormats = [["all", "Tous les formats"], ["exercise", "Exercices"], ["exam", "Examens blancs"]];
+  const historyPeriods = [["all", "Toutes les dates"], ["7", "7 derniers jours"], ["30", "30 derniers jours"]];
+  function activeHistoryFilters() {
+    const { filter, type, period, query } = ui.hist;
+    const label = (options, value) => options.find(([key]) => key === value)?.[1];
+    return [
+      ["filter", filter !== "all" && (filter === "comp" ? "Compréhension" : label(H_FILTERS, filter))],
+      ["type", type !== "all" && label(historyFormats, type)],
+      ["period", period !== "all" && label(historyPeriods, period)],
+      ["query", query.trim() && `« ${query.trim()} »`],
+    ].filter(([, text]) => text);
+  }
   function historyList() {
     const today = todayStr();
     const since = ["7", "30"].includes(ui.hist.period) ? addDays(today, 1 - Number(ui.hist.period)) : "";
@@ -7961,11 +8118,14 @@
     const ips = unfinished().filter(matches);
     const retakes = retakeIds();
     const pending = ui.hist.status === "pending", shown = all.slice(0, ui.hist.limit), count = pending ? ips.length : all.length;
-    return `<div class="results-status" role="group" aria-label="État des tentatives">
+    const filters = activeHistoryFilters();
+    const chips = filters.map(([field, text]) => `<button class="result-chip" data-act="h-reset" data-field="${field}"><span class="sr">Retirer le filtre </span><bdi>${esc(text)}</bdi><span aria-hidden="true">×</span></button>`).join("");
+    return `${filters.length ? `<div class="result-filters" role="group" aria-label="Filtres actifs">${chips}${filters.length > 1 ? '<button class="result-reset" data-act="h-reset">Réinitialiser les filtres</button>' : ""}</div>` : ""}
+      <div class="results-status" role="group" aria-label="État des tentatives">
       <button data-act="h-status" data-status="done" aria-pressed="${!pending}">Terminés <span>${all.length}</span></button>
       <button data-act="h-status" data-status="pending" aria-pressed="${pending}">À reprendre <span>${ips.length}</span></button></div>
       <p class="small muted" role="status" aria-live="polite">${count} résultat${count === 1 ? "" : "s"} · du plus récent au plus ancien</p>
-      ${count ? `<div class="results-list">${pending ? historyDays(ips, today, unfinishedCard) : historyDays(shown, today, x => resultCard(x, retakes))}</div>` : `<div class="results-empty">${ico("papers")}<h2>${since || ui.hist.query || ui.hist.filter !== "all" || ui.hist.type !== "all" ? "Aucun résultat avec ces filtres" : pending ? "Tout est à jour" : "Tes résultats commencent ici"}</h2><p>${pending ? "Tes exercices et examens inachevés seront disponibles ici pour les reprendre." : "Retrouve ici tes exercices, tes examens et tes corrections après chaque tentative."}</p><button class="btn sm" data-act="h-reset">Réinitialiser les filtres</button><a class="btn primary sm" href="#comp.co">Choisir un exercice</a></div>`}
+      ${count ? `<div class="results-list">${pending ? historyDays(ips, today, unfinishedCard) : historyDays(shown, today, x => resultCard(x, retakes))}</div>` : `<div class="results-empty">${ico("papers")}<h2>${filters.length ? "Aucun résultat avec ces filtres" : pending ? "Tout est à jour" : "Tes résultats commencent ici"}</h2><p>${filters.length ? "Retire un filtre pour élargir ta recherche." : pending ? "Tes exercices et examens inachevés seront disponibles ici pour les reprendre." : "Retrouve ici tes exercices, tes examens et tes corrections après chaque tentative."}</p>${filters.length ? "" : '<a class="btn primary sm" href="#comp.co">Choisir un exercice</a>'}</div>`}
       ${!pending && all.length > shown.length ? `<button class="btn" data-act="h-more">Voir plus de résultats</button>` : ""}`;
   }
   function historyView(head, tabs) {
@@ -7973,8 +8133,8 @@
       <section class="results-hero"><div><p class="eyebrow">Ton carnet de pratique</p><h2>Mes résultats</h2><p>Reprends un exercice, retrouve une correction et suis tes examens au même endroit.</p></div><span class="results-hero-mark" aria-hidden="true">${ico("papers")}</span></section>
       <section class="results-browser" aria-label="Rechercher dans mes résultats">
         <div class="results-tools"><label class="field">Rechercher<input id="h-query" type="search" data-input="h-query" value="${esc(ui.hist.query || "")}" placeholder="Sujet, examen, date…" aria-controls="results-content"></label>
-          <label class="field">Type de pratique<select id="h-type" data-change="h-type">${[["all", "Tous les formats"], ["exercise", "Exercices"], ["exam", "Examens blancs"]].map(([value, label]) => `<option value="${value}"${(ui.hist.type || "all") === value ? " selected" : ""}>${label}</option>`).join("")}</select></label>
-          <label class="field">Période<select id="h-period" data-change="h-period">${[["all", "Toutes les dates"], ["7", "7 derniers jours"], ["30", "30 derniers jours"]].map(([value, label]) => `<option value="${value}"${ui.hist.period === value ? " selected" : ""}>${label}</option>`).join("")}</select></label></div>
+          <label class="field">Type de pratique<select id="h-type" data-change="h-type">${historyFormats.map(([value, label]) => `<option value="${value}"${(ui.hist.type || "all") === value ? " selected" : ""}>${label}</option>`).join("")}</select></label>
+          <label class="field">Période<select id="h-period" data-change="h-period">${historyPeriods.map(([value, label]) => `<option value="${value}"${ui.hist.period === value ? " selected" : ""}>${label}</option>`).join("")}</select></label></div>
         <div class="results-skills" role="group" aria-label="Compétence">${H_FILTERS.map(([k, l]) => `<button data-act="h-filter" data-f="${k}" aria-pressed="${ui.hist.filter === k}">${l}</button>`).join("")}</div>
         <div id="results-content" class="stack">${historyList()}</div>
       </section></div>`;
@@ -9055,16 +9215,29 @@
       render(true);
       const next = document.getElementById(el.id);
       const journal = document.querySelector(".cal-journal"), month = document.querySelector(".cal-month");
-      if (el.classList.contains("cal-cell") && journal.offsetTop >= month.offsetTop + month.offsetHeight) {
+      const stacked = journal.offsetTop >= month.offsetTop + month.offsetHeight;
+      if (el.classList.contains("cal-study-jump") || (el.classList.contains("cal-cell") && stacked)) {
         document.getElementById("cal-date").focus({ preventScroll: true });
-        journal.scrollIntoView({ block: "start" });
+        if (stacked) journal.scrollIntoView({ block: "start" });
       } else if (!next || next.disabled) {
         document.getElementById("cal-" + ui.calendarDay)?.focus({ preventScroll: true });
       }
     },
     "h-filter": (el) => { ui.hist.filter = el.dataset.f; ui.hist.limit = 30; ui.hist.open = null; document.querySelectorAll("[data-act=h-filter]").forEach(b => b.setAttribute("aria-pressed", b === el)); updateHistoryList(); },
     "h-status": (el) => { ui.hist.status = el.dataset.status; ui.hist.limit = 30; ui.hist.open = null; updateHistoryList(); document.querySelector(`[data-act=h-status][data-status="${ui.hist.status}"]`)?.focus(); },
-    "h-reset": () => { Object.assign(ui.hist, { filter: "all", type: "all", period: "all", query: "", limit: 30, open: null }); render(true); document.getElementById("h-query")?.focus(); },
+    "h-reset": el => {
+      const field = el.dataset.field;
+      const defaults = { filter: "all", type: "all", period: "all", query: "" };
+      if (field && Object.hasOwn(defaults, field)) ui.hist[field] = defaults[field];
+      else Object.assign(ui.hist, defaults);
+      ui.hist.limit = 30;
+      ui.hist.open = null;
+      for (const key of ["query", "type", "period"]) document.getElementById("h-" + key).value = ui.hist[key];
+      document.querySelectorAll("[data-act=h-filter]").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === ui.hist.filter));
+      updateHistoryList();
+      const control = field === "filter" ? document.querySelector('[data-act=h-filter][data-f="all"]') : document.getElementById("h-" + (field || "query"));
+      control?.focus();
+    },
     "h-review": (el) => {
       const x = resultEntries().find(x => x.id === el.dataset.id);
       if (!x) return;
@@ -9166,6 +9339,22 @@
     },
     "v-close": () => { ui.vocab = null; render(true); },
     "library-theme": selectLibraryTheme,
+    "library-find": () => {
+      const input = document.getElementById("library-query");
+      FOLD.deck = true;
+      input.closest("details").open = true;
+      input.focus();
+    },
+    "library-clear": () => {
+      const input = document.getElementById("library-query");
+      input.value = "";
+      searchLibrary("");
+      input.focus({ preventScroll: true });
+    },
+    "library-next": () => {
+      librarySearchLimit += LIBRARY_PAGE;
+      paintLibrarySearch(true);
+    },
     "library-more": () => {
       const offset = ui.libraryLimit;
       ui.libraryLimit += LIBRARY_PAGE;
@@ -9197,6 +9386,14 @@
       if (!was) el.classList.add("on");
     },
     "fx-cacher": () => { ui.fx.cacher = !ui.fx.cacher; render(true); },
+    "fx-answer": el => {
+      const number = el.dataset.number, shown = !fxRecall.shown.has(number);
+      if (shown) fxRecall.shown.add(number); else fxRecall.shown.delete(number);
+      fxSetAnswer(el, shown);
+      const sheet = el.closest(".fx-sheet");
+      sheet.querySelector("#fx-answer-count").textContent = `${fxRecall.shown.size} / ${sheet.querySelectorAll(".fx-answer").length}`;
+      if (shown) window.TCFMotion?.reveal?.(el);
+    },
     "fx-note-del": (el) => fxNoteDel(el.dataset.id),
     "fx-note-up": (el) => fxNoteUp(el.dataset.id),
     "fx-etag": (el) => { if (ui.fx.edit) { ui.fx.edit.tag = el.dataset.tag; render(true); } },
@@ -9402,6 +9599,11 @@
     "e-del": (el) => { ui.confirm = ""; remove("errors", el.dataset.id); },
   };
   const CHANGES = {
+    "dr-misses": el => {
+      if (el.checked) drillMissFilters.add(el.dataset.key);
+      else drillMissFilters.delete(el.dataset.key);
+      el.closest(".dr-round").classList.toggle("dr-misses-only", el.checked);
+    },
     "h-period": (el) => { ui.hist.period = el.value; ui.hist.limit = 30; ui.hist.open = null; updateHistoryList(); },
     "h-type": (el) => { ui.hist.type = el.value; ui.hist.limit = 30; ui.hist.open = null; updateHistoryList(); },
     "ee-paper": (el) => { ui.form["ee-paper"] = el.value; render(true); document.getElementById("ee-paper")?.focus(); },
@@ -9453,6 +9655,7 @@
     },
   };
   const INPUTS = {
+    "library-query": el => searchLibrary(el.value),
     "w-review": el => { if (ui.wReview && !ui.wReview.started) ui.wReview[el.dataset.k] = el.value; },
     "w-review-score": el => { if (ui.wReview && !ui.wReview.started) ui.wReview.scores[el.dataset.id] = el.value; },
     "h-query": (el) => { ui.hist.query = el.value; ui.hist.limit = 30; ui.hist.open = null; updateHistoryList(); },
@@ -9480,18 +9683,6 @@
     tabSoon();
   });
   document.addEventListener("mousedown", (e) => { if (e.target.closest("[data-act='accent'], #grab-btn")) e.preventDefault(); });
-  // In Cacher mode the answers are dotted blanks: a tap turns one over, before the slot or line under it hears the tap.
-  document.addEventListener("click", (e) => {
-    if (!e.target.closest) return;
-    const b = e.target.closest(".fx-sheet.cacher td:not(:first-child):not(.shown)") || e.target.closest(".fx-sheet.cacher :is(.chip, mark.hl, .pen-right):not(.shown)");
-    if (!b) return;
-    e.preventDefault();
-    e.stopPropagation();
-    b.classList.add("shown");
-    b.querySelectorAll("mark.hl, .pen-right, .chip").forEach((x) => x.classList.add("shown"));
-    const M = window.TCFMotion;
-    if (M && M.reveal) M.reveal(b);
-  }, true);
   // The button follows the selection once it settles, so it doesn't flicker while you drag across the words.
   document.addEventListener("selectionchange", () => { clearTimeout(grabT); grabT = setTimeout(grabCheck, 250); });
   if (grabBtn) grabBtn.addEventListener("pointerdown", () => { grabHold = Date.now(); });

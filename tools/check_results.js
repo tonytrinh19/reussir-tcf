@@ -56,3 +56,60 @@ vm.runInContext(status + '\n' + intro, context);
 assert.match(context.eeIntro(), /not corrected/);
 writing[2] = { ...writing[2], aiReviews: [{ text: 'Feedback without a grade' }] };
 assert.match(context.eeIntro(), /Review saved · no score/);
+
+// Old rounds may have saved only the misses; their original question numbers are unknown.
+context.typo = String;
+const review = source.slice(source.indexOf('  const drillMissFilters'), source.indexOf('  function prodReview('));
+const retries = source.split('\n').find(line => line.includes('const retriesOf ='));
+vm.runInContext(retries + '\n' + review, context);
+const good = { q: 'Je ___ vois.', given: 'le', a: ['le'], ok: true, overturned: true };
+const bad = { q: 'Elle ___ parle.', given: 'le', a: ['lui'], ok: false };
+const saved = { id: 'grammar-round', score: 1, total: 2, items: [good, bad], retry: { score: 1, total: 1, items: [good] } };
+const savedBefore = JSON.stringify(saved);
+let html = context.drillReview(saved);
+assert.equal((html.match(/data-change="dr-misses"/g) || []).length, 1, 'Offer the filter only for mixed rounds');
+assert.match(html, /Question 2/);
+assert.match(html, /accepted by Claude/);
+assert.match(html, /Retry 1/);
+vm.runInContext('drillMissFilters.add("grammar-round-0")', context);
+html = context.drillReview(saved);
+assert.equal((html.match(/class="dr-round dr-misses-only"/g) || []).length, 1);
+assert.match(html, /data-key="grammar-round-0" checked/);
+assert.equal(JSON.stringify(saved), savedBefore);
+const legacy = context.drillReview({ id: 'old', score: 0, total: 4, misses: [{ q: bad.q, a: 'lui', given: 'le' }] });
+assert.match(legacy, /0\/4/);
+assert.match(legacy, /pen-right">lui/);
+assert.doesNotMatch(legacy, /Question \d|data-change="dr-misses"/);
+console.log('Grammar results: numbered answers, accepted corrections, independent retry filters and older misses pass.');
+
+// The journal and the jump buttons must agree about what counts as a study day.
+const calendar = source.slice(source.indexOf('  function calendarActivity('), source.indexOf('  function calendarAttempt('));
+const cardDates = source.slice(source.indexOf('  function cardStudyDates('), source.indexOf('  // The schedule to save'));
+const oldCard = { last: '2025-12-30', log: [['2025-12-30', 2]], due: '2026-02-15' };
+const drill = { kind: 'drill', date: '2026-02-11', doc: { retry: { date: '2026-03-04', score: 2, total: 2 } } };
+const calendarContext = vm.createContext({
+  arr: context.arr, finishedAttempts: () => [drill], allCards: () => new Map([['v', { fr: 'hier' }]]),
+  S: { srs: new Map([['v', oldCard]]), days: new Map([
+    ['2026-03-10', { phase: 1, done: { p1b0: true } }],
+    ['2026-03-09', { phase: 1, done: { p1b0: false } }],
+    ['2026-03-08', { phase: 1, done: { obsolete: true } }],
+    ['2026-03-15', { phase: 1, done: { p1b0: true } }],
+    ['2026-02-31', { phase: 1, done: { p1b0: true } }],
+  ]) }, planFor: () => [[0, 0, 'Lecture']], blockKey: () => 'p1b0',
+});
+vm.runInContext(dates + cardDates + retries + '\n' + calendar, calendarContext);
+const journal = day => calendarContext.calendarActivity(day, '2026-03-12');
+const neighbors = day => { const { previousDay, nextDay } = journal(day); return [previousDay, nextDay]; };
+assert.deepEqual(neighbors('2026-03-12'), ['2026-03-10', '']);
+assert.deepEqual(neighbors('2026-03-04'), ['2026-02-11', '2026-03-10']);
+assert.deepEqual(neighbors('2026-02-11'), ['2025-12-30', '2026-03-04']);
+assert.deepEqual(neighbors('2025-12-30'), ['', '2026-02-11']);
+assert.deepEqual(neighbors('2026-01-01'), ['2025-12-30', '2026-02-11']);
+assert.equal(journal('2025-12-30').days.get('2025-12-30').cards.length, 1);
+assert.equal(journal('2026-03-04').days.get('2026-03-04').attempts[0].kind, 'retry');
+assert.equal(journal('2026-03-04').days.get('2026-03-10').blocks[0], 'Lecture');
+calendarContext.S.srs.clear();
+calendarContext.S.days.clear();
+calendarContext.finishedAttempts = () => [];
+assert.deepEqual(neighbors('2026-03-12'), ['', '']);
+console.log('Calendar: study days span years and include legacy reviews, retries and completed plan blocks.');

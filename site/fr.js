@@ -33,6 +33,7 @@ window.TCF.FR = {
 "0 min": "0 min",
 "1 attempt": "1 tentative",
 "1 attempt · ≈": "1 tentative · ≈",
+"1 matching card": "1 carte trouvée",
 "10 EXERCICES ★": "10 EXERCICES ★",
 "10 HEURES DE VOL ★": "10 HEURES DE VOL ★",
 "10 exercices": "10 exercices",
@@ -673,7 +674,6 @@ window.TCF.FR = {
 "CO exam": "Test de CO",
 "COPIE IMPECCABLE ★": "COPIE IMPECCABLE ★",
 "COPIE PROPRE ★": "COPIE PROPRE ★",
-"Cache-réponses : tap a dotted blank to check yourself.": "Cache-réponses : tapoter un espace pointillé pour s'auto-évaluer.",
 "Cacher": "Cacher",
 "Calendrier": "Calendrier",
 "Cameras « semblent réduire certains délits » in car parks and on transit, but in streets and parks « leur effet… est faible, voire nul ». The researchers want « un usage ciblé ».": "Les caméras « semblent réduire certains délits » dans les parkings et les transports, mais dans les rues et les parcs « leur effet… est faible, voire nul ». Les chercheurs souhaitent « un usage ciblé ».",
@@ -800,6 +800,7 @@ window.TCF.FR = {
 "Clean in your last 2 submissions": "Sans faute dans tes 2 derniers envois",
 "Clean session.": "Session sans faute.",
 "Clear draft": "Effacer le brouillon",
+"Clear search": "Effacer la recherche",
 "Clear the draft": "Effacer le brouillon",
 "Clearing pavements first cut fall injuries « et donc des coûts pour le système de santé » : « un calcul gagnant pour toute la société ». Swedish towns still clear the streets, just after the pavements.": "Déneiger les trottoirs en premier a réduit les blessures dues aux chutes « et donc des coûts pour le système de santé » : « un calcul gagnant pour toute la société ». Les villes suédoises déneigent toujours les rues, juste après les trottoirs.",
 "Close": "Fermer",
@@ -1156,6 +1157,7 @@ window.TCF.FR = {
 "Exercices": "Exercices",
 "Exercise:": "Exercice :",
 "Exercises": "Exercices",
+"Expected answer": "Réponse attendue",
 "Expected answer(s) for the gap:": "Réponse(s) attendue(s) pour le trou :",
 "Explain your top 3": "Explique tes 3 principales",
 "Expression": "Expression",
@@ -1192,6 +1194,8 @@ window.TCF.FR = {
 "Filled: first try": "Rempli : premier essai",
 "Filled: first try · hollow: another try": "Rempli : premier essai · vide : autre essai",
 "Filter by kind": "Filtrer par type",
+"Filtres actifs": "Filtres actifs",
+"Find a card": "Trouver une carte",
 "Find the missing elisions and type the whole sentence, corrected.": "Trouve les élisions manquantes et tape toute la phrase corrigée.",
 "Find the mistake and type the whole sentence, corrected.": "Trouve l'erreur et tape toute la phrase corrigée.",
 "Find the mistakes": "Relecture",
@@ -1201,6 +1205,7 @@ window.TCF.FR = {
 "Finish today's plan to start a streak": "Termine ta séance du jour pour lancer une série",
 "Finished. It's in your writing history.": "Terminé. C'est dans ton historique d'écriture.",
 "First CO diagnostic set": "Première série de diagnostic CO",
+"First attempt": "Première tentative",
 "Five grammar topics mastered": "Cinq points de grammaire maîtrisés",
 "Five homework tasks done": "Cinq devoirs faits",
 "Fixed": "Corrigé",
@@ -1234,6 +1239,7 @@ window.TCF.FR = {
 "French prefers on: ici, on parle français.": "Le français préfère on : ici, on parle français.",
 "French sentence with ___ for the gap": "Phrase en français avec ___ pour le trou",
 "French side": "Côté français",
+"French word or English meaning": "Mot en français ou sens en anglais",
 "French word or phrase": "Mot ou expression en français",
 "French → English": "Français → Anglais",
 "Friday": "Vendredi",
@@ -1434,6 +1440,7 @@ window.TCF.FR = {
 "In « Quel chemin va vers le sommet ? », the question matches the stick figure equipped for hiking (poles, backpack) who is stopping at a fork signpost to decide which trail to follow. Option B is ruled out because the person is outdoors on a path, not at a railway station ticket counter. Option C is contradicted because the setting is a mountain trail, not a swimming pool. Option D is contradicted because the hiker is in nature, not shopping in a department store.": "Dans « Quel chemin va vers le sommet ? », la question correspond au personnage équipé pour la randonnée (bâtons, sac à dos) qui s'arrête devant un panneau à une bifurcation pour choisir son sentier. L'option B est éliminée car la personne est dehors sur un sentier, pas au guichet d'une gare. L'option C est contredite car le lieu est un sentier de montagne, pas une piscine. L'option D est contredite car le randonneur est dans la nature, pas en train de faire des achats dans un grand magasin.",
 "In « Voici mon billet sur mon téléphone », the speaker shows a digital boarding pass on their phone at an airport boarding barrier, matching the drawing. Option A describes ordering bread in a bakery, option B asking for a fitting room in a clothing store, and option D reporting a car problem to a mechanic; none of these correspond to an airport boarding area.": "Dans « Voici mon billet sur mon téléphone », la personne montre une carte d'embarquement numérique sur son téléphone à une porte d'embarquement d'aéroport, ce qui correspond au dessin. L'option A décrit la commande de pain dans une boulangerie, l'option B la demande d'une cabine d'essayage dans un magasin de vêtements, et l'option D le signalement d'un problème mécanique à un garagiste ; aucune ne correspond à une zone d'embarquement d'aéroport.",
 "Inauguré agrees with le nouvel hôpital (masculine singular).": "Inauguré s'accorde avec le nouvel hôpital (masculin singulier).",
+"Incorrect": "Incorrect",
 "Indicative forms; passive recognition of the subjunctive.": "Formes de l'indicatif ; reconnaissance passive du subjonctif.",
 "Infinitif passé of a pronominal verb: nous être reposé(e)s.": "Infinitif passé d'un verbe pronominal : nous être reposé(e)s.",
 "Infinitif passé of a pronominal verb: s'être levée, agreeing with elle.": "Infinitif passé d'un verbe pronominal : s'être levée, avec accord avec elle.",
@@ -1728,6 +1735,7 @@ window.TCF.FR = {
 "Missed the most: an example of your own helps (Edit card, or E while reviewing)": "Le plus souvent raté : un exemple personnel aide (Modifier la carte, ou E pendant la révision)",
 "Mistakes": "Erreurs",
 "Mistakes by category": "Erreurs par catégorie",
+"Mistakes only": "Erreurs uniquement",
 "Mistakes per 100 words": "Erreurs pour 100 mots",
 "Mistakes per 100 words in each text Claude corrected": "Erreurs pour 100 mots dans chaque texte corrigé par Claude",
 "Mistakes that aren't in one of your texts. Pick the right version of each.": "Erreurs ne figurant pas dans tes textes. Choisis la bonne version pour chacune.",
@@ -1872,6 +1880,7 @@ window.TCF.FR = {
 "Next in today's plan": "Suivant dans le plan du jour",
 "Next month": "Mois suivant",
 "Next review:": "Prochaine révision :",
+"Next study day": "Séance suivante",
 "Next text": "Texte suivant",
 "Next week's two aren't picked yet.": "Les deux de la semaine prochaine ne sont pas encore choisies.",
 "Next →": "Suivant →",
@@ -1932,6 +1941,7 @@ window.TCF.FR = {
 "No inversion; futur → conditionnel.": "Pas d'inversion ; futur → conditionnel.",
 "No inversion; tu → je, m' → l'; présent → imparfait.": "Pas d'inversion ; tu → je, m' → l' ; présent → imparfait.",
 "No inversion; tu → je; passé composé → plus-que-parfait.": "Pas d'inversion ; tu → je ; passé composé → plus-que-parfait.",
+"No matching cards.": "Aucune carte trouvée.",
 "No meaning yet": "Pas encore de sens",
 "No meanings came back. Try again.": "Aucun sens renvoyé. Réessaie.",
 "No mistakes found. Very good!": "Aucune erreur trouvée. Très bien !",
@@ -2268,6 +2278,7 @@ window.TCF.FR = {
 "Politesse": "Politesse",
 "Porte": "Porte",
 "Porte · Gate": "Porte",
+"Position": "Position",
 "Position in the recording": "Position dans l'enregistrement",
 "Pour + laquelle (feminine, like l'entreprise). The preposition can't go at the end.": "Pour + laquelle (féminin, comme l'entreprise). La préposition ne peut pas se placer à la fin.",
 "Pour que + subjonctif: puissent, never the conditionnel.": "Pour que + subjonctif : puissent, jamais le conditionnel.",
@@ -2309,6 +2320,7 @@ window.TCF.FR = {
 "Press Play first": "Appuie d'abord sur Lecture",
 "Preview": "Aperçu",
 "Previous month": "Mois précédent",
+"Previous study day": "Séance précédente",
 "Prioritize collocations and verb + preposition pairs over isolated nouns. Include 2–3 connectors or linking phrases useful for arguing about this topic, 1–2 idiomatic expressions, and 2 B1→B2 \"sophistication swaps\" (for those, the English side reads \"B2 upgrade of:": "Donne la priorité aux collocations et aux paires verbe + préposition plutôt qu'aux noms isolés. Inclus 2 à 3 connecteurs ou mots de liaison utiles pour argumenter sur ce thème, 1 à 2 expressions idiomatiques et 2 « équivalents de perfectionnement » B1→B2 (pour ceux-ci, le côté anglais indique « B2 upgrade of :",
 "Prise agrees with la décision.": "Prise s'accorde avec la décision.",
 "Prochain texte": "Prochain texte",
@@ -2316,6 +2328,7 @@ window.TCF.FR = {
 "Production": "Production",
 "Production task not passed yet": "Tâche de production non validée pour l'instant",
 "Production task passed": "Tâche de production validée",
+"Programme": "Programme",
 "Progress": "Progrès",
 "Progress saved in this browser only": "Progrès enregistrés uniquement dans ce navigateur",
 "Progress saved on claude.ai": "Progrès enregistrés sur claude.ai",
@@ -2516,7 +2529,6 @@ window.TCF.FR = {
 "Retake": "Refaire",
 "Retake this set": "Refaire cette série",
 "Retour gagnant": "Retour gagnant",
-"Retried the misses": "Erreurs reprises",
 "Retry": "Recommencer",
 "Retry saving review": "Réessayer l’enregistrement",
 "Retry today's": "Reprendre la série du jour",
@@ -2687,6 +2699,7 @@ window.TCF.FR = {
 "Se souvenir de ça → en: souviens-t'en.": "Se souvenir de ça → en : souviens-t'en.",
 "Se souvenir de: keep both te and de.": "Se souvenir de : garde à la fois te et de.",
 "Se stays first, then the auxiliary, a hyphen and the subject: s'est-elle habituée ?": "Se reste en premier, puis l'auxiliaire, un trait d'union et le sujet : s'est-elle habituée ?",
+"Search all themes": "Rechercher dans tous les thèmes",
 "Search the sheets": "Rechercher dans les fiches",
 "Second CE diagnostic set": "Deuxième série de diagnostic CE",
 "Seconds a question": "Secondes par question",
@@ -4017,8 +4030,8 @@ window.TCF.FR = {
 "listening is 458–502": "l'écoute vaut 458–502",
 "listening sets": "séries d'écoute",
 "logged": "enregistré",
-"mark.hl, .pen-right, .chip": "mark.hl, .pen-right, .chip",
 "mastered": "maîtrisée",
+"matching cards": "cartes trouvées",
 "meaning, usage, a reminder…": "sens, usage, un rappel…",
 "messages": "messages",
 "min": "min",
@@ -4136,7 +4149,6 @@ window.TCF.FR = {
 "set, untimed, then your misses.": "série, sans chrono, puis tes erreurs.",
 "set: once through, then your misses with the transcript.": "série : une fois en entier, puis tes erreurs avec la transcription.",
 "show": "Afficher",
-"shown": "Affiché",
 "since you started": "",
 "so far, newest first": "pour l'instant, plus récents en premier",
 "spelling, accents, agreement and elision": "orthographe, accents, accord et élision",
@@ -5191,6 +5203,10 @@ window.TCF.FR = {
 [
 "{0} mastered · {1} due today",
 "{0} maîtrisées · {1} à revoir aujourd'hui"
+],
+[
+"{0} matching cards",
+"{0} cartes trouvées"
 ],
 [
 "{0} min",
@@ -6893,6 +6909,10 @@ window.TCF.FR = {
 "écouté {0}×"
 ],
 [
+"Position {0}{1}",
+"Position {0}{1}"
+],
+[
 "Practice only: the schedule didn't change.{0}",
 "Entraînement seul : le planning n'a pas changé.{0}"
 ],
@@ -7002,7 +7022,7 @@ window.TCF.FR = {
 ],
 [
 "Retry {0}",
-"Reprendre {0}"
+"Reprise {0}"
 ],
 [
 "Retry today's {0}",

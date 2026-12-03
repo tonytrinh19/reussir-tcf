@@ -3620,7 +3620,7 @@
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "<span>… · results</span>… <span><span>…</span>/…</span><span>……</span> … … … … … <button>Close</button> …"
+   "<span>… · results</span>… <span><span>…</span>/…</span><span>……</span> … … … … … … <button>Close</button> …"
   ]
  },
  {
@@ -3692,7 +3692,7 @@
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "<span>……</span><span>… / … · … correct</span> <i></i> … … <p>…</p> … …"
+   "<span>……</span><span>… / … · … correct</span> … … … <p>…</p> … …"
   ]
  },
  {
@@ -3939,7 +3939,7 @@
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "<span>……</span><span>… / … · … correct</span> <i></i> … … <p>…</p> … …"
+   "<span>……</span><span>… / … · … correct</span> … … … <p>…</p> … …"
   ]
  },
  {
@@ -4268,6 +4268,15 @@
   "where": "app",
   "ctx": [
    "… mastered · … due today"
+  ]
+ },
+ {
+  "id": "b970c8e861ce",
+  "text": "{0} matching cards",
+  "kind": "pattern",
+  "where": "app",
+  "ctx": [
+   "… matching cards"
   ]
  },
  {
@@ -5733,7 +5742,7 @@
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "<span>……</span><span>… / … · … correct</span> <i></i> … … <p>…</p> … …"
+   "<span>……</span><span>… / … · … correct</span> … … … <p>…</p> … …"
   ]
  },
  {
@@ -6138,6 +6147,15 @@
   "where": "app",
   "ctx": [
    "1 attempt · ≈…"
+  ]
+ },
+ {
+  "id": "cb3b7b59de3b",
+  "text": "1 matching card",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "1 matching card"
   ]
  },
  {
@@ -11811,15 +11829,6 @@
   ]
  },
  {
-  "id": "0a6917af0c2d",
-  "text": "Cache-réponses : tap a dotted blank to check yourself.",
-  "kind": "exact",
-  "where": "app",
-  "ctx": [
-   "<p>Cache-réponses : tap a dotted blank to check yourself.</p>"
-  ]
- },
- {
   "id": "ff3359d1a4b1",
   "text": "Cacher",
   "kind": "exact",
@@ -12031,7 +12040,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<summary><span>Deck by theme</span><span><i></i><i></i><i>…</i></span><span></span></summary> <p>Themes <span>…</span></p> … Theme … <h3>…</h3><p>…</p> … Cards … Learned … Mastered cards … … … … <p>Collocations and connectors are worth more than isolated nouns"
+   "<summary><span>Deck by theme</span><span><i></i><i></i><i>…</i></span><span></span></summary> Search all themes <button>Clear search</button> <p></p> <button>Show more cards</button> <p>Themes <span>…</span></p> … Theme … <h3>…</h3><p>…</p> … Cards … Learned …"
   ]
  },
  {
@@ -13131,6 +13140,15 @@
   ]
  },
  {
+  "id": "67300d0fed7c",
+  "text": "Clear search",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<summary><span>Deck by theme</span><span><i></i><i></i><i>…</i></span><span></span></summary> Search all themes <button>Clear search</button> <p></p> <button>Show more cards</button> <p>Themes <span>…</span></p> … Theme … <h3>…</h3><p>…</p> … Cards … Learned …"
+  ]
+ },
+ {
   "id": "37896fa49b15",
   "text": "Clear the draft",
   "kind": "exact",
@@ -13179,7 +13197,7 @@
   "where": "attr:title",
   "ctx": [
    "<p>…Save to your cards</p><button>×</button>",
-   "<span>… · results</span>… <span><span>…</span>/…</span><span>……</span> … … … … … <button>Close</button> …",
+   "<span>… · results</span>… <span><span>…</span>/…</span><span>……</span> … … … … … … <button>Close</button> …",
    "… <p>Your text is back with all … of your mistakes in it, as you wrote them; everything else is corrected. Tap each word that looks wrong (tap it again to unmark it), then check.</p> … <button>Check · … marked</button><button>Close</button>"
   ]
  },
@@ -13268,7 +13286,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<summary><span>Deck by theme</span><span><i></i><i></i><i>…</i></span><span></span></summary> <p>Themes <span>…</span></p> … Theme … <h3>…</h3><p>…</p> … Cards … Learned … Mastered cards … … … … <p>Collocations and connectors are worth more than isolated nouns"
+   "<summary><span>Deck by theme</span><span><i></i><i></i><i>…</i></span><span></span></summary> Search all themes <button>Clear search</button> <p></p> <button>Show more cards</button> <p>Themes <span>…</span></p> … Theme … <h3>…</h3><p>…</p> … Cards … Learned …"
   ]
  },
  {
@@ -13938,7 +13956,8 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "…… <p>… · … · ……</p> <span>≈ <span>…</span></span>…<span>…</span>… <p>… of … correct…. NCLC 7 in ….</p> … Level Correct Points … <p>……</p> … … … <h2>Every question</h2>… <p>In exam order, with the ones you missed marked. Open one to see …. The right answers st"
+   "…… <p>… · … · ……</p> <span>≈ <span>…</span></span>…<span>…</span>… <p>… of … correct…. NCLC 7 in ….</p> … Level Correct Points … <p>……</p> … … … <h2>Every question</h2>… <p>In exam order, with the ones you missed marked. Open one to see …. The right answers st",
+   "Correct"
   ]
  },
  {
@@ -14408,7 +14427,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<summary><span>Deck by theme</span><span><i></i><i></i><i>…</i></span><span></span></summary> <p>Themes <span>…</span></p> … Theme … <h3>…</h3><p>…</p> … Cards … Learned … Mastered cards … … … … <p>Collocations and connectors are worth more than isolated nouns"
+   "<summary><span>Deck by theme</span><span><i></i><i></i><i>…</i></span><span></span></summary> Search all themes <button>Clear search</button> <p></p> <button>Show more cards</button> <p>Themes <span>…</span></p> … Theme … <h3>…</h3><p>…</p> … Cards … Learned …"
   ]
  },
  {
@@ -15030,7 +15049,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<h1>…<small>Easy French every day, outside your study time</small></h1>… … <p>How to do it</p> … <p>Where to find it</p> … <button>Done for today</button><span>Ticks today's easy listening or reading block.</span>"
+   "<h1>…</h1><p>Easy French every day, outside your study time</p> … … <h2>Where to find it</h2> … <h2>How to do it</h2> … … <button>Done for today</button><span>Ticks today's easy listening or reading block.</span>"
   ]
  },
  {
@@ -15554,7 +15573,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<h1>…<small>Easy French every day, outside your study time</small></h1>… … <p>How to do it</p> … <p>Where to find it</p> … <button>Done for today</button><span>Ticks today's easy listening or reading block.</span>"
+   "<h1>…</h1><p>Easy French every day, outside your study time</p> … … <h2>Where to find it</h2> … <h2>How to do it</h2> … … <button>Done for today</button><span>Ticks today's easy listening or reading block.</span>"
   ]
  },
  {
@@ -16952,8 +16971,8 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<a>…Exercices</a> <a>……</a> <a>…Mes résultats</a>",
-   "Exercices"
+   "Exercices",
+   "<a>…Exercices</a> <a>……</a> <a>…Mes résultats</a>"
   ]
  },
  {
@@ -16981,6 +17000,15 @@
   "where": "app",
   "ctx": [
    "Exercises"
+  ]
+ },
+ {
+  "id": "143e55c053d2",
+  "text": "Expected answer",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<span>Your answer</span> <span>…</span> <span>→</span> <span>Expected answer</span> <span>…</span>"
   ]
  },
  {
@@ -17310,6 +17338,24 @@
   ]
  },
  {
+  "id": "4952632563a5",
+  "text": "Filtres actifs",
+  "kind": "exact",
+  "where": "attr:aria-label",
+  "ctx": [
+   "……"
+  ]
+ },
+ {
+  "id": "cb0a1646cffb",
+  "text": "Find a card",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<h1><span>…</span>Vocabulaire</h1><button>Find a card</button> … … … … … … …"
+  ]
+ },
+ {
   "id": "9f6f045724d4",
   "text": "Find the missing elisions and type the whole sentence, corrected.",
   "kind": "exact",
@@ -17394,6 +17440,15 @@
   "where": "app",
   "ctx": [
    "first"
+  ]
+ },
+ {
+  "id": "d8219786e6f4",
+  "text": "First attempt",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "First attempt"
   ]
  },
  {
@@ -17775,6 +17830,15 @@
   "ctx": [
    "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) … Theme … <button>Add card</button> <h3>Preview</h3> <span>…<",
    "<p>French side</p> French Notes … … <p>English side</p> English Notes … … Examples … … <p>Notes show with their side of the card. Your review progress stays with the card.</p> <button>Save <span>⌘↵</span></button><button>Cancel <span>Esc</span></button>…"
+  ]
+ },
+ {
+  "id": "fff678045564",
+  "text": "French word or English meaning",
+  "kind": "exact",
+  "where": "attr:placeholder",
+  "ctx": [
+   "<summary><span>Deck by theme</span><span><i></i><i></i><i>…</i></span><span></span></summary> Search all themes <button>Clear search</button> <p></p> <button>Show more cards</button> <p>Themes <span>…</span></p> … Theme … <h3>…</h3><p>…</p> … Cards … Learned …"
   ]
  },
  {
@@ -19139,7 +19203,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<h1>…<small>Easy French every day, outside your study time</small></h1>… … <p>How to do it</p> … <p>Where to find it</p> … <button>Done for today</button><span>Ticks today's easy listening or reading block.</span>"
+   "<h1>…</h1><p>Easy French every day, outside your study time</p> … … <h2>Where to find it</h2> … <h2>How to do it</h2> … … <button>Done for today</button><span>Ticks today's easy listening or reading block.</span>"
   ]
  },
  {
@@ -19809,6 +19873,15 @@
   "kind": "exact",
   "where": "content:drill",
   "ctx": []
+ },
+ {
+  "id": "78318ed3e6ca",
+  "text": "Incorrect",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Incorrect"
+  ]
  },
  {
   "id": "bb559e737ef9",
@@ -21132,7 +21205,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<summary><span>Deck by theme</span><span><i></i><i></i><i>…</i></span><span></span></summary> <p>Themes <span>…</span></p> … Theme … <h3>…</h3><p>…</p> … Cards … Learned … Mastered cards … … … … <p>Collocations and connectors are worth more than isolated nouns"
+   "<summary><span>Deck by theme</span><span><i></i><i></i><i>…</i></span><span></span></summary> Search all themes <button>Clear search</button> <p></p> <button>Show more cards</button> <p>Themes <span>…</span></p> … Theme … <h3>…</h3><p>…</p> … Cards … Learned …"
   ]
  },
  {
@@ -22240,15 +22313,6 @@
   "ctx": []
  },
  {
-  "id": "440b3b0c7024",
-  "text": "mark.hl, .pen-right, .chip",
-  "kind": "exact",
-  "where": "app",
-  "ctx": [
-   "mark.hl, .pen-right, .chip"
-  ]
- },
- {
   "id": "fc5285f16284",
   "text": "Masculine plural: tous.",
   "kind": "exact",
@@ -22326,7 +22390,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<summary><span>Deck by theme</span><span><i></i><i></i><i>…</i></span><span></span></summary> <p>Themes <span>…</span></p> … Theme … <h3>…</h3><p>…</p> … Cards … Learned … Mastered cards … … … … <p>Collocations and connectors are worth more than isolated nouns"
+   "<summary><span>Deck by theme</span><span><i></i><i></i><i>…</i></span><span></span></summary> Search all themes <button>Clear search</button> <p></p> <button>Show more cards</button> <p>Themes <span>…</span></p> … Theme … <h3>…</h3><p>…</p> … Cards … Learned …"
   ]
  },
  {
@@ -22354,6 +22418,15 @@
   "where": "app",
   "ctx": [
    "… … … <p>History</p>… <p>Mastery</p><p>…</p>… <p>Notes</p>…"
+  ]
+ },
+ {
+  "id": "be23f92321ad",
+  "text": "matching cards",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "… matching cards"
   ]
  },
  {
@@ -22885,6 +22958,15 @@
   "where": "app",
   "ctx": [
    "Mistakes by category"
+  ]
+ },
+ {
+  "id": "8268ad9848a4",
+  "text": "Mistakes only",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<span>Mistakes only</span> <b>…</b>"
   ]
  },
  {
@@ -24198,7 +24280,7 @@
   "kind": "exact",
   "where": "attr:aria-label",
   "ctx": [
-   "…… <h2>… …</h2> <button>‹</button> <button>›</button> …… <span>Saved activity</span><button>Today</button> …"
+   "…… <h2>… …</h2> <button>‹</button> <button>›</button> …… … <button>Today</button> …"
   ]
  },
  {
@@ -24208,6 +24290,15 @@
   "where": "app",
   "ctx": [
    "<span>Missed cards get priority in your review schedule.</span> <span>Next review:</span> <span>…</span>"
+  ]
+ },
+ {
+  "id": "6a1e8a418379",
+  "text": "Next study day",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<small>Next study day</small>"
   ]
  },
  {
@@ -24650,6 +24741,15 @@
   "kind": "exact",
   "where": "content:drill",
   "ctx": []
+ },
+ {
+  "id": "0d196a5d85a0",
+  "text": "No matching cards.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "No matching cards."
+  ]
  },
  {
   "id": "ad2945a5798b",
@@ -28191,6 +28291,24 @@
   ]
  },
  {
+  "id": "cf1c85adba54",
+  "text": "Position",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Position ……"
+  ]
+ },
+ {
+  "id": "764da89bf9fb",
+  "text": "Position {0}{1}",
+  "kind": "pattern",
+  "where": "app",
+  "ctx": [
+   "Position ……"
+  ]
+ },
+ {
   "id": "786a273b0e5d",
   "text": "Position in the recording",
   "kind": "exact",
@@ -28595,7 +28713,16 @@
   "kind": "exact",
   "where": "attr:aria-label",
   "ctx": [
-   "…… <h2>… …</h2> <button>‹</button> <button>›</button> …… <span>Saved activity</span><button>Today</button> …"
+   "…… <h2>… …</h2> <button>‹</button> <button>›</button> …… … <button>Today</button> …"
+  ]
+ },
+ {
+  "id": "b4706aa318e0",
+  "text": "Previous study day",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<small>Previous study day</small>"
   ]
  },
  {
@@ -28666,6 +28793,15 @@
   "where": "app",
   "ctx": [
    "Production task passed"
+  ]
+ },
+ {
+  "id": "8682d73e62dd",
+  "text": "Programme",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Programme"
   ]
  },
  {
@@ -29276,7 +29412,8 @@
   "where": "app",
   "ctx": [
    "Question …",
-   "<button>…</button>"
+   "<button>…</button>",
+   "<li> <span><span>Question …</span>…</span> <span><i>…</i>…</span> </li>"
   ]
  },
  {
@@ -30545,7 +30682,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<span>… · results</span>… <span><span>…</span>/…</span><span>……</span> … … … … … <button>Close</button> …"
+   "<span>… · results</span>… <span><span>…</span>/…</span><span>……</span> … … … … … … <button>Close</button> …"
   ]
  },
  {
@@ -30693,15 +30830,6 @@
   "where": "app",
   "ctx": [
    "RETOUR GAGNANT ★"
-  ]
- },
- {
-  "id": "4c8c7c9eda4a",
-  "text": "Retried the misses",
-  "kind": "exact",
-  "where": "app",
-  "ctx": [
-   "Retried the misses"
   ]
  },
  {
@@ -31660,10 +31788,9 @@
   "id": "d6b70d86d62d",
   "text": "Saved activity",
   "kind": "exact",
-  "where": "app",
+  "where": "attr:aria-label",
   "ctx": [
-   "<span>Saved activity</span>",
-   "…… <h2>… …</h2> <button>‹</button> <button>›</button> …… <span>Saved activity</span><button>Today</button> …"
+   "…… <h2>… …</h2> <button>‹</button> <button>›</button> …… … <button>Today</button> …"
   ]
  },
  {
@@ -32207,6 +32334,15 @@
   "ctx": []
  },
  {
+  "id": "ca4363a2ce47",
+  "text": "Search all themes",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<summary><span>Deck by theme</span><span><i></i><i></i><i>…</i></span><span></span></summary> Search all themes <button>Clear search</button> <p></p> <button>Show more cards</button> <p>Themes <span>…</span></p> … Theme … <h3>…</h3><p>…</p> … Cards … Learned …"
+  ]
+ },
+ {
   "id": "674e43e9ee8b",
   "text": "Search the sheets",
   "kind": "exact",
@@ -32724,7 +32860,8 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<button>Show more cards</button>"
+   "<button>Show more cards</button>",
+   "<summary><span>Deck by theme</span><span><i></i><i></i><i>…</i></span><span></span></summary> Search all themes <button>Clear search</button> <p></p> <button>Show more cards</button> <p>Themes <span>…</span></p> … Theme … <h3>…</h3><p>…</p> … Cards … Learned …"
   ]
  },
  {
@@ -32752,15 +32889,6 @@
   "where": "app",
   "ctx": [
    "Showing"
-  ]
- },
- {
-  "id": "552a9a57db09",
-  "text": "shown",
-  "kind": "exact",
-  "where": "app",
-  "ctx": [
-   "shown"
   ]
  },
  {
@@ -37981,7 +38109,7 @@
   "where": "app",
   "ctx": [
    "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) … Theme … <button>Add card</button> <h3>Preview</h3> <span>…<",
-   "<summary><span>Deck by theme</span><span><i></i><i></i><i>…</i></span><span></span></summary> <p>Themes <span>…</span></p> … Theme … <h3>…</h3><p>…</p> … Cards … Learned … Mastered cards … … … … <p>Collocations and connectors are worth more than isolated nouns",
+   "<summary><span>Deck by theme</span><span><i></i><i></i><i>…</i></span><span></span></summary> Search all themes <button>Clear search</button> <p></p> <button>Show more cards</button> <p>Themes <span>…</span></p> … Theme … <h3>…</h3><p>…</p> … Cards … Learned …",
    "<h2>New cards</h2>… Theme … … <button>Learn … new</button> …"
   ]
  },
@@ -37991,7 +38119,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<summary><span>Deck by theme</span><span><i></i><i></i><i>…</i></span><span></span></summary> <p>Themes <span>…</span></p> … Theme … <h3>…</h3><p>…</p> … Cards … Learned … Mastered cards … … … … <p>Collocations and connectors are worth more than isolated nouns"
+   "<summary><span>Deck by theme</span><span><i></i><i></i><i>…</i></span><span></span></summary> Search all themes <button>Clear search</button> <p></p> <button>Show more cards</button> <p>Themes <span>…</span></p> … Theme … <h3>…</h3><p>…</p> … Cards … Learned …"
   ]
  },
  {
@@ -38587,7 +38715,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<h1>…<small>Easy French every day, outside your study time</small></h1>… … <p>How to do it</p> … <p>Where to find it</p> … <button>Done for today</button><span>Ticks today's easy listening or reading block.</span>"
+   "<h1>…</h1><p>Easy French every day, outside your study time</p> … … <h2>Where to find it</h2> … <h2>How to do it</h2> … … <button>Done for today</button><span>Ticks today's easy listening or reading block.</span>"
   ]
  },
  {
@@ -39452,7 +39580,7 @@
   "ctx": [
    "<span>Carte d'embarquement · Boarding pass</span><span>Vol TCF-7</span> <small>Départ · From</small><b>B1</b><span>Where you started</span> … <small>Arrivée · To</small><b>NCLC 7</b><span>All four skills</span> Phase … · … Semaine · Week … sur … Porte · Gate …",
    "Today",
-   "…… <h2>… …</h2> <button>‹</button> <button>›</button> …… <span>Saved activity</span><button>Today</button> …"
+   "…… <h2>… …</h2> <button>‹</button> <button>›</button> …… … <button>Today</button> …"
   ]
  },
  {
@@ -40681,7 +40809,7 @@
   "where": "app",
   "ctx": [
    "Vocabulaire",
-   "<h1><span>…</span>Vocabulaire</h1>… … … … … … …"
+   "<h1><span>…</span>Vocabulaire</h1><button>Find a card</button> … … … … … … …"
   ]
  },
  {
@@ -41294,7 +41422,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<h1>…<small>Easy French every day, outside your study time</small></h1>… … <p>How to do it</p> … <p>Where to find it</p> … <button>Done for today</button><span>Ticks today's easy listening or reading block.</span>"
+   "<h1>…</h1><p>Easy French every day, outside your study time</p> … … <h2>Where to find it</h2> … <h2>How to do it</h2> … … <button>Done for today</button><span>Ticks today's easy listening or reading block.</span>"
   ]
  },
  {
@@ -42457,7 +42585,8 @@
   "kind": "exact",
   "where": "attr:aria-label",
   "ctx": [
-   "…"
+   "…",
+   "<span>Your answer</span> <span>…</span> <span>→</span> <span>Expected answer</span> <span>…</span>"
   ]
  },
  {
