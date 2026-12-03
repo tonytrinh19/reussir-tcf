@@ -33,6 +33,7 @@ window.TCF.FR = {
 "0 min": "0 min",
 "1 attempt": "1 tentative",
 "1 attempt · ≈": "1 tentative · ≈",
+"1 matching card": "1 carte trouvée",
 "10 EXERCICES ★": "10 EXERCICES ★",
 "10 HEURES DE VOL ★": "10 HEURES DE VOL ★",
 "10 exercices": "10 exercices",
@@ -799,6 +800,7 @@ window.TCF.FR = {
 "Clean in your last 2 submissions": "Sans faute dans tes 2 derniers envois",
 "Clean session.": "Session sans faute.",
 "Clear draft": "Effacer le brouillon",
+"Clear search": "Effacer la recherche",
 "Clear the draft": "Effacer le brouillon",
 "Clearing pavements first cut fall injuries « et donc des coûts pour le système de santé » : « un calcul gagnant pour toute la société ». Swedish towns still clear the streets, just after the pavements.": "Déneiger les trottoirs en premier a réduit les blessures dues aux chutes « et donc des coûts pour le système de santé » : « un calcul gagnant pour toute la société ». Les villes suédoises déneigent toujours les rues, juste après les trottoirs.",
 "Close": "Fermer",
@@ -1192,6 +1194,7 @@ window.TCF.FR = {
 "Filled: first try · hollow: another try": "Rempli : premier essai · vide : autre essai",
 "Filter by kind": "Filtrer par type",
 "Filtres actifs": "Filtres actifs",
+"Find a card": "Trouver une carte",
 "Find the missing elisions and type the whole sentence, corrected.": "Trouve les élisions manquantes et tape toute la phrase corrigée.",
 "Find the mistake and type the whole sentence, corrected.": "Trouve l'erreur et tape toute la phrase corrigée.",
 "Find the mistakes": "Relecture",
@@ -1234,6 +1237,7 @@ window.TCF.FR = {
 "French prefers on: ici, on parle français.": "Le français préfère on : ici, on parle français.",
 "French sentence with ___ for the gap": "Phrase en français avec ___ pour le trou",
 "French side": "Côté français",
+"French word or English meaning": "Mot en français ou sens en anglais",
 "French word or phrase": "Mot ou expression en français",
 "French → English": "Français → Anglais",
 "Friday": "Vendredi",
@@ -1932,6 +1936,7 @@ window.TCF.FR = {
 "No inversion; futur → conditionnel.": "Pas d'inversion ; futur → conditionnel.",
 "No inversion; tu → je, m' → l'; présent → imparfait.": "Pas d'inversion ; tu → je, m' → l' ; présent → imparfait.",
 "No inversion; tu → je; passé composé → plus-que-parfait.": "Pas d'inversion ; tu → je ; passé composé → plus-que-parfait.",
+"No matching cards.": "Aucune carte trouvée.",
 "No meaning yet": "Pas encore de sens",
 "No meanings came back. Try again.": "Aucun sens renvoyé. Réessaie.",
 "No mistakes found. Very good!": "Aucune erreur trouvée. Très bien !",
@@ -2689,6 +2694,7 @@ window.TCF.FR = {
 "Se souvenir de ça → en: souviens-t'en.": "Se souvenir de ça → en : souviens-t'en.",
 "Se souvenir de: keep both te and de.": "Se souvenir de : garde à la fois te et de.",
 "Se stays first, then the auxiliary, a hyphen and the subject: s'est-elle habituée ?": "Se reste en premier, puis l'auxiliaire, un trait d'union et le sujet : s'est-elle habituée ?",
+"Search all themes": "Rechercher dans tous les thèmes",
 "Search the sheets": "Rechercher dans les fiches",
 "Second CE diagnostic set": "Deuxième série de diagnostic CE",
 "Seconds a question": "Secondes par question",
@@ -4020,6 +4026,7 @@ window.TCF.FR = {
 "listening sets": "séries d'écoute",
 "logged": "enregistré",
 "mastered": "maîtrisée",
+"matching cards": "cartes trouvées",
 "meaning, usage, a reminder…": "sens, usage, un rappel…",
 "messages": "messages",
 "min": "min",
@@ -5191,6 +5198,10 @@ window.TCF.FR = {
 [
 "{0} mastered · {1} due today",
 "{0} maîtrisées · {1} à revoir aujourd'hui"
+],
+[
+"{0} matching cards",
+"{0} cartes trouvées"
 ],
 [
 "{0} min",

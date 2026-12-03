@@ -5611,5 +5611,13 @@
  "Programme": "Programme",
  "Filtres actifs": "Filtres actifs",
  "Position": "Position",
- "Position {0}{1}": "Position {0}{1}"
+ "Position {0}{1}": "Position {0}{1}",
+ "{0} matching cards": "{0} cartes trouvées",
+ "1 matching card": "1 carte trouvée",
+ "Clear search": "Effacer la recherche",
+ "French word or English meaning": "Mot en français ou sens en anglais",
+ "matching cards": "cartes trouvées",
+ "No matching cards.": "Aucune carte trouvée.",
+ "Search all themes": "Rechercher dans tous les thèmes",
+ "Find a card": "Trouver une carte"
 }

@@ -6698,6 +6698,7 @@
 
   /* =============== view: vocab =============== */
   let libraryScroll = 0;
+  let libraryLookup = [], librarySearchLimit = LIBRARY_PAGE;
   VIEWS.vocab = {
     render(args) {
       libraryScroll = document.querySelector(".library-index")?.scrollTop || 0;
@@ -6709,15 +6710,16 @@
     after() {
       const index = document.querySelector(".library-index");
       if (index) index.scrollTop = libraryScroll;
+      if (document.getElementById("library-query")) paintLibrarySearch();
     },
   };
   // One card in Deck by theme: tap it to see its meaning, notes and examples without starting a review.
-  function cardPeek(c) {
+  function cardPeek(c, search = false) {
     const st = S.srs.get(c.id);
     const state = st ? (st.pri ? "priority" : st.stage >= 5 ? "mastered" : "due " + shortDate(st.due)) : c.en ? "new" : "needs a meaning";
     const notes = [c.frNote, c.enNote].map((n) => str(n).trim()).filter(Boolean);
     const rc = srsRecall(st), sd = st && Math.max(1, Math.round(st.s || 0));
-    return `<li><details class="peek" ${foldAttr("peek-" + c.id)}><summary><span class="peek-fr"><span lang="fr" translate="no">${typo(c.fr)}</span>${c.src ? `<small class="muted"> · ${esc(c.src)}</small>` : ""}</span><span class="muted small">${state}</span></summary>
+    return `<li><details class="peek" ${foldAttr((search ? "lookup-" : "peek-") + c.id)}><summary><span class="peek-fr"><span lang="fr" translate="no">${typo(c.fr)}</span>${c.src ? `<small class="muted"> · ${esc(c.src)}</small>` : ""}${search && THEME[c.theme] ? `<small class="lookup-theme" lang="fr">${esc(THEME[c.theme].label)}</small>` : ""}</span><span class="muted small">${state}</span></summary>
       <div class="peek-body">
         <p class="peek-en" lang="en" translate="no">${esc(c.en || "")}</p>
         ${notes.length ? `<p class="small muted" translate="no">${notes.map(esc).join("<br>")}</p>` : ""}
@@ -6793,6 +6795,7 @@
   }
   function themeLibrary(cards, phaseThemes, defaultId) {
     const theme = THEME[ui.libraryTheme] || THEME[defaultId];
+    libraryLookup = Array.from(cards.values(), card => ({ card, front: bare(card.fr), back: bare(card.en) }));
     const collections = new Map(T.VOCAB.map((t) => [t.id, []]));
     for (const card of cards.values()) collections.get(card.theme)?.push(card);
     const deck = collections.get(theme.id);
@@ -6804,7 +6807,15 @@
     const build = theme.own ? "" : claudeBtn("build-" + theme.id, "v-build", deck.length < 10 ? "Build this theme" : "+20 with Claude", `data-theme="${theme.id}"`, "btn sm");
     return `<details class="theme-library" ${foldAttr("deck", true)} data-m="paper" data-k="vocab-deck">
       <summary class="library-cover"><span class="library-cover-title" role="heading" aria-level="2">Deck by theme</span><span class="library-art" aria-hidden="true"><i></i><i></i><i>${ico("vocab")}</i></span><span class="library-toggle" aria-hidden="true"></span></summary>
-      <div class="library-layout">
+      <div class="library-search">
+        <label for="library-query">Search all themes</label>
+        <div class="library-search-line"><input type="search" id="library-query" data-input="library-query" value="${formVal("libraryQuery")}" placeholder="French word or English meaning" autocomplete="off" aria-controls="library-hits">
+          <button type="button" class="btn ghost sm" data-act="library-clear" hidden>Clear search</button></div>
+        <p class="small muted" role="status" id="library-count"></p>
+      </div>
+      <div class="library-collection library-hits" id="library-hits" hidden><ul class="cards-list"></ul>
+        <button type="button" class="btn sm" data-act="library-next" hidden>Show more cards</button></div>
+      <div class="library-layout" id="library-browse">
         <div class="library-nav" role="group" aria-labelledby="library-index-title">
           <p id="library-index-title" class="library-index-title">Themes <span>${T.VOCAB.length}</span></p>
           <div class="library-index">${index}</div>
@@ -6814,7 +6825,7 @@
           <header class="library-heading"><div><h3 id="library-name" lang="fr">${esc(theme.label)}</h3><p class="en-gloss" lang="en">${esc(theme.en)}</p></div>
             ${phaseThemes.includes(theme.id) ? '<span class="library-phase">this phase</span>' : ""}</header>
           <dl class="library-metrics"><div><dt>Cards</dt><dd>${deck.length}</dd></div><div><dt>Learned</dt><dd>${learned}</dd></div><div><dt>Mastered cards</dt><dd>${mastered}</dd></div></dl>
-          ${deck.length ? `<ul class="cards-list">${deck.slice(0, limit).map(cardPeek).join("")}</ul>` : '<p class="small muted">No cards in this theme yet.</p>'}
+          ${deck.length ? `<ul class="cards-list">${deck.slice(0, limit).map(c => cardPeek(c)).join("")}</ul>` : '<p class="small muted">No cards in this theme yet.</p>'}
           ${deck.length > limit ? '<button id="library-more" class="btn sm" data-act="library-more">Show more cards</button>' : ""}
           ${build}
           <p class="library-tip small muted">Collocations and connectors are worth more than isolated nouns.</p>
@@ -6826,6 +6837,34 @@
     ui.libraryTheme = el.dataset.theme || el.value;
     ui.libraryLimit = LIBRARY_PAGE;
     render(true);
+  }
+
+  function paintLibrarySearch(append = false) {
+    const query = str(ui.form.libraryQuery).trim(), normalized = bare(query);
+    const words = normalized.split(/\s+/).filter(Boolean);
+    const hits = document.getElementById("library-hits"), list = hits.querySelector("ul");
+    const count = document.getElementById("library-count");
+    document.getElementById("library-browse").hidden = !!query;
+    document.querySelector('[data-act="library-clear"]').hidden = !query;
+    if (!append) list.replaceChildren();
+    const matches = !words.length ? [] : libraryLookup.filter(({ front, back }) =>
+      words.every(word => front.includes(word) || back.includes(word)));
+    const rank = ({ front, back }) => {
+      if (front === normalized || back === normalized) return 0;
+      return front.startsWith(normalized) || back.startsWith(normalized) ? 1 : 2;
+    };
+    matches.sort((a, b) => rank(a) - rank(b));
+    const start = list.children.length;
+    list.insertAdjacentHTML("beforeend", matches.slice(start, librarySearchLimit).map(({ card }) => cardPeek(card, true)).join(""));
+    hits.hidden = !matches.length;
+    hits.querySelector("button[data-act='library-next']").hidden = matches.length <= librarySearchLimit;
+    count.textContent = !query ? "" : !matches.length ? "No matching cards." : matches.length === 1 ? "1 matching card" : `${matches.length} matching cards`;
+    if (append) list.children[start]?.querySelector("summary").focus();
+  }
+  function searchLibrary(value) {
+    ui.form.libraryQuery = value;
+    librarySearchLimit = LIBRARY_PAGE;
+    paintLibrarySearch();
   }
 
   function vocabHome(args) {
@@ -6863,7 +6902,7 @@
       ${left ? "" : `<p class="small muted">No new cards left in this theme. ${claudeBtn("build-" + theme, "v-build", "Build 20 more with Claude", `data-theme="${theme}"`, "btn ghost sm")}</p>`}
     </section>`;
     return `<div class="wrap">
-      <header class="stack tight"><h1 class="title chapter-title chapter-vocab"><span class="chapter-mark" aria-hidden="true" data-m="press" data-k="chapter-vocab">${ico("vocab")}</span>Vocabulaire</h1>${fold("intro-vocab", "Comment ça marche · How it works", `<p class="small muted">Spaced repetition with FSRS, the scheduler Anki offers. Each card has a memory state: how long it holds (its stability) and how hard it is for you (its difficulty). After you recall it, grade it Again, Hard, Good or Easy, and it comes back when your chance of remembering it falls to 90%, never more than 30 days away; each button shows when that would be. Again also brings it back later in the session, and makes it count as harder. A soft tone marks each grade; the sound button in a session (or M) turns it off. A new card is shown with its answer, then checked in the session, and your first check's grade sets when it comes back: Again tomorrow, Hard in 2 days, Good in 3, Easy in about a week. Reviews ask English → French, the direction you need for writing; French → English is practice and doesn't change the schedule. To save a word or phrase from any page, select it, then press “Save to cards”.</p>${learned ? `<p class="small muted">Reviews ask English → French and move the schedule. French → English practice takes ${Math.min(learned, PRACTICE_N)} card${Math.min(learned, PRACTICE_N) === 1 ? "" : "s"}, starting with those you've never practised in that direction, then those practised longest ago, and leaves their schedule as it is.</p>` : ""}`)}</header>
+      <header class="stack tight"><div class="row between"><h1 class="title chapter-title chapter-vocab"><span class="chapter-mark" aria-hidden="true" data-m="press" data-k="chapter-vocab">${ico("vocab")}</span>Vocabulaire</h1><button type="button" class="btn sm" data-act="library-find">Find a card</button></div>${fold("intro-vocab", "Comment ça marche · How it works", `<p class="small muted">Spaced repetition with FSRS, the scheduler Anki offers. Each card has a memory state: how long it holds (its stability) and how hard it is for you (its difficulty). After you recall it, grade it Again, Hard, Good or Easy, and it comes back when your chance of remembering it falls to 90%, never more than 30 days away; each button shows when that would be. Again also brings it back later in the session, and makes it count as harder. A soft tone marks each grade; the sound button in a session (or M) turns it off. A new card is shown with its answer, then checked in the session, and your first check's grade sets when it comes back: Again tomorrow, Hard in 2 days, Good in 3, Easy in about a week. Reviews ask English → French, the direction you need for writing; French → English is practice and doesn't change the schedule. To save a word or phrase from any page, select it, then press “Save to cards”.</p>${learned ? `<p class="small muted">Reviews ask English → French and move the schedule. French → English practice takes ${Math.min(learned, PRACTICE_N)} card${Math.min(learned, PRACTICE_N) === 1 ? "" : "s"}, starting with those you've never practised in that direction, then those practised longest ago, and leaves their schedule as it is.</p>` : ""}`)}</header>
       <div class="v-home">${due.length ? review + fresh : fresh + review}</div>
       ${cardMaker(theme)}
       ${srs.length ? `<section class="deck-stats" data-m="paper" data-k="vocab-week">
@@ -9270,6 +9309,22 @@
     },
     "v-close": () => { ui.vocab = null; render(true); },
     "library-theme": selectLibraryTheme,
+    "library-find": () => {
+      const input = document.getElementById("library-query");
+      FOLD.deck = true;
+      input.closest("details").open = true;
+      input.focus();
+    },
+    "library-clear": () => {
+      const input = document.getElementById("library-query");
+      input.value = "";
+      searchLibrary("");
+      input.focus({ preventScroll: true });
+    },
+    "library-next": () => {
+      librarySearchLimit += LIBRARY_PAGE;
+      paintLibrarySearch(true);
+    },
     "library-more": () => {
       const offset = ui.libraryLimit;
       ui.libraryLimit += LIBRARY_PAGE;
@@ -9565,6 +9620,7 @@
     },
   };
   const INPUTS = {
+    "library-query": el => searchLibrary(el.value),
     "w-review": el => { if (ui.wReview && !ui.wReview.started) ui.wReview[el.dataset.k] = el.value; },
     "w-review-score": el => { if (ui.wReview && !ui.wReview.started) ui.wReview.scores[el.dataset.id] = el.value; },
     "h-query": (el) => { ui.hist.query = el.value; ui.hist.limit = 30; ui.hist.open = null; updateHistoryList(); },
