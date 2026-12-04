@@ -7964,6 +7964,15 @@
   ]
  },
  {
+  "id": "3d324f4406bb",
+  "text": "A recent strength means you met the target at least 80% of the time. At 50% or below, the coach recommends starting with that skill when it is on your plan. You can still start with any block.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "…… <h2>Mon profil d’apprentissage</h2><p>Your five most recent results per skill over the last 28 days. The coach looks for a pattern across at least two study days.</p> <summary>How the coach chooses</summary><p>A recent strength means you met the target at l"
+  ]
+ },
+ {
   "id": "2443c1c1f472",
   "text": "a red-pen “Attention” box",
   "kind": "exact",
@@ -8990,6 +8999,15 @@
   "kind": "exact",
   "where": "content:drill",
   "ctx": []
+ },
+ {
+  "id": "582d62a7145f",
+  "text": "After a missed drill item, use the corrected structure in one sentence about your last writing topic.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "After a missed drill item, use the corrected structure in one sentence about your last writing topic."
+  ]
  },
  {
   "id": "867fdbe9cfef",
@@ -11176,7 +11194,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<a>Vue d'ensemble<small>overview</small></a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
+   "<a>Vue d'ensemble<small>overview</small></a><a>Mon profil</a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
   ]
  },
  {
@@ -11586,6 +11604,15 @@
   "ctx": []
  },
  {
+  "id": "916f825e41cc",
+  "text": "Borrow the outline of a writing task you did well on. Put the text away and give the argument aloud.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Borrow the outline of a writing task you did well on. Put the text away and give the argument aloud."
+  ]
+ },
+ {
   "id": "044c00a6c4f8",
   "text": "Both orders work with a noun subject.",
   "kind": "exact",
@@ -11679,6 +11706,15 @@
   "where": "app",
   "ctx": [
    "Build 20 more with Claude"
+  ]
+ },
+ {
+  "id": "f1b8b564fc26",
+  "text": "Build on a strength",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<p><b>Build on a strength</b> · …<span>…</span></p>"
   ]
  },
  {
@@ -11843,7 +11879,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<a>Vue d'ensemble<small>overview</small></a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
+   "<a>Vue d'ensemble<small>overview</small></a><a>Mon profil</a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
   ]
  },
  {
@@ -13793,6 +13829,15 @@
   "ctx": []
  },
  {
+  "id": "af5c13468de1",
+  "text": "Continue the block you already started.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Continue the block you already started."
+  ]
+ },
+ {
   "id": "fe2d8685df4c",
   "text": "Continue where you left off",
   "kind": "exact",
@@ -15547,6 +15592,15 @@
   "where": "app",
   "ctx": [
    "<span>earlier version</span>"
+  ]
+ },
+ {
+  "id": "ddfdb84c67ec",
+  "text": "Early evidence",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Early evidence"
   ]
  },
  {
@@ -17586,6 +17640,15 @@
   ]
  },
  {
+  "id": "bc6995d3000f",
+  "text": "For a card you missed, read its example sentence. Cover the word and recall it in context.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "For a card you missed, read its example sentence. Cover the word and recall it in context."
+  ]
+ },
+ {
   "id": "29c8a3b07c66",
   "text": "for B2",
   "kind": "exact",
@@ -19028,7 +19091,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<a>Vue d'ensemble<small>overview</small></a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
+   "<a>Vue d'ensemble<small>overview</small></a><a>Mon profil</a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
   ]
  },
  {
@@ -19037,7 +19100,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<a>Vue d'ensemble<small>overview</small></a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
+   "<a>Vue d'ensemble<small>overview</small></a><a>Mon profil</a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
   ]
  },
  {
@@ -19170,6 +19233,15 @@
   "where": "attr:aria-label",
   "ctx": [
    "<h2>New cards</h2>… Theme … … <button>Learn … new</button> …"
+  ]
+ },
+ {
+  "id": "9007e478b310",
+  "text": "How the coach chooses",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "…… <h2>Mon profil d’apprentissage</h2><p>Your five most recent results per skill over the last 28 days. The coach looks for a pattern across at least two study days.</p> <summary>How the coach chooses</summary><p>A recent strength means you met the target at l"
   ]
  },
  {
@@ -23004,6 +23076,15 @@
   "ctx": []
  },
  {
+  "id": "e4d040d48adf",
+  "text": "Mixed results",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Mixed results"
+  ]
+ },
+ {
   "id": "fc1d346293d2",
   "text": "Mixed review",
   "kind": "exact",
@@ -23081,6 +23162,25 @@
   "where": "app",
   "ctx": [
    "MON CARNET ★"
+  ]
+ },
+ {
+  "id": "faa6d321c7a6",
+  "text": "Mon profil",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<a>Vue d'ensemble<small>overview</small></a><a>Mon profil</a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
+  ]
+ },
+ {
+  "id": "6a57acb52520",
+  "text": "Mon profil d’apprentissage",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "…<a>Mon profil d’apprentissage <span>→</span></a>",
+   "…… <h2>Mon profil d’apprentissage</h2><p>Your five most recent results per skill over the last 28 days. The coach looks for a pattern across at least two study days.</p> <summary>How the coach chooses</summary><p>A recent strength means you met the target at l"
   ]
  },
  {
@@ -24563,6 +24663,15 @@
   "ctx": []
  },
  {
+  "id": "0b5bbe7f1242",
+  "text": "No evidence yet",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "No evidence yet"
+  ]
+ },
+ {
   "id": "5942b6fe2e3e",
   "text": "No Examen blanc EE yet",
   "kind": "exact",
@@ -24898,6 +25007,15 @@
   "where": "app",
   "ctx": [
    "No practice exam yet."
+  ]
+ },
+ {
+  "id": "98ca476d9c8b",
+  "text": "No recent graded results.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<p>No recent graded results.</p>"
   ]
  },
  {
@@ -26193,6 +26311,15 @@
   ]
  },
  {
+  "id": "859d69ecb06c",
+  "text": "On your plan today",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<small>On your plan today</small><b>…</b> <button>…</button>"
+  ]
+ },
+ {
   "id": "998544eeaf5c",
   "text": "Once Claude corrects a text",
   "kind": "exact",
@@ -26946,7 +27073,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<a>Vue d'ensemble<small>overview</small></a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
+   "<a>Vue d'ensemble<small>overview</small></a><a>Mon profil</a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
   ]
  },
  {
@@ -28429,6 +28556,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
+   "…<h3>…</h3><span>…</span> … …<a><span>Practice</span> · … <span>↗</span></a>",
    "Practice",
    "Practice · French → English"
   ]
@@ -28468,6 +28596,15 @@
   "ctx": [
    "practice exams",
    "…Examens blancs · practice exams"
+  ]
+ },
+ {
+  "id": "b85096cddda9",
+  "text": "Practice focus",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Practice focus"
   ]
  },
  {
@@ -28826,7 +28963,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<a>Vue d'ensemble<small>overview</small></a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
+   "<a>Vue d'ensemble<small>overview</small></a><a>Mon profil</a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
   ]
  },
  {
@@ -29726,6 +29863,15 @@
   "ctx": []
  },
  {
+  "id": "e5077b9ddcc5",
+  "text": "Read a missed question aloud. Say what it asks in your own words, then find the sentence that supports your answer.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Read a missed question aloud. Say what it asks in your own words, then find the sentence that supports your answer."
+  ]
+ },
+ {
   "id": "ad16eb61737f",
   "text": "Read the transcript of today's news, then listen to it.",
   "kind": "exact",
@@ -29943,6 +30089,16 @@
   "where": "app",
   "ctx": [
    "<p>Recalled on the first try</p>"
+  ]
+ },
+ {
+  "id": "351d9d2e5a6f",
+  "text": "Recent strength",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Recent strength",
+   "<b>Recent strength</b> · … <span>(…/…)</span>"
   ]
  },
  {
@@ -30383,6 +30539,15 @@
   ]
  },
  {
+  "id": "3d39384b5518",
+  "text": "Replay one missed recording, then read its transcript. Find the phrase you understood on paper and listen for it again.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Replay one missed recording, then read its transcript. Find the phrase you understood on paper and listen for it again."
+  ]
+ },
+ {
   "id": "f7638a9de550",
   "text": "Répondre À + a thing → y (lui is for people).",
   "kind": "exact",
@@ -30758,6 +30923,15 @@
   "where": "app",
   "ctx": [
    "<button>Resume the style tips · …/…</button>"
+  ]
+ },
+ {
+  "id": "1d269d50492e",
+  "text": "Resume this block",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Resume this block"
   ]
  },
  {
@@ -31655,7 +31829,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<a>Vue d'ensemble<small>overview</small></a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
+   "<a>Vue d'ensemble<small>overview</small></a><a>Mon profil</a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
   ]
  },
  {
@@ -32418,6 +32592,15 @@
   "where": "app",
   "ctx": [
    "See the correction"
+  ]
+ },
+ {
+  "id": "0ff4e9075e95",
+  "text": "See the evidence",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<p><span>Target met</span> <b>… / …</b> <span>…</span></p> <summary>See the evidence</summary> …"
   ]
  },
  {
@@ -33912,6 +34095,15 @@
   ]
  },
  {
+  "id": "f01e77d201be",
+  "text": "Start this block",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Start this block"
+  ]
+ },
+ {
   "id": "144bf9a7b4fc",
   "text": "Start this paper",
   "kind": "exact",
@@ -34190,7 +34382,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<a>Vue d'ensemble<small>overview</small></a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
+   "<a>Vue d'ensemble<small>overview</small></a><a>Mon profil</a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
   ]
  },
  {
@@ -34571,6 +34763,15 @@
   ]
  },
  {
+  "id": "827792c0cdb4",
+  "text": "Take one sentence from your last correction. Use the same grammar pattern to write a new sentence for this task.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Take one sentence from your last correction. Use the same grammar pattern to write a new sentence for this task."
+  ]
+ },
+ {
   "id": "3f0576b0f926",
   "text": "Tampons",
   "kind": "exact",
@@ -34695,6 +34896,24 @@
   ]
  },
  {
+  "id": "7db940c5bdb3",
+  "text": "target {0}/",
+  "kind": "pattern",
+  "where": "app",
+  "ctx": [
+   "<li> … · … <span>…/… · <span>target …/…</span>…</span></li>"
+  ]
+ },
+ {
+  "id": "aa21a76aa291",
+  "text": "target {0}/{1}",
+  "kind": "pattern",
+  "where": "app",
+  "ctx": [
+   "<li> … · … <span>…/… · <span>target …/…</span>…</span></li>"
+  ]
+ },
+ {
   "id": "42e8122af2dc",
   "text": "Target level B1: short, clear sentences that isolate the structure, but not trivial.",
   "kind": "exact",
@@ -34727,7 +34946,17 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
+   "<p><span>Target met</span> <b>… / …</b> <span>…</span></p> <summary>See the evidence</summary> …",
    "Target met"
+  ]
+ },
+ {
+  "id": "913d84ef50eb",
+  "text": "Target met on {0} of {1} recent results. Start with this block today.",
+  "kind": "pattern",
+  "where": "app",
+  "ctx": [
+   "<b>…</b> · <span>Target met on … of … recent results. Start with this block today.</span>"
   ]
  },
  {
@@ -40985,7 +41214,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<a>Vue d'ensemble<small>overview</small></a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
+   "<a>Vue d'ensemble<small>overview</small></a><a>Mon profil</a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
   ]
  },
  {
@@ -42740,6 +42969,15 @@
   "where": "app",
   "ctx": [
    "Your first text corrected"
+  ]
+ },
+ {
+  "id": "4737cbef2b3c",
+  "text": "Your five most recent results per skill over the last 28 days. The coach looks for a pattern across at least two study days.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "…… <h2>Mon profil d’apprentissage</h2><p>Your five most recent results per skill over the last 28 days. The coach looks for a pattern across at least two study days.</p> <summary>How the coach chooses</summary><p>A recent strength means you met the target at l"
   ]
  },
  {
