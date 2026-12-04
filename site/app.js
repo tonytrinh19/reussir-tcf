@@ -1088,12 +1088,13 @@
   // Only requested practice generation receives these aggregate signals. Scoring uses its original rubric.
   function practiceBrief() {
     const signals = learnerProfile().filter(r => r.state === "strong" || r.state === "focus");
-    if (!signals.length) return "";
+    const writingTopics = writingPracticeLinks().filter(g => g.topic).slice(0, 2).map(g => ({ topic: g.topic.id, texts: g.count }));
+    if (!signals.length && !writingTopics.length) return "";
     const evidence = signals.map(r => ({
       skill: T.SKILLS[r.skill].label, status: r.state, targetsMet: r.hits, results: r.n,
       practiceArea: r.missed?.route.match(/^#(grammar|writing)\.([a-z0-9]+)$/)?.[2],
     }));
-    return `Recent learner practice (28 days): ${JSON.stringify(evidence)}. Where relevant, use a strength to support a weaker skill. Keep the requested level, format and length.\n`;
+    return `Recent learner practice (28 days): ${JSON.stringify({ skills: evidence, recurringWritingTopics: writingTopics })}. Where relevant, use a strength to support a weaker skill. Keep the requested level, format and length.\n`;
   }
 
   function coachPick(plan, phase, date) {
@@ -1122,6 +1123,79 @@
     const note = r ? `<b>${esc(T.SKILLS[r.skill].label)}</b> · <span>Target met on ${r.hits} of ${r.n} recent results. Start with this block today.</span>`
       : pick.reason === "resume" ? "Continue the block you already started." : strong ? `<b>Recent strength</b> · ${esc(T.SKILLS[strong.skill].label)} <span>(${strong.hits}/${strong.n})</span>` : "";
     return `<div class="coach-note">${note ? `<span>${note}</span>` : ""}<a href="#progress.learner">Mon profil d’apprentissage <span aria-hidden="true">→</span></a></div>`;
+  }
+
+  let writingLinksMemo = null;
+  function writingPracticeLinks(today = todayStr()) {
+    const key = [today, dataRev, loaded].join("|");
+    if (writingLinksMemo?.key === key) return writingLinksMemo.links;
+    const from = addDays(today, -27), groups = new Map();
+    const hidden = new Set(arr(settings().mineHidden));
+    const texts = list("writing").filter(w => w.date >= from && w.date <= today && ymd(parse(w.date)) === w.date)
+      .sort((a, b) => b.date.localeCompare(a.date) || (b.ts || 0) - (a.ts || 0));
+    for (const w of texts) {
+      const seen = new Set();
+      const latest = arr(w.aiReviews).at(-1);
+      const errors = arr(w.fb?.errors ?? (latest && (latest.feedback || writingParseReview(latest, w.task))?.errors));
+      for (const [i, e] of errors.entries()) {
+        const wrong = str(e?.wrong).trim(), right = str(e?.right).trim();
+        if (!wrong || !right || wrong === right || hidden.has(norm(wrong))) continue;
+        const prep = prepFor({ ref: "w-" + w.id }, i, e);
+        if (prep?.kind === "style" || prep?.kind === "skip") continue;
+        // Untagged pasted feedback can establish the same correction twice, but cannot identify a grammar rule.
+        const topic = Object.hasOwn(TOPIC, e.category) ? TOPIC[e.category] : null;
+        const groupKey = topic ? topic.id : JSON.stringify([wrong.normalize("NFC"), right.normalize("NFC")]);
+        if (seen.has(groupKey)) continue;
+        seen.add(groupKey);
+        if (!groups.has(groupKey)) groups.set(groupKey, { topic, count: 0, examples: [], byTask: new Map() });
+        const group = groups.get(groupKey);
+        const example = { id: w.id, date: w.date, task: w.task, wrong, right, why: str(e.why) };
+        group.count++;
+        if (group.examples.length < 2) group.examples.push(example);
+        if (!group.byTask.has(w.task)) group.byTask.set(w.task, example);
+      }
+    }
+    const links = [...groups.values()].filter(g => g.count >= 2)
+      .sort((a, b) => b.count - a.count || b.examples[0].date.localeCompare(a.examples[0].date));
+    if (links.some(g => g.topic)) {
+      const rounds = firstRoundsSince(from).filter(d => d.date <= today && ymd(parse(d.date)) === d.date && Number.isInteger(d.score) && d.score >= 0 && d.score <= d.total && d.total > 0)
+        .sort((a, b) => b.date.localeCompare(a.date) || (b.ts || 0) - (a.ts || 0));
+      for (const g of links) {
+        if (g.topic) g.round = rounds.find(d => d.topic === g.topic.id && d.set === g.topic.criterion.set);
+      }
+    }
+    writingLinksMemo = { key, links };
+    return links;
+  }
+
+  function writingLinkTitle(group) {
+    return group.topic ? esc(group.topic.title) : `<span lang="fr" translate="no">${esc(group.examples[0].right)}</span>`;
+  }
+  function correctionExample(example) {
+    return `<div class="coach-example"><p lang="fr" translate="no"><span class="sr">Original</span><del>${esc(example.wrong)}</del>
+      <span aria-hidden="true"> → </span><span class="sr">Correction</span><ins>${esc(example.right)}</ins></p>
+      ${example.why ? `<p class="small muted" translate="no">${esc(example.why)}</p>` : ""}
+      <button class="btn ghost sm" data-act="h-show" data-id="${esc(example.id)}" data-f="writing"><span>Review the text</span> · ${esc(T.WRITING[example.task]?.name || "Écrit")} · ${shortDate(example.date)}</button></div>`;
+  }
+  function writingLinksPanel() {
+    const groups = writingPracticeLinks().slice(0, 2);
+    if (!groups.length) return "";
+    return `<section class="practice-connections" aria-labelledby="connections-heading"><h3 id="connections-heading">De l’écrit à la pratique</h3>
+      <p class="small muted">These corrections came up in separate texts over the last 28 days.</p>
+      <div class="connection-grid">${groups.map(g => {
+        const d = g.round, met = d && d.score / d.total >= g.topic.criterion.pct - 1e-9;
+        return `<article class="practice-connection"><h4>${writingLinkTitle(g)}</h4><p class="small"><b>${g.count}</b> <span>different texts</span></p>
+          ${d ? `<p class="connection-drill"><span>Latest first round</span> · ${shortDate(d.date)} · <b>${d.score}/${d.total}</b>
+            <span>${met ? "You reached the drill target. Try using this rule in your next text." : "This rule also needs practice in drills."}</span></p>` : ""}
+          <details ${foldAttr("coach-examples-" + (g.topic?.id || hk(g.examples[0].wrong + "|" + g.examples[0].right)))}><summary>See my corrections</summary>${g.examples.map(correctionExample).join("")}</details>
+          <a class="btn sm" href="${g.topic ? "#grammar." + g.topic.id : "#grammar.mine"}">${g.topic ? "Practise this grammar topic" : "Practise my mistakes"} <span aria-hidden="true">→</span></a></article>`;
+      }).join("")}</div></section>`;
+  }
+  function writingProofreadHint(task) {
+    const g = writingPracticeLinks().find(group => group.byTask.has(task));
+    if (!g) return "";
+    return `<details class="panel coach-proofread" ${foldAttr("coach-proofread-" + task)}><summary><span>Before you hand in</span> · ${writingLinkTitle(g)}</summary>
+      <p class="small muted">Check your draft for this correction from an earlier text.</p>${correctionExample(g.byTask.get(task))}</details>`;
   }
 
   function learnerView(head, tabs) {
@@ -1157,7 +1231,7 @@
     return `<div class="wrap">${head}${tabs}<section class="learner-profile" aria-labelledby="learner-title">
       <header><h2 id="learner-title" class="h2">Mon profil d’apprentissage</h2><p>Your five most recent results per skill over the last 28 days. The coach looks for a pattern across at least two study days.</p>
         <details class="learner-method"><summary>How the coach chooses</summary><p>A recent strength means you met the target at least 80% of the time. At 50% or below, the coach recommends starting with that skill when it is on your plan. You can still start with any block.</p></details></header>
-      ${next}<div class="learner-grid">${sorted.map(rowView).join("")}</div></section></div>`;
+      ${next}${writingLinksPanel()}<div class="learner-grid">${sorted.map(rowView).join("")}</div></section></div>`;
   }
 
   // What a block of the day's plan is today. Only today's blocks are coached; other days show the plan.
@@ -7668,6 +7742,7 @@
           </details>
         </section>
         ${watchStrip()}
+        ${writingProofreadHint(task)}
         <section class="panel editor writing-editor">
           <div class="ed-bar"><div class="meter" id="w-meter"></div>${timerUI("writing." + task, W.name + " écrit", presets)}</div>
           <textarea id="w-text" class="seyes" data-input="w-text" spellcheck="false" autocomplete="off" autocorrect="off" lang="fr" placeholder="Écrivez ici…" aria-label="Your text">${esc(text)}</textarea>

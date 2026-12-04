@@ -78,11 +78,13 @@ const pc = vm.createContext({
   dataRev:1, loaded:true, list:key=>db[key] || [], arr:a=>Array.isArray(a)?a:[],
   str:v=>v==null?'':String(v), todayStr:()=>day, blockKey, dow:context.dow,
   dueIds:()=>[], G:{again:1}, skillOf:c=>c.skill==='co'?'co':'ce',
+  settings:()=>({}), norm:v=>v.trim().toLowerCase(), prepFor:()=>null, writingParseReview:()=>null,
 });
 const extract = (start,end) => source.slice(source.indexOf(start),source.indexOf(end,source.indexOf(start)+start.length));
 vm.runInContext(extract('  const pad =','  const todayStr =') + extract('  const parse =','  const dow =') +
   extract('  function firstTries(', '  function writingZero(') + extract('  function retakeIds(', '  const scoredMocks') +
-  extract('  function firstRoundsSince(', '  const accuracy =') + extract('  const profileRoutes', '  function coachNote('),pc);
+  extract('  function firstRoundsSince(', '  const accuracy =') + extract('  const profileRoutes', '  function coachNote(') +
+  extract('  let writingLinksMemo', '  function writingLinkTitle('),pc);
 const rows = () => Object.fromEntries(pc.learnerProfile(day).map(r=>[r.skill,r]));
 let skills = rows();
 assert.deepEqual([skills.co.n,skills.co.hits,skills.co.state],[2,0,'focus'],'Retakes and duplicate mock logs must not hide difficulty');
@@ -122,3 +124,37 @@ assert(Object.values(rows()).every(r=>r.state==='empty'));
 assert.equal(pc.practiceBrief(),'');
 assert.equal(pick().index,0,'A new learner follows the original plan');
 console.log('Learner coach: evidence window, targets, first attempts, recall, weak and strong skills, safe aggregates, session priority and empty profiles pass.');
+const mistake = (wrong, right, category = 'pronoms') => ({wrong, right, category, why:'Private explanation'});
+const first = mistake('je lui vois','je le vois'), second = mistake('je lui regarde','je le regarde');
+const plain = mistake('mon propre phrase','ma propre phrase','other');
+const submission = (id,date,errors,task='t1') => ({id,date,task,fb:{errors}});
+db.writing=[
+  submission('older','2026-11-05',[first]),
+  submission('tomorrow','2026-12-04',[second]),
+  submission('one','2026-11-30',[first,first,plain]),
+];
+pc.dataRev++;
+assert.equal(pc.writingPracticeLinks(day).length,0,'Repeats in the same text count once');
+db.writing.push({id:'two',date:day,task:'t2',aiReviews:[{feedback:{errors:[second,plain]}}]});
+const rule = T.TOPICS.find(t=>t.id==='pronoms').criterion.set;
+db.drills=[
+  {id:'round-a',topic:'pronoms',set:rule,score:2,total:10,date:day,ts:100},
+  {id:'round-b',topic:'pronoms',set:rule,score:10,total:10,date:day,ts:200},
+  {id:'newer-other-set',topic:'pronoms',set:'another',score:10,total:10,date:day,ts:300},
+];
+pc.dataRev++;
+const links = pc.writingPracticeLinks(day), linked=links.find(g=>g.topic), untagged=links.find(g=>!g.topic);
+assert.equal(linked.count,2);
+assert.equal(linked.examples[0].id,'two');
+assert.equal(linked.byTask.get('t1').id,'one');
+assert.equal(linked.round.id,'round-a','Use the first round of the linked set');
+assert.equal(untagged.count,2,'The same untagged correction can recur without guessing its topic');
+const sourceBefore=JSON.stringify(db);
+assert(pc.practiceBrief().includes('"topic":"pronoms","texts":2'));
+assert(!pc.practiceBrief().includes('je le vois') && !pc.practiceBrief().includes('mon propre') && !pc.practiceBrief().includes('Private explanation'));
+pc.prepFor=(src,i)=>src.ref==='w-two'&&i===0?{kind:'style'}:null;
+pc.settings=()=>({mineHidden:[plain.wrong]});
+pc.dataRev++;
+assert.equal(pc.writingPracticeLinks(day).length,0,'Hidden and style-only feedback must not become practice recommendations');
+assert.equal(JSON.stringify(db),sourceBefore);
+console.log('Writing connections: distinct submissions, ungraded reviews, exact untagged pairs, matched first rounds, topic-only AI context and read-only records pass.');

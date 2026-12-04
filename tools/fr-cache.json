@@ -5651,5 +5651,17 @@
  "Target met on {0} of {1} recent results. Start with this block today.": "Objectif atteint {0} fois sur {1} récemment. Commence par ce bloc aujourd’hui.",
  "Your five most recent results per skill over the last 28 days. The coach looks for a pattern across at least two study days.": "Tes cinq derniers résultats par compétence sur 28 jours. Le coach s’appuie sur au moins deux jours de pratique pour dégager une tendance.",
  "target {0}/": "cible {0}/",
- "target {0}/{1}": "cible {0}/{1}"
+ "target {0}/{1}": "cible {0}/{1}",
+ "Before you hand in": "Avant de rendre ton texte",
+ "Check your draft for this correction from an earlier text.": "Relis ton brouillon en gardant à l’esprit cette correction tirée d’un de tes textes.",
+ "Correction": "Correction",
+ "different texts": "textes différents",
+ "Original": "Version initiale",
+ "Practise my mistakes": "Travailler mes erreurs",
+ "Practise this grammar topic": "Travailler cette règle",
+ "Review the text": "Revoir le texte",
+ "See my corrections": "Voir mes corrections",
+ "These corrections came up in separate texts over the last 28 days.": "Ces corrections reviennent dans plusieurs de tes textes des 28 derniers jours.",
+ "This rule also needs practice in drills.": "Cette règle mérite aussi d’être retravaillée en exercice.",
+ "You reached the drill target. Try using this rule in your next text.": "Tu as atteint l’objectif en exercice. Essaie maintenant d’appliquer cette règle dans ton prochain texte."
 }

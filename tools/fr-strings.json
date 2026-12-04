@@ -3528,7 +3528,7 @@
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … …<button>Copy for another AI</button><button>Past"
+   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … … …<button>Copy for another AI</button><button>Pa"
   ]
  },
  {
@@ -5229,7 +5229,7 @@
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … …<button>Copy for another AI</button><button>Past"
+   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … … …<button>Copy for another AI</button><button>Pa"
   ]
  },
  {
@@ -9757,7 +9757,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … …<button>Copy for another AI</button><button>Past"
+   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … … …<button>Copy for another AI</button><button>Pa"
   ]
  },
  {
@@ -10183,7 +10183,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … …<button>Copy for another AI</button><button>Past"
+   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … … …<button>Copy for another AI</button><button>Pa"
   ]
  },
  {
@@ -11323,6 +11323,15 @@
   "kind": "exact",
   "where": "content:drill",
   "ctx": []
+ },
+ {
+  "id": "e0542684ac7d",
+  "text": "Before you hand in",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<summary><span>Before you hand in</span> · …</summary> <p>Check your draft for this correction from an earlier text.</p>…"
+  ]
  },
  {
   "id": "738fa273fdb1",
@@ -12725,6 +12734,15 @@
   ]
  },
  {
+  "id": "b15e1ebd8f8d",
+  "text": "Check your draft for this correction from an earlier text.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<summary><span>Before you hand in</span> · …</summary> <p>Check your draft for this correction from an earlier text.</p>…"
+  ]
+ },
+ {
   "id": "48431e7fc690",
   "text": "Check-in",
   "kind": "exact",
@@ -13957,7 +13975,7 @@
   "kind": "exact",
   "where": "attr:title",
   "ctx": [
-   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … …<button>Copy for another AI</button><button>Past"
+   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … … …<button>Copy for another AI</button><button>Pa"
   ]
  },
  {
@@ -13967,7 +13985,7 @@
   "where": "app",
   "ctx": [
    "… <p>Examen blanc · Expression écrite · ……</p> … <span>…</span>… <p>… min of the 60 used. …</p> … … … …<button>Copy for another AI</button><button>Start another mock</button><button>All your mocks</button> … … …",
-   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … …<button>Copy for another AI</button><button>Past"
+   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … … …<button>Copy for another AI</button><button>Pa"
   ]
  },
  {
@@ -14075,6 +14093,15 @@
   "where": "app",
   "ctx": [
    "… correction"
+  ]
+ },
+ {
+  "id": "7f26406a3eed",
+  "text": "Correction",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<p><span>Original</span> … <span> → </span><span>Correction</span> … </p> … <button><span>Review the text</span> · … · …</button>"
   ]
  },
  {
@@ -14743,6 +14770,15 @@
   "where": "app",
   "ctx": [
    "Didn't compare both documents"
+  ]
+ },
+ {
+  "id": "d160f2f74bb5",
+  "text": "different texts",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<h4>…</h4><p><b>…</b> <span>different texts</span></p> … <summary>See my corrections</summary>… <a>… <span>→</span></a>"
   ]
  },
  {
@@ -20039,7 +20075,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … …<button>Copy for another AI</button><button>Past"
+   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … … …<button>Copy for another AI</button><button>Pa"
   ]
  },
  {
@@ -21048,6 +21084,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
+   "<p><span>Latest first round</span> · … · <b>…/…</b> <span>…</span></p>",
    "Latest first round"
   ]
  },
@@ -26909,6 +26946,15 @@
   ]
  },
  {
+  "id": "c0a8060f3b11",
+  "text": "Original",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<p><span>Original</span> … <span> → </span><span>Correction</span> … </p> … <button><span>Review the text</span> · … · …</button>"
+  ]
+ },
+ {
   "id": "e7c0faf0d696",
   "text": "Original AI response",
   "kind": "exact",
@@ -27628,7 +27674,7 @@
   "ctx": [
    "<p>Keep your AI feedback</p><p>Paste the response here to keep the review and grades with your writing.</p> <button>Paste AI review</button>",
    "<h3>Paste AI review</h3><p>…</p> Full AI response … <p>Grades, criteria, corrections and advice are arranged like your other results. French and English reviews are supported. The original response is kept too.</p> AI / source (optional) … <p>Leave the grade b",
-   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … …<button>Copy for another AI</button><button>Past"
+   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … … …<button>Copy for another AI</button><button>Pa"
   ]
  },
  {
@@ -28689,6 +28735,15 @@
   ]
  },
  {
+  "id": "571fdc733bf7",
+  "text": "Practise my mistakes",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Practise my mistakes"
+  ]
+ },
+ {
   "id": "ae21d0721dd6",
   "text": "Practise them",
   "kind": "exact",
@@ -28704,6 +28759,15 @@
   "where": "app",
   "ctx": [
    "<a>Practise these in Your mistakes →</a>"
+  ]
+ },
+ {
+  "id": "64f342069019",
+  "text": "Practise this grammar topic",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Practise this grammar topic"
   ]
  },
  {
@@ -31233,6 +31297,15 @@
   ]
  },
  {
+  "id": "9db28bbfbbdb",
+  "text": "Review the text",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<p><span>Original</span> … <span> → </span><span>Correction</span> … </p> … <button><span>Review the text</span> · … · …</button>"
+  ]
+ },
+ {
   "id": "3b6b587187aa",
   "text": "Review the week",
   "kind": "exact",
@@ -31885,7 +31958,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … …<button>Copy for another AI</button><button>Past"
+   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … … …<button>Copy for another AI</button><button>Pa"
   ]
  },
  {
@@ -32573,6 +32646,15 @@
   "where": "attr:aria-label",
   "ctx": [
    "<span>Section</span> <span><span><span>…</span></span><span>/ …</span></span> <span><i></i><i><i></i></i></span> …"
+  ]
+ },
+ {
+  "id": "699950963e34",
+  "text": "See my corrections",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<h4>…</h4><p><b>…</b> <span>different texts</span></p> … <summary>See my corrections</summary>… <a>… <span>→</span></a>"
   ]
  },
  {
@@ -34338,7 +34420,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … …<button>Copy for another AI</button><button>Past"
+   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … … …<button>Copy for another AI</button><button>Pa"
   ]
  },
  {
@@ -38431,6 +38513,15 @@
   ]
  },
  {
+  "id": "5b251cb4c690",
+  "text": "These corrections came up in separate texts over the last 28 days.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<h3>De l’écrit à la pratique</h3> <p>These corrections came up in separate texts over the last 28 days.</p> …"
+  ]
+ },
+ {
   "id": "96dcd538d33e",
   "text": "They agreed before I arrived: plus-que-parfait with être, agreeing with mes collègues.",
   "kind": "exact",
@@ -38749,6 +38840,15 @@
   "where": "app",
   "ctx": [
    "<p>This round is from before whole rounds were saved, so only the questions you missed are here.</p>"
+  ]
+ },
+ {
+  "id": "1e2db81687f2",
+  "text": "This rule also needs practice in drills.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "This rule also needs practice in drills."
   ]
  },
  {
@@ -42573,6 +42673,15 @@
   ]
  },
  {
+  "id": "af0cd651f1e6",
+  "text": "You reached the drill target. Try using this rule in your next text.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "You reached the drill target. Try using this rule in your next text."
+  ]
+ },
+ {
   "id": "cdf13684c333",
   "text": "You recalled {0} of {1} at the first check. They come back {2} for their first review.",
   "kind": "pattern",
@@ -43400,7 +43509,7 @@
   "kind": "exact",
   "where": "attr:aria-label",
   "ctx": [
-   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … …<button>Copy for another AI</button><button>Past"
+   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … … …<button>Copy for another AI</button><button>Pa"
   ]
  },
  {
