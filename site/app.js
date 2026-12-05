@@ -1011,6 +1011,233 @@
     };
   }
 
+  // A local reading of recent practice. Compare each observation to its own exercise target.
+  const profileRoutes = { co: "#comp.co", ce: "#comp.ce", ee: "#writing", gra: "#grammar", voc: "#vocab", eo: "papers.html?skill=eo" };
+  const profileLabels = { focus: "Practice focus", strong: "Recent strength", mixed: "Mixed results", early: "Early evidence", empty: "No evidence yet" };
+  let learnerMemo = null;
+  function learnerProfile(today = todayStr()) {
+    const key = [today, dataRev, loaded].join("|");
+    if (learnerMemo?.key === key) return learnerMemo.rows;
+    const from = addDays(today, -27);
+    const groups = Object.fromEntries(Object.keys(profileRoutes).map(skill => [skill, []]));
+    const number = value => typeof value === "number" || (typeof value === "string" && value.trim() !== "") ? Number(value) : NaN;
+    function record(skill, doc, score, total, target, label, route = profileRoutes[skill]) {
+      const value = number(score), max = number(total);
+      if (!Number.isFinite(value) || !Number.isFinite(max) || max <= 0 || value < 0 || value > max) return;
+      if (typeof doc.date !== "string" || doc.date < from || doc.date > today || ymd(parse(doc.date)) !== doc.date) return;
+      const timedReading = skill === "ce" && doc.kind !== "exam" && doc.timed && number(doc.clock) > 0 && number(doc.secs) > 0;
+      const time = timedReading ? { spent: number(doc.secs), limit: number(doc.clock) } : null;
+      const met = value >= target - 1e-9 && (!time || time.spent <= time.limit + 5);
+      groups[skill].push({ date: doc.date, ts: doc.ts || 0, value, max, target, met, time, label, route });
+    }
+    const comp = list("comp"), repeated = retakeIds();
+    const goal = T.NCLC.find(band => band.n === 7);
+    for (const skill of ["ce", "co"]) {
+      const sets = comp.filter(c => c.skill === skill && c.kind !== "exam");
+      for (const c of firstTries(sets)) {
+        record(skill, c, c.score, c.total, Math.ceil(c.total * (skill === "ce" ? .75 : 5 / 6) - 1e-9), c.title || "Série de compréhension");
+      }
+    }
+    for (const c of comp) {
+      if (c.kind !== "exam" || repeated.has(c.id)) continue;
+      const skill = skillOf(c);
+      record(skill, c, c.est, 699, goal[skill], c.title || "Examen blanc");
+    }
+    for (const m of list("mocks")) {
+      if (m.compId) continue; // The original site exam already contributes its estimate.
+      for (const skill of ["ce", "co", "ee", "eo"]) {
+        record(skill, m, m[skill], ["ce", "co"].includes(skill) ? 699 : 20, goal[skill], m.label || "Examen blanc");
+      }
+    }
+    for (const w of list("writing")) {
+      const task = T.WRITING[w.task];
+      record("ee", w, w.fb?.score20, 20, goal.ee, task?.name || "Expression écrite", task ? "#writing." + w.task : "#writing");
+    }
+    for (const d of firstRoundsSince(from)) {
+      const topic = TOPIC[d.topic], cutoff = topic?.criterion?.pct || .8;
+      record("gra", d, d.score, d.total, Math.ceil(cutoff * d.total - 1e-9), topic?.title || d.name || "Grammaire", topic ? "#grammar." + topic.id : "#grammar.mixed");
+    }
+    // Count the first recall of a card per review day, as distinct from learning it or repeating it after a miss.
+    const recallDays = new Map();
+    for (const st of S.srs.values()) {
+      const seen = new Set();
+      for (const entry of arr(st?.log)) {
+        if (!Array.isArray(entry)) continue;
+        const [date, grade] = entry;
+        if (date === st.learned || date < from || date > today || seen.has(date) || ![1, 2, 3, 4].includes(grade)) continue;
+        seen.add(date);
+        const count = recallDays.get(date) || { date, recalled: 0, total: 0 };
+        count.total++;
+        if (grade > G.again) count.recalled++;
+        recallDays.set(date, count);
+      }
+    }
+    for (const d of recallDays.values()) record("voc", d, d.recalled, d.total, Math.ceil(.8 * d.total), "Rappel des cartes");
+    const rows = Object.entries(groups).map(([skill, group]) => {
+      const recent = group.sort((a, b) => b.date.localeCompare(a.date) || b.ts - a.ts).slice(0, 5);
+      const hits = recent.filter(entry => entry.met).length, n = recent.length, rate = n ? hits / n : 0;
+      const days = new Set(recent.map(entry => entry.date)).size;
+      const state = !n ? "empty" : days < 2 ? "early" : rate <= .5 ? "focus" : rate >= .8 ? "strong" : "mixed";
+      const missed = recent.find(entry => !entry.met);
+      return { skill, recent, hits, n, rate, state, missed };
+    });
+    learnerMemo = { key, rows };
+    return rows;
+  }
+
+  // Only requested practice generation receives these aggregate signals. Scoring uses its original rubric.
+  function practiceBrief() {
+    const signals = learnerProfile().filter(r => r.state === "strong" || r.state === "focus");
+    const writingTopics = writingPracticeLinks().filter(g => g.topic).slice(0, 2).map(g => ({ topic: g.topic.id, texts: g.count }));
+    if (!signals.length && !writingTopics.length) return "";
+    const evidence = signals.map(r => ({
+      skill: T.SKILLS[r.skill].label, status: r.state, targetsMet: r.hits, results: r.n,
+      practiceArea: r.missed?.route.match(/^#(grammar|writing)\.([a-z0-9]+)$/)?.[2],
+    }));
+    return `Recent learner practice (28 days): ${JSON.stringify({ skills: evidence, recurringWritingTopics: writingTopics })}. Where relevant, use a strength to support a weaker skill. Keep the requested level, format and length.\n`;
+  }
+
+  function coachPick(plan, phase, date) {
+    const day = S.days.get(date) || {};
+    const pending = (plan || []).map((block, index) => ({ block, index, key: blockKey(phase, index, plan) }))
+      .filter(item => !day.done?.[item.key]);
+    const normal = { index: pending[0]?.index ?? -1, reason: "plan" };
+    if (!pending.length || date !== todayStr()) return normal;
+    const started = pending.filter(item => day.went?.[item.key]).sort((a, b) => (day.went[b.key].at || 0) - (day.went[a.key].at || 0))[0];
+    if (started) return { index: started.index, reason: "resume" };
+    if (pending.some(({ block }) => /\.(mock|exam)$/.test(block[5])) || (phase === 2 && dow(date) === 5)) return normal;
+    const needs = learnerProfile(date).filter(row => row.state === "focus").sort((a, b) => a.rate - b.rate || b.n - a.n);
+    for (const row of needs) {
+      if (row.skill === "voc" && !dueIds().length) continue;
+      const practice = pending.filter(({ block }) => block[0] === row.skill && !block[5].startsWith("comp.free."));
+      const target = row.missed.route.slice(1);
+      const match = practice.find(({ block }) => block[5] === target || block[5].startsWith(target + ".")) || practice[0];
+      if (match) return { index: match.index, reason: "focus", row };
+    }
+    return normal;
+  }
+
+  function coachNote(pick) {
+    const r = pick.row;
+    const strong = learnerProfile().filter(row => row.state === "strong").sort((a, b) => b.rate - a.rate || b.n - a.n)[0];
+    const note = r ? `<b>${esc(T.SKILLS[r.skill].label)}</b> · <span>Target met on ${r.hits} of ${r.n} recent results. Start with this block today.</span>`
+      : pick.reason === "resume" ? "Continue the block you already started." : strong ? `<b>Recent strength</b> · ${esc(T.SKILLS[strong.skill].label)} <span>(${strong.hits}/${strong.n})</span>` : "";
+    return `<div class="coach-note">${note ? `<span>${note}</span>` : ""}<a href="#progress.learner">Mon profil d’apprentissage <span aria-hidden="true">→</span></a></div>`;
+  }
+
+  let writingLinksMemo = null;
+  function writingPracticeLinks(today = todayStr()) {
+    const key = [today, dataRev, loaded].join("|");
+    if (writingLinksMemo?.key === key) return writingLinksMemo.links;
+    const from = addDays(today, -27), groups = new Map();
+    const hidden = new Set(arr(settings().mineHidden));
+    const texts = list("writing").filter(w => w.date >= from && w.date <= today && ymd(parse(w.date)) === w.date)
+      .sort((a, b) => b.date.localeCompare(a.date) || (b.ts || 0) - (a.ts || 0));
+    for (const w of texts) {
+      const seen = new Set();
+      const latest = arr(w.aiReviews).at(-1);
+      const errors = arr(w.fb?.errors ?? (latest && (latest.feedback || writingParseReview(latest, w.task))?.errors));
+      for (const [i, e] of errors.entries()) {
+        const wrong = str(e?.wrong).trim(), right = str(e?.right).trim();
+        if (!wrong || !right || wrong === right || hidden.has(norm(wrong))) continue;
+        const prep = prepFor({ ref: "w-" + w.id }, i, e);
+        if (prep?.kind === "style" || prep?.kind === "skip") continue;
+        // Untagged pasted feedback can establish the same correction twice, but cannot identify a grammar rule.
+        const topic = Object.hasOwn(TOPIC, e.category) ? TOPIC[e.category] : null;
+        const groupKey = topic ? topic.id : JSON.stringify([wrong.normalize("NFC"), right.normalize("NFC")]);
+        if (seen.has(groupKey)) continue;
+        seen.add(groupKey);
+        if (!groups.has(groupKey)) groups.set(groupKey, { topic, count: 0, examples: [], byTask: new Map() });
+        const group = groups.get(groupKey);
+        const example = { id: w.id, date: w.date, task: w.task, wrong, right, why: str(e.why) };
+        group.count++;
+        if (group.examples.length < 2) group.examples.push(example);
+        if (!group.byTask.has(w.task)) group.byTask.set(w.task, example);
+      }
+    }
+    const links = [...groups.values()].filter(g => g.count >= 2)
+      .sort((a, b) => b.count - a.count || b.examples[0].date.localeCompare(a.examples[0].date));
+    if (links.some(g => g.topic)) {
+      const rounds = firstRoundsSince(from).filter(d => d.date <= today && ymd(parse(d.date)) === d.date && Number.isInteger(d.score) && d.score >= 0 && d.score <= d.total && d.total > 0)
+        .sort((a, b) => b.date.localeCompare(a.date) || (b.ts || 0) - (a.ts || 0));
+      for (const g of links) {
+        if (g.topic) g.round = rounds.find(d => d.topic === g.topic.id && d.set === g.topic.criterion.set);
+      }
+    }
+    writingLinksMemo = { key, links };
+    return links;
+  }
+
+  function writingLinkTitle(group) {
+    return group.topic ? esc(group.topic.title) : `<span lang="fr" translate="no">${esc(group.examples[0].right)}</span>`;
+  }
+  function correctionExample(example) {
+    return `<div class="coach-example"><p lang="fr" translate="no"><span class="sr">Original</span><del>${esc(example.wrong)}</del>
+      <span aria-hidden="true"> → </span><span class="sr">Correction</span><ins>${esc(example.right)}</ins></p>
+      ${example.why ? `<p class="small muted" translate="no">${esc(example.why)}</p>` : ""}
+      <button class="btn ghost sm" data-act="h-show" data-id="${esc(example.id)}" data-f="writing"><span>Review the text</span> · ${esc(T.WRITING[example.task]?.name || "Écrit")} · ${shortDate(example.date)}</button></div>`;
+  }
+  function writingLinksPanel() {
+    const groups = writingPracticeLinks().slice(0, 2);
+    if (!groups.length) return "";
+    return `<section class="practice-connections" aria-labelledby="connections-heading"><h3 id="connections-heading">De l’écrit à la pratique</h3>
+      <p class="small muted">These corrections came up in separate texts over the last 28 days.</p>
+      <div class="connection-grid">${groups.map(g => {
+        const d = g.round, met = d && d.score / d.total >= g.topic.criterion.pct - 1e-9;
+        return `<article class="practice-connection"><h4>${writingLinkTitle(g)}</h4><p class="small"><b>${g.count}</b> <span>different texts</span></p>
+          ${d ? `<p class="connection-drill"><span>Latest first round</span> · ${shortDate(d.date)} · <b>${d.score}/${d.total}</b>
+            <span>${met ? "You reached the drill target. Try using this rule in your next text." : "This rule also needs practice in drills."}</span></p>` : ""}
+          <details ${foldAttr("coach-examples-" + (g.topic?.id || hk(g.examples[0].wrong + "|" + g.examples[0].right)))}><summary>See my corrections</summary>${g.examples.map(correctionExample).join("")}</details>
+          <a class="btn sm" href="${g.topic ? "#grammar." + g.topic.id : "#grammar.mine"}">${g.topic ? "Practise this grammar topic" : "Practise my mistakes"} <span aria-hidden="true">→</span></a></article>`;
+      }).join("")}</div></section>`;
+  }
+  function writingProofreadHint(task) {
+    const g = writingPracticeLinks().find(group => group.byTask.has(task));
+    if (!g) return "";
+    return `<details class="panel coach-proofread" ${foldAttr("coach-proofread-" + task)}><summary><span>Before you hand in</span> · ${writingLinkTitle(g)}</summary>
+      <p class="small muted">Check your draft for this correction from an earlier text.</p>${correctionExample(g.byTask.get(task))}</details>`;
+  }
+
+  function learnerView(head, tabs) {
+    const rows = learnerProfile(), today = todayStr(), phase = settings().phase;
+    const plan = planFor(phase, today), pick = coachPick(plan, phase, today);
+    const order = Object.keys(profileLabels);
+    const sorted = [...rows].sort((a, b) => order.indexOf(a.state) - order.indexOf(b.state));
+    // Pair a weaker skill with a demonstrated strength when the same exercise can use both.
+    const bridges = {
+      co: ["ce", "Replay one missed recording, then read its transcript. Find the phrase you understood on paper and listen for it again."],
+      ce: ["co", "Read a missed question aloud. Say what it asks in your own words, then find the sentence that supports your answer."],
+      ee: ["gra", "Take one sentence from your last correction. Use the same grammar pattern to write a new sentence for this task."],
+      gra: ["ee", "After a missed drill item, use the corrected structure in one sentence about your last writing topic."],
+      eo: ["ee", "Borrow the outline of a writing task you did well on. Put the text away and give the argument aloud."],
+      voc: ["ce", "For a card you missed, read its example sentence. Cover the word and recall it in context."],
+    };
+    const block = plan?.[pick.index];
+    const next = !block ? "" : `<div class="learner-next"><div><small>On your plan today</small><b>${esc(coach(block, pick.index, today).title || block[2])}</b></div><button class="btn primary" data-act="plan-start" data-i="${pick.index}">${pick.reason === "resume" ? "Resume this block" : "Start this block"}</button></div>`;
+    const reviews = profileExamReviews(today);
+    const rowView = r => {
+      const review = reviews.get(r.skill);
+      const retry = review ? `<div class="learner-exam-review"><p><b>${esc(review.title || "Examen blanc")}</b> · ${shortDate(review.date)}</p>
+        <button class="btn sm" data-act="retry-open" data-id="${esc(review.id)}">${review.started ? "Continuer la révision" : "Revoir mes erreurs"} (${review.remaining})</button></div>` : "";
+      const title = T.SKILLS[r.skill].label;
+      const practice = r.missed?.route || profileRoutes[r.skill];
+      const practiceLabel = practice !== profileRoutes[r.skill] ? r.missed.label : title;
+      const [partner, tip] = bridges[r.skill];
+      const bridge = r.state === "focus" && rows.some(other => other.skill === partner && other.state === "strong")
+        ? `<p class="learner-bridge"><b>Build on a strength</b> · ${esc(T.SKILLS[partner].label)}<span>${tip}</span></p>` : "";
+      return `<article class="learner-card" data-state="${r.state}"><header>${skChip(r.skill)}<h3>${esc(title)}</h3><span class="learner-status">${profileLabels[r.state]}</span></header>
+        ${r.n ? `<p class="learner-tally"><span>Target met</span> <b>${r.hits} / ${r.n}</b>
+          <span class="learner-marks" aria-hidden="true">${r.recent.slice().reverse().map(e => `<i class="${e.met ? "met" : ""}"></i>`).join("")}</span></p>
+          <details><summary>See the evidence</summary><ul>${r.recent.map(e => `<li><div><time datetime="${e.date}">${shortDate(e.date)}</time> · ${esc(e.label)}</div><span>${e.value}/${e.max} · <span>target ${e.target}/${e.max}</span>${e.time ? ` · ⏱ ${fmtClock(e.time.spent)} / ${fmtClock(e.time.limit)}` : ""}</span></li>`).join("")}</ul></details>`
+          : '<p class="small muted">No recent graded results.</p>'}
+        ${bridge}${retry}<a href="${esc(practice)}"><span>Practice</span> · ${esc(practiceLabel)} <span aria-hidden="true">↗</span></a></article>`;
+    };
+    return `<div class="wrap">${head}${tabs}<section class="learner-profile" aria-labelledby="learner-title">
+      <header><h2 id="learner-title" class="h2">Mon profil d’apprentissage</h2><p>Your five most recent results per skill over the last 28 days. The coach looks for a pattern across at least two study days.</p>
+        <details class="learner-method"><summary>How the coach chooses</summary><p>A recent strength means you met the target at least 80% of the time. At 50% or below, the coach recommends starting with that skill when it is on your plan. You can still start with any block.</p></details></header>
+      ${next}${writingLinksPanel()}<div class="learner-grid">${sorted.map(rowView).join("")}</div></section></div>`;
+  }
+
   // What a block of the day's plan is today. Only today's blocks are coached; other days show the plan.
   function coach(b, i, date) {
     const key = blockKey(settings().phase, b[6] ?? i), go = b[5];
@@ -1518,8 +1745,8 @@
     const ck = checkIn(s.phase);
     // One box per criterion, ticked in blue ink when it's met; they're pressed in, one after another, as the page opens.
     const boxes = ck.crit.length ? `<div class="checkin"><small>Enregistrement · Check-in</small><span class="ck-row" role="img" aria-label="${ck.n} of ${ck.crit.length} exit criteria met">${ck.crit.map((c, i) => `<i class="ck${ck.ok[i] ? " on" : ""}" data-tip="${esc(c.text)}\n${ck.ok[i] ? "Met" : "Not met yet"}"${ck.ok[i] ? ` data-m="press" data-k="ck-${s.phase}-${esc(c.id)}"` : ""}>${ck.ok[i] ? `<svg viewBox="0 0 24 24" aria-hidden="true">${TICK_PATH}</svg>` : ""}</i>`).join("")}</span></div>` : "";
-    const t = todayStr(), plan = planFor(s.phase, t), done = (S.days.get(t) || {}).done || {};
-    const open = plan ? plan.findIndex((b, k) => !done[blockKey(s.phase, k, plan)]) : -1;
+    const t = todayStr(), plan = planFor(s.phase, t);
+    const open = coachPick(plan, s.phase, t).index;
     const gate = !plan ? "Repos · Rest day" : open < 0 ? "Journée validée" : `${T.SKILLS[plan[open][0]].code} · ${plan[open][2]}`;
     const mins = plan ? `${planMins(t, s.phase)} min` : "Repos";
     return `<div class="pass${ck.all ? " boarded" : ""}"><div class="pass-main"><div class="pass-band"><span>Carte d'embarquement · Boarding pass</span><span>Vol TCF-7</span></div>
@@ -2350,7 +2577,7 @@
       ? "Target level B2: longer sentences with subordinate clauses, compound tenses and TCF-register vocabulary (work, housing, immigration, environment, public debate). Include the traps a B2 grader looks for."
       : lvl === "B1+" ? "Target level B1+: everyday sentences, each with one genuinely tricky point." : "Target level B1: short, clear sentences that isolate the structure, but not trivial.";
     const prompt = `Write ${set.take} NEW practice items for a French grammar drill.\nTopic: ${tp.title} (${tp.en}). What to master: ${tp.master}\nDrill: ${set.title}.\n${levelNote}\n${profile("English")}\nRules: use TCF Canada-style contexts (work, housing, immigration paperwork, transit, environment, daily life in Canada). Vary persons and verbs. Every item must have one clearly correct answer; list every acceptable variant. Don't reuse these sentences: ${avoid}.\n${fmt}\n${set.ask ? `The learner sees this instruction above every item, so each item must fit it: "${set.ask}"\n` : ""}${set.hint ? "Item format note: " + set.hint + "\n" : ""}Example item: ${example}\nReply with only JSON: {"items": [ ... ]}`;
-    const out = await ask("gen-" + topicId + "." + setId, prompt);
+    const out = await ask("gen-" + topicId + "." + setId, practiceBrief() + prompt);
     if (!out) return;
     const items = arr(out.items).map((x) => {
       if (!x || typeof x.q !== "string") return null;
@@ -2801,7 +3028,7 @@
     if (!th) return;
     const have = themeCards(theme).map((c) => c.fr);
     const prompt = `Create 20 French vocabulary flashcards for the TCF Canada theme "${th.label}" (${th.en}) for a B1→B2 learner.\n${th.brief || `Prioritize collocations and verb + preposition pairs over isolated nouns. Include 2–3 connectors or linking phrases useful for arguing about this topic, 1–2 idiomatic expressions, and 2 B1→B2 "sophistication swaps" (for those, the English side reads "B2 upgrade of: <the plain B1 phrase in French>").`}\nDon't repeat any of: ${have.join("; ")}.\nEach card: {"fr": "French, with the article or preposition when useful", "en": "short English meaning",${th.brief ? ` "note": "Literally “its word-for-word meaning”. when it's figurative, else empty",` : ""} "ex": "two natural French example sentences that show the word in real use (a TCF Canada situation: settling in Canada, work, housing, health, the environment, public life), each followed by \" — \" and its English, on two lines separated by \\n, max 20 words each"}.\nReply with only JSON: {"cards": [ ... ]}`;
-    const out = await ask("build-" + theme, prompt);
+    const out = await ask("build-" + theme, practiceBrief() + prompt);
     if (!out) return;
     const seen = new Set([...allCards().values()].map((c) => norm(c.fr)));
     let n = 0;
@@ -2975,7 +3202,7 @@
     const done = (S.days.get(t) || {}).done || {};
     const fromI = plan.findIndex((b, k) => blockKey(s.phase, k, plan) === nu.from);
     // A block with a part still to do comes first; otherwise the next block not ticked.
-    const i = fromI >= 0 && !done[nu.from] ? fromI : plan.findIndex((b, k) => !done[blockKey(s.phase, k, plan)]);
+    const i = fromI >= 0 && !done[nu.from] ? fromI : coachPick(plan, s.phase, t).index;
     const was = fromI >= 0 ? `<span class="nu-was"><svg class="nu-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 12.5l3.6 3.6 7.4-8"/></svg>${i === fromI ? "Part 1 · " : ""}${esc(plan[fromI][2])}</span>` : "";
     const x = `<button class="btn ghost sm nu-x" data-act="nextup-close" aria-label="Dismiss">×</button>`;
     if (i < 0) return `<div class="nu-in nu-day">${was}<span class="nu-next"><b class="nu-hand">Journée terminée&#160;!</b></span><a class="btn sm primary" href="#today">See the stamp</a>${x}</div>`;
@@ -3574,7 +3801,7 @@
     } else {
       prompt = `${EXAM_BRIEF}\n${EE_RUBRIC}\n\nCreate one new TCF Canada Expression écrite ${W.name} prompt in French, following the official task description exactly (${W.kind}; ${W.expected} ${W.min}–${W.max} words). Name the recipient(s) and their status${task === "t2" ? " and state the objective (for example complain, persuade, reconcile, recommend)" : ""}. Everyday context, often life in Canada or settling in a new country. Avoid repeating: ${W.prompts.slice(0, 5).join(" / ")}.\nReply with only JSON: {"q": "the prompt in French", "en": "short English gloss"}`;
     }
-    const out = await ask("w-gen", prompt);
+    const out = await ask("w-gen", practiceBrief() + prompt);
     if (!out || !out.q) return;
     const g = { q: str(out.q), en: str(out.en) };
     if (task === "t3") {
@@ -3935,7 +4162,7 @@
       prompt = `${EXAM_BRIEF}\n${TC.comp}\n\nWrite one TCF Canada Compréhension orale item set at CEFR ${lvl}. Theme: ${theme}. Write the script of a realistic recording of a kind the TCF Canada uses (${lvl === "B1" ? "a phone call, a series of public announcements or an everyday conversation" : "a radio interview, a report or a chronicle"}) that lasts 2 to 4 minutes when read aloud: ${lvl === "B1" ? "300–340" : "380–430"} words of natural spoken French, with at most two speakers, labelled A and B (or A alone). The TCF Canada includes Canadian contexts, so make roughly one set in three Canadian (Québec places and vocabulary). The script will be read by text-to-speech, so write times, prices and numbers in words (« neuf heures et demie », « trente dollars ») and avoid abbreviations. Then 6 multiple-choice questions in French, in the order the answers come up in the recording, 4 options each, exactly one correct, testing gist, details and inference. ${OPTIONS_RULE}\nReply with only JSON: {"title": "short title", "context": "one French sentence describing the situation, shown before listening", "lines": [{"speaker": "A", "text": "..."}], "questions": [{"q": "...", "options": ["A", "B", "C", "D"], "answer": 0, "why": "English explanation quoting the script"}]}`;
     }
     ui.c.inflight[key] = true;
-    const out = await ask("c-gen-" + skill, prompt);
+    const out = await ask("c-gen-" + skill, practiceBrief() + prompt);
     let set = null;
     if (out) {
       // A reading set is a list of documents, each with its question; a listening set is one script with its questions.
@@ -4337,7 +4564,7 @@
       setId: cx.exam.id, answers: cx.exam.items.map((_, i) => (cx.ans[i] == null ? null : cx.ans[i])),
       secs, timed: true, timeUp: reason === "time", est: r.est, byLevel: r.byLevel,
     };
-    if (skill === "co") doc.missReview = { picks: {}, reviewed: [] };
+    doc.missReview = { picks: {}, reviewed: [] };
     if (cx.exam.src === "claude") doc.snap = examSnap(cx.exam);
     put("comp", id, doc);
     if (cx.exam.src === "pdf") delete ui.form["ce-paper"];
@@ -4409,7 +4636,7 @@
     const ans = {};
     arr(a.answers).forEach((k, i) => { if (k != null) ans[i] = k; });
     ui.cx = { skill, exam: ex, i: 0, ans, done: true, confirm: false, quit: false, attemptId: a.id, result: { correct: a.score, total: a.total, est: a.est, byLevel: a.byLevel, secs: a.secs, timeUp: a.timeUp, date: a.date, review: true } };
-    ui.cx.retryMisses = skill === "co" && retryMisses;
+    ui.cx.retryMisses = retryMisses;
     goTo("#" + X.home);
   }
 
@@ -4631,14 +4858,20 @@
     const multi = new Set(said.map((l) => l.speaker)).size > 1;
     return `<details class="fold" ${attributes}><summary>Transcription</summary>${it.transcriptSource ? `<p class="small muted">${esc(it.transcriptSource)}</p>` : ""}<div class="transcript" lang="fr">${said.length ? said.map((l) => `<p>${multi ? `<b class="who">${esc(l.speaker)}</b>` : ""}${typo(l.text)}</p>`).join("") : "Transcription indisponible pour cet enregistrement."}</div>${it.transcriptPage ? `<a class="small" href="pdf-viewer.html?file=exam-sources/papers/transcripts.pdf#page=${it.transcriptPage}" target="_blank" rel="noopener">Voir ce passage dans le recueil ↗</a>` : ""}</details>`;
   }
+  function retryAnswerLines(original, second, correct, label) {
+    return `<p>Réponse à l’examen : ${original == null ? "sans réponse" : label(original)}</p>
+      <p>Deuxième réponse : ${label(second)}</p><p>Bonne réponse : ${label(correct)}</p>`;
+  }
   function examReviewBody(cx, j, hid) {
     const it = cx.exam.items[j], a = cx.ans[j];
-    if (skillOf(cx) !== "co") {
-      const opts = it.order.map((k) => xOpt(k, it, a, hid, readingOption(cx.exam, it, k))).join("");
-      return `<article class="sheet"><p class="eyebrow">${esc(it.type || "Document")}</p><p class="fr">${typo(it.text)}</p></article><p class="fr"><b>${typo(it.q)}</b></p><div class="opts">${opts}</div>${it.why ? `<p class="small" ${answerDetail(hid)}>${typo(it.why)}</p>` : ""}`;
-    }
-    const lettered = it.kind !== "doc";
     const second = S.comp.get(cx.attemptId)?.missReview?.picks?.[j];
+    const reading = skillOf(cx) === "ce", lettered = !reading && it.kind !== "doc";
+    const label = k => reading ? readingOption(cx.exam, it, k) : lettered ? "ABCD"[k] : typo(it.options[k]);
+    const retry = Number.isInteger(second) ? `<div class="retry-comparison small" ${answerDetail(hid)}>${retryAnswerLines(a, second, it.answer, label)}</div>` : "";
+    if (reading) {
+      const opts = it.order.map((k) => xOpt(k, it, a, hid, readingOption(cx.exam, it, k))).join("");
+      return `<article class="sheet"><p class="eyebrow">${esc(it.type || "Document")}</p><p class="fr">${typo(it.text)}</p></article><p class="fr"><b>${typo(it.q)}</b></p><div class="opts">${opts}</div>${retry}${it.why ? `<p class="small" ${answerDetail(hid)}>${typo(it.why)}</p>` : ""}`;
+    }
     const opts = (lettered ? [0, 1, 2, 3] : it.order).map((k) => xOpt(k, it, a, hid, `${lettered ? `<b>${"ABCD"[k]}.</b>` : typo(it.options[k])}`)).join("");
     return `
       ${it.kind === "pic" ? `<figure class="pic-card seyes" data-answer-picture="${esc(it.alt)}">${coxPicture(it, hid ? "" : it.alt)}</figure><p class="small muted fr" ${answerDetail(hid)}>${typo(it.alt)}</p>` : ""}
@@ -4646,17 +4879,17 @@
       ${listeningTranscript(it, `data-exam-transcript ${examReviewAttr(examReviewNode(cx, j, true))}`)}
       ${it.kind === "doc" ? `<p class="fr"><b>${typo(it.q)}</b></p>` : ""}
       <div class="opts">${opts}</div>
-      ${Number.isInteger(second) ? `<p class="small" ${answerDetail(hid)}>Deuxième réponse : ${lettered ? "ABCD"[second] : typo(it.options[second])}</p>` : ""}
+      ${retry}
       ${it.why ? `<p class="small" ${answerDetail(hid)}>${typo(it.why)}</p>` : ""}
       ${it.audio ? `<audio class="cox-audio" controls preload="none" src="${esc(it.audio)}"></audio>` : ""}`;
   }
-  function examReviewItem(cx, j, hid) {
+  function examReviewItem(cx, j, hid, recap = false) {
     const it = cx.exam.items[j], a = cx.ans[j], skill = skillOf(cx);
     const title = skill === "co" ? it.kind === "pic" ? "Image" : it.kind === "reply" ? "Question et réponses" : esc(it.type || "Document") : typo(it.title || it.type || it.q);
     const key = examReviewNode(cx, j), open = !!ui.c.open[key];
     // Closed questions need no native audio controls, images or translated transcripts yet.
     // Create a body on its first opening, then retain its DOM through answer toggles and subsequent openings.
-    return `<details class="fold" id="${skill}-review-${j}" data-exam-question="${j}" ${examReviewAttr(key)}><summary>${j + 1} · ${esc(it.level)}${xMark(a === it.answer, a, hid)} · ${title}</summary><div class="stack tight" style="margin-top:10px" data-exam-body${open ? " data-ready" : ""}>${open ? examReviewBody(cx, j, hid) : ""}</div></details>`;
+    return `<details class="fold" id="${skill}-review-${j}" data-exam-question="${j}" ${examReviewAttr(key)}><summary>${recap ? "Question " : ""}${j + 1} · ${esc(it.level)}${recap ? "" : xMark(a === it.answer, a, hid)} · ${title}</summary><div class="stack tight" style="margin-top:10px" data-exam-body${open ? " data-ready" : ""}>${open ? examReviewBody(cx, j, hid) : ""}</div></details>`;
   }
   function mountExamReviewQuestion(el) {
     const cx = ui.cx;
@@ -4737,7 +4970,7 @@
   }
   const readingOption = (exam, it, k) => (exam.src === "pdf" ? `<b>${"ABCD"[k]}.</b> ` : "") + typo(it.options[k]);
 
-  function listeningMisses(cx) {
+  function examMisses(cx) {
     return cx.exam.items.flatMap((it, j) => cx.ans[j] === it.answer ? [] : [j]);
   }
   function reviewDoneButton(completed, act, id) {
@@ -4747,20 +4980,33 @@
   function examReviewLink(cx) {
     const doc = S.comp.get(cx.attemptId);
     if (!doc || !Array.isArray(doc.answers)) return "";
-    const n = skillOf(cx) === "co" ? listeningMisses(cx).length : 0;
+    const reviewed = arr(doc.missReview?.reviewed);
+    const misses = examMisses(cx), n = misses.filter(j => !reviewed.includes(j)).length;
     const completed = doc.reviewedOn || doc.missReview?.completed;
-    return `<div class="row">${n && !completed ? `<button class="btn primary" data-act="retry-open" data-id="${esc(cx.attemptId)}">Revoir mes erreurs (${n})</button>` : ""}${reviewDoneButton(completed, "exam-reviewed", cx.attemptId)}</div>`;
+    const recap = completed && checkedRetryQuestions(cx, misses, doc.missReview).length
+      ? '<button class="btn sm" data-act="retry-recap">Voir le bilan de révision</button>' : "";
+    return `<div class="row">${recap}${n && !completed ? `<button class="btn primary" data-act="retry-open" data-id="${esc(cx.attemptId)}">Revoir mes erreurs (${n})</button>` : ""}${reviewDoneButton(completed, "exam-reviewed", cx.attemptId)}</div>`;
+  }
+  function pendingCompReviews() {
+    const available = Object.fromEntries(["co", "ce"].map(skill => [skill, new Set(XSPEC[skill].bank().map(exam => exam.id))]));
+    return list("comp").filter(a => a.kind === "exam" && Array.isArray(a.answers) && a.answers.length
+      && !a.reviewedOn && !a.missReview?.completed && (a.snap || available[skillOf(a)].has(a.setId))).map(a => {
+      const skill = skillOf(a), reviewed = arr(a.missReview?.reviewed);
+      const remaining = Math.max(0, a.total - a.score - reviewed.length);
+      return { ...a, skill, label: skill === "co" ? "Compréhension orale" : "Compréhension écrite",
+        remaining, started: reviewed.length > 0 || Object.keys(a.missReview?.picks || {}).length > 0,
+        act: remaining ? "retry-open" : "x-review" };
+    });
+  }
+  function profileExamReviews(today) {
+    const from = addDays(today, -27), bySkill = new Map();
+    const recent = pendingCompReviews().filter(a => a.remaining > 0 && a.date >= from && a.date <= today);
+    recent.sort((a, b) => Number(b.started) - Number(a.started) || b.date.localeCompare(a.date) || (b.ts || 0) - (a.ts || 0));
+    for (const a of recent) if (!bySkill.has(a.skill)) bySkill.set(a.skill, a);
+    return bySkill;
   }
   function dailyExamReviews() {
-    const pending = [];
-    for (const skill of ["co", "ce"]) {
-      const available = new Set(XSPEC[skill].bank().map(e => e.id));
-      for (const a of compAttempts(skill)) {
-        if (a.kind !== "exam" || !Array.isArray(a.answers) || a.reviewedOn || a.missReview?.completed || !(a.snap || available.has(a.setId))) continue;
-        const remaining = skill === "co" ? Math.max(0, a.total - a.score - arr(a.missReview?.reviewed).length) : 0;
-        pending.push({ ...a, label: skill === "co" ? "Compréhension orale" : "Compréhension écrite", remaining, act: remaining ? "retry-open" : "x-review" });
-      }
-    }
+    const pending = pendingCompReviews();
     for (const m of eeMocks()) {
       if (!Object.values(m.tasks).some(w => w.mockReviewedOn)) pending.push({ ...m, label: "Expression écrite", title: m.paperTitle || "Examen blanc", act: "ee-open" });
     }
@@ -4782,43 +5028,65 @@
     return `<div class="retry-track" aria-hidden="true">${misses.map(i =>
       `<i class="${reviewed.includes(i) ? "finished" : i === current ? "current" : ""}"></i>`).join("")}</div>`;
   }
-  function listeningRetryView(cx) {
+  function checkedRetryQuestions(cx, misses, progress) {
+    return misses.filter(j => {
+      const pick = progress?.picks?.[j];
+      return Number.isInteger(pick) && pick >= 0 && pick < cx.exam.items[j].options.length;
+    });
+  }
+  function examRetryRecap(cx, misses, progress, back) {
+    const checked = checkedRetryQuestions(cx, misses, progress), again = [], recovered = [];
+    for (const j of checked) {
+      if (progress.picks[j] === cx.exam.items[j].answer) recovered.push(j);
+      else again.push(j);
+    }
+    const hid = ansHidden(cx.exam.id), skill = skillOf(cx);
+    const group = (title, indices, style) => indices.length ? `<section class="retry-outcome ${style}">
+      <h3>${title} <span class="pill">${indices.length}</span></h3>
+      ${indices.map(j => examReviewItem(cx, j, hid, true)).join("")}</section>` : "";
+    return `<section class="panel stack retry-finish" data-skill="${skill}" data-answer-review="${esc(cx.exam.id)}" data-exam-review="${esc(examReviewKey(cx))}">
+      <span class="retry-seal" aria-hidden="true" data-m="press" data-k="retry-seal-${esc(cx.attemptId)}">${ico("stamp")}</span>
+      <p class="eyebrow">${esc(cx.exam.title)}</p><h2 class="h2" id="retry-summary-heading" tabindex="-1">Bilan de révision</h2>
+      ${checked.length ? `<p>${skill === "ce" ? "Bonnes réponses à la relecture" : "Bonnes réponses à la deuxième écoute"} : ${recovered.length} / ${checked.length}</p>
+        ${answerButton("x", hid)}${group("Encore à travailler", again, "retry-again")}${group("Réussies au deuxième essai", recovered, "retry-recovered")}` : ""}
+      <div class="row">${back}<a class="btn" href="#today">Aujourd’hui</a></div></section>`;
+  }
+  function examRetryView(cx) {
+    const skill = skillOf(cx), reading = skill === "ce";
     const doc = S.comp.get(cx.attemptId), progress = doc?.missReview || {};
-    const misses = listeningMisses(cx), reviewed = arr(progress.reviewed);
+    const misses = examMisses(cx), reviewed = arr(progress.reviewed);
     const j = misses.find(i => !reviewed.includes(i));
     const back = '<button class="btn ghost sm" data-act="retry-exit">Retour au résultat</button>';
-    if (progress.completed || j == null || !doc) {
-      const recovered = misses.filter(i => progress.picks?.[i] === cx.exam.items[i].answer).length;
-      return `<section class="panel stack retry-finish"><span class="retry-seal" aria-hidden="true" data-m="press" data-k="retry-seal-${esc(cx.attemptId)}">${ico("stamp")}</span><h2 class="h2">Révision terminée</h2>${retryTrack(misses, reviewed, null)}<p>Bonnes réponses à la deuxième écoute : ${recovered} / ${misses.length}</p><div class="row">${back}<a class="btn" href="#today">Aujourd’hui</a></div></section>`;
-    }
+    if (doc?.reviewedOn || progress.completed || j == null || !doc) return examRetryRecap(cx, misses, progress, back);
     const it = cx.exam.items[j], second = progress.picks?.[j], revealed = Number.isInteger(second);
-    const order = it.kind === "doc" ? it.order : [0, 1, 2, 3];
-    const label = k => it.kind === "doc" ? typo(it.options[k]) : "ABCD"[k];
+    const lettered = !reading && it.kind !== "doc";
+    const order = lettered ? [0, 1, 2, 3] : it.order;
+    const label = k => reading ? readingOption(cx.exam, it, k) : lettered ? "ABCD"[k] : typo(it.options[k]);
     const choices = order.map(k => `<label class="opt ${revealed && k === it.answer ? "ok" : revealed && k === second ? "bad" : ""}"><input type="radio" name="retry-choice" value="${k}" ${revealed ? "disabled" : ""} ${k === second ? "checked" : ""}><span>${label(k)}</span></label>`).join("");
-    return `<section class="panel stack retry-card" data-retry-question="${j}">
+    return `<section class="panel stack retry-card" data-skill="${skill}" data-retry-question="${j}">
       <div class="row between"><h2 class="h2">Revoir mes erreurs</h2>${back}</div>
       <p class="eyebrow">${esc(doc.title)} · Question ${j + 1} · Erreur ${reviewed.length + 1} / ${misses.length}</p>
       ${retryTrack(misses, reviewed, j)}
+      ${reading ? `<article class="sheet retry-passage" lang="fr"><p class="eyebrow">${esc(it.type || "Document")}</p>${it.title ? `<h3>${typo(it.title)}</h3>` : ""}<p class="fr">${typo(it.text)}</p></article>` : ""}
       ${it.kind === "pic" ? `<figure class="pic-card seyes">${coxPicture(it, revealed ? it.alt : "")}</figure>` : ""}
       ${it.situation ? `<p class="fr">${typo(it.situation)}</p>` : ""}
       ${it.audio ? `<div class="retry-player"><span class="retry-cassette" aria-hidden="true"><i></i><i></i></span><audio class="cox-audio" controls preload="none" src="${esc(it.audio)}"></audio></div>` : ""}
       <p class="fr"><b>${typo(it.q || COX_CONSIGNE[it.kind])}</b></p>
       <div class="opts" role="radiogroup" aria-label="Deuxième réponse">${choices}</div>
       ${revealed ? `<div class="sheet stack retry-feedback" data-m="rise" data-k="retry-feedback-${esc(cx.attemptId)}-${j}"><p><b>${second === it.answer ? "Bonne réponse" : "À retenir"}</b></p>
-        <p>Réponse à l’examen : ${cx.ans[j] == null ? "sans réponse" : label(cx.ans[j])}</p>
-        <p>Deuxième réponse : ${label(second)}</p><p>Bonne réponse : ${label(it.answer)}</p>
-        ${it.why ? `<p class="small">${typo(it.why)}</p>` : ""}${listeningTranscript(it)}</div>
+        ${retryAnswerLines(cx.ans[j], second, it.answer, label)}
+        ${it.why ? `<p class="small">${typo(it.why)}</p>` : ""}${reading ? "" : listeningTranscript(it)}</div>
         <button class="btn primary" data-act="retry-next">${reviewed.length + 1 === misses.length ? "Terminer la révision" : "Erreur suivante"}</button>`
         : '<button class="btn primary" data-act="retry-check">Vérifier ma réponse</button>'}
     </section>`;
   }
-  function updateListeningRetry(el, advance) {
+  function updateExamRetry(el, advance) {
     const cx = ui.cx, panel = el.closest("[data-retry-question]");
-    if (!panel || !cx?.done || !cx.retryMisses || skillOf(cx) !== "co") return;
+    if (!panel || !cx?.done || !cx.retryMisses) return;
     const doc = S.comp.get(cx.attemptId);
     if (!doc || doc.missReview?.completed) return;
     const progress = clone(doc.missReview || { picks: {}, reviewed: [] });
-    const misses = listeningMisses(cx), j = misses.find(i => !progress.reviewed.includes(i));
+    const misses = examMisses(cx), j = misses.find(i => !progress.reviewed.includes(i));
     if (j == null || j !== Number(panel.dataset.retryQuestion)) return;
     if (advance) {
       if (!Number.isInteger(progress.picks[j])) return;
@@ -4834,8 +5102,8 @@
     }
     put("comp", cx.attemptId, { ...doc, missReview: progress }, false);
     render(true);
-    const nextFocus = !advance ? "[data-act=retry-next]" : progress.completed ? "[data-act=retry-exit]" : "[data-retry-question] input";
-    viewEl.querySelector(nextFocus)?.focus({ preventScroll: true });
+    const nextFocus = !advance ? "[data-act=retry-next]" : progress.completed ? "#retry-summary-heading" : "[data-retry-question] input";
+    viewEl.querySelector(nextFocus)?.focus({ preventScroll: !progress.completed });
   }
 
   // The exam page: Claude writing an exam, an exam in progress, a result (or a past attempt), or the start screen.
@@ -4864,7 +5132,7 @@
         ${cx.confirm ? `<div class="notice warn">${blanks} question${blanks > 1 ? "s are" : " is"} still blank and will count as wrong.<div class="row" style="margin-top:8px"><button class="btn sm primary" data-act="x-submit">Hand in anyway</button><button class="btn sm" data-act="x-keep">Keep going</button></div></div>` : ""}
         <div class="row">${cx.quit ? `<span class="small">Quit and lose these answers?</span><button class="btn sm danger" data-act="x-quit-yes">Quit the exam</button><button class="btn sm ghost" data-act="x-keep">Keep going</button>` : `<button class="btn ghost sm" data-act="x-quit">Quit without saving</button>`}</div>`;
     }
-    if (cx?.done && cx.retryMisses && skill === "co") return listeningRetryView(cx);
+    if (cx?.done && cx.retryMisses) return examRetryView(cx);
     if (cx && cx.done) {
       const r = cx.result, retake = retakeIds().has(cx.attemptId);
       const rows = spec.blocks.map(([l, cnt, p]) => { const b = (r.byLevel || {})[l] || [0, cnt]; return `<tr><td>${l}</td><td>${b[0]} / ${b[1]}</td><td>${b[0] * p} / ${b[1] * p}</td></tr>`; }).join("");
@@ -5298,13 +5566,21 @@
         const doneMin = bm.reduce((a, x, i) => a + (done[blockKey(s.phase, i, plan)] ? x : 0), 0);
         const pnote = T.PLAN[s.phase].note;
         const omitted = originalPlan(s.phase, sel).find((b, i) => !plan.some(p => p[6] === i));
-        const next = plan.findIndex((b, i) => !done[blockKey(s.phase, i, plan)]);
+        const pick = coachPick(plan, s.phase, sel), next = pick.index;
+        // Reorder the view only. Buttons and saved checkmarks keep the original block index.
+        const displayOrder = plan.map((_, i) => i);
+        if (pick.reason !== "plan") {
+          const firstOpen = displayOrder.findIndex(i => !done[blockKey(s.phase, i, plan)]);
+          displayOrder.splice(next, 1);
+          displayOrder.splice(firstOpen, 0, next);
+        }
         if (sel === t) rm = remyToday(plan, doneN, mins - doneMin);
         const progress = dayComplete(sel) ? tbStamp(sel) : dayRing(sel, doneN, plan.length, doneMin, mins);
         body = `<section class="day-plan stack" aria-labelledby="plan-title">
           <div class="plan-heading"><h2 class="h2" id="plan-title" lang="fr">Au programme</h2>${progress}</div>
           ${plan.length < originalPlan(s.phase, sel).length ? `<p class="notice small">Programme allégé : ${esc(omitted[2])} en moins aujourd’hui. La lecture ou l’écoute libre reste au programme. Les sujets alternent d’une semaine à l’autre.</p>` : ""}
-          <ol class="blocks">${plan.map((b, i) => todayBlock(b, i, sel, s.phase, done, i === next, steps && steps[i])).join("")}</ol>
+          ${sel === t ? coachNote(pick) : ""}
+          <ol class="blocks">${displayOrder.map(i => todayBlock(plan[i], i, sel, s.phase, done, i === next, steps && steps[i])).join("")}</ol>
           ${pnote ? `<details class="fold-x" ${foldAttr("pnote-" + s.phase)}><summary>Notes de la phase · Phase notes</summary><p class="small muted">${esc(pnote)}</p>${dateIsLight(sel) ? `<p class="small muted">Le programme allégé ci-dessus remplace la charge de ce planning de référence. Pour les nouvelles séances de compréhension, une seule série suffit ; les séries supplémentaires sont facultatives. La durée des examens blancs reste inchangée.</p>` : ""}</details>` : ""}
         </section>`;
       }
@@ -5606,7 +5882,7 @@
     const open = list("homework").filter((h) => !h.done).map((h) => h.text);
     const routes = T.TOPICS.map((tp) => "grammar." + tp.id).concat(["vocab", "writing.t1", "writing.t2", "writing.t3", "comp.co", "comp.ce", "comp.ce.exam", "comp.co.exam"]);
     const prompt = `You set daily homework for a TCF Canada learner.\n${profile()}\nCurrent phase: ${s.phase}, ${P.name}: ${P.goal}\nMost frequent error categories over the last 3 weeks: ${counts}.\nOpen homework already assigned: ${open.join(" | ") || "none"}.\nSuggest 3 short, concrete homework tasks for tomorrow (5–15 minutes each), each aimed at one weakness, and say where to do it in the app, using one of: ${routes.join(", ")}.\nReply with only JSON: {"homework": [{"text": "task in ${replyLang()}, with French examples if useful", "go": "one of the routes"}]}`;
-    const out = await ask("hw-suggest", prompt);
+    const out = await ask("hw-suggest", practiceBrief() + prompt);
     if (!out) return;
     ui.hwSug = arr(out.homework).slice(0, 3).filter((h) => h && h.text).map((h) => ({ text: str(h.text), go: routes.includes(str(h.go)) ? str(h.go) : "" }));
     if (!ui.hwSug.length) toast("No suggestions came back. Try again.");
@@ -7511,6 +7787,7 @@
           </details>
         </section>
         ${watchStrip()}
+        ${writingProofreadHint(task)}
         <section class="panel editor writing-editor">
           <div class="ed-bar"><div class="meter" id="w-meter"></div>${timerUI("writing." + task, W.name + " écrit", presets)}</div>
           <textarea id="w-text" class="seyes" data-input="w-text" spellcheck="false" autocomplete="off" autocorrect="off" lang="fr" placeholder="Écrivez ici…" aria-label="Your text">${esc(text)}</textarea>
@@ -9079,8 +9356,9 @@
   VIEWS.progress = {
     render(args) {
       const head = `<header class="stack tight"><h1 class="title chapter-title chapter-progress"><span class="chapter-mark" aria-hidden="true" data-m="press" data-k="chapter-progress">${ico("progress")}</span>Progrès</h1>${fold("intro-progress", "Comment ça marche · How it works", `<p class="small muted">Advance on the exit criteria, not on the calendar. If a phase runs long, that tells you where the real bottleneck is.</p>`)}</header>`;
-      const tab = ["history", "report", "backup", "calendar"].includes(args[0]) ? args[0] : "";
-      const tabs = `<nav class="tabs" role="tablist"><a href="#progress" role="tab" aria-selected="${!tab}">Vue d'ensemble<small>overview</small></a><a href="#progress.calendar" role="tab" aria-selected="${tab === "calendar"}">Calendrier<small>study calendar</small></a><a href="#progress.report" role="tab" aria-selected="${tab === "report"}">Évolution<small>progress report</small></a><a href="#progress.history" role="tab" aria-selected="${tab === "history"}">Historique<small>history</small></a><a href="#progress.backup" role="tab" aria-selected="${tab === "backup"}">Sauvegarde<small>backup</small></a></nav>`;
+      const tab = ["history", "report", "backup", "calendar", "learner"].includes(args[0]) ? args[0] : "";
+      const tabs = `<nav class="tabs" role="tablist"><a href="#progress" role="tab" aria-selected="${!tab}">Vue d'ensemble<small>overview</small></a><a href="#progress.learner" role="tab" aria-selected="${tab === "learner"}">Mon profil</a><a href="#progress.calendar" role="tab" aria-selected="${tab === "calendar"}">Calendrier<small>study calendar</small></a><a href="#progress.report" role="tab" aria-selected="${tab === "report"}">Évolution<small>progress report</small></a><a href="#progress.history" role="tab" aria-selected="${tab === "history"}">Historique<small>history</small></a><a href="#progress.backup" role="tab" aria-selected="${tab === "backup"}">Sauvegarde<small>backup</small></a></nav>`;
+      if (tab === "learner") return learnerView(head, tabs);
       if (tab === "calendar") return calendarView(head, tabs);
       if (tab === "history") {
         const key = args.join(".");
@@ -9559,9 +9837,20 @@
     },
     "x-review": (el) => examReview(el.dataset.id),
     "retry-open": (el) => examReview(el.dataset.id, true),
-    "retry-check": (el) => updateListeningRetry(el, false),
-    "retry-next": (el) => updateListeningRetry(el, true),
-    "retry-exit": () => { if (ui.cx) ui.cx.retryMisses = false; render(true); },
+    "retry-check": (el) => updateExamRetry(el, false),
+    "retry-next": (el) => updateExamRetry(el, true),
+    "retry-recap": () => {
+      if (!ui.cx?.done) return;
+      ui.cx.retryMisses = true;
+      render(true);
+      document.getElementById("retry-summary-heading")?.focus();
+    },
+    "retry-exit": () => {
+      if (!ui.cx?.done) return;
+      ui.cx.retryMisses = false;
+      render(true);
+      viewEl.querySelector("[data-act=retry-recap], [data-act=retry-open]")?.focus();
+    },
     "exam-reviewed": (el) => {
       const id = el.dataset.id, doc = S.comp.get(id);
       if (ui.cx?.done && ui.cx.attemptId === id && doc?.kind === "exam") put("comp", id, { ...doc, reviewedOn: todayStr() });

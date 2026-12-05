@@ -40,3 +40,121 @@ context.went={at:0,singleSet:true};assert.equal(context.compTest('ce',[],'p3b2',
 context.went={at:1};assert.equal(context.compTest('ce',[],'p3b2','2026-11-17').parts.length,2,'A legacy session already started retains its second part');
 context.attempts=[{skill:'co',date:'2026-11-17',ts:100,total:6,score:6,level:'B1'}];context.went={at:1,singleSet:true};step=context.compTest('co',[],'p3b2','2026-11-17');assert.equal(step.parts.length,1);assert(step.parts.every(p=>p.done));
 console.log('Coach: two-week rotation, one fewer block, preserved free practice/mocks, stable IDs, frozen history, completed days and single-set sessions pass.');
+
+// Run the profile against the site's own first-attempt filters, curricula and saved-record shapes.
+const day = '2026-12-03';
+const db = {
+  comp: [
+    {id:'co0', skill:'co', date:'2026-10-01', setId:'old', score:1, total:6, ts:1},
+    {id:'old-retry', skill:'co', date:'2026-12-01', setId:'old', score:6, total:6, ts:21},
+    {id:'co1', skill:'co', date:'2026-11-29', setId:'a', title:'Private recording title', score:2, total:6, ts:2},
+    {id:'co2', skill:'co', date:'2026-12-01', setId:'a', score:6, total:6, ts:3},
+    {id:'co3', skill:'co', date:'2026-12-02', kind:'exam', setId:'paper', est:0, ts:4},
+    {id:'co4', skill:'co', date:day, kind:'exam', setId:'paper', est:550, ts:5},
+    {id:'ce1', skill:'ce', date:'2026-11-30', setId:'a', score:3, total:4, ts:6},
+    {id:'ce2', skill:'ce', date:day, setId:'b', score:4, total:4, ts:7},
+  ],
+  mocks: [
+    {date:'2026-12-02',compId:'co3',co:0}, {date:'2026-12-01',eo:11}, {date:'2026-12-02',eo:12},
+    {date:'2026-12-04',ce:0}, {date:day,co:' ',eo:null},
+  ],
+  writing: [
+    {task:'t3',date:'2026-11-30',fb:{score20:7}}, {task:'t1',date:day,fb:{score20:13}},
+    {task:'t2',date:day,fb:{score20:null},aiReviews:[{text:'Unscored private feedback'}]},
+  ],
+  drills: [
+    {topic:'pronoms',set:'main',date:day,ts:10,score:2,total:10},
+    {topic:'pronoms',set:'main',date:day,ts:20,score:10,total:10},
+    {topic:'pronoms',set:'main',date:'2026-12-02',src:'retry',score:1,total:1},
+  ],
+};
+const state = {
+  days: new Map(), srs: new Map([['v',{learned:'2026-11-29',log:[
+    ['2026-11-29',1],['2026-11-30',1],['2026-11-30',4],['2026-12-01',2],['2026-12-02',null],
+  ]}]]),
+};
+const pc = vm.createContext({
+  T, TOPIC: Object.fromEntries(T.TOPICS.map(t => [t.id,t])), S:state,
+  dataRev:1, loaded:true, list:key=>db[key] || [], arr:a=>Array.isArray(a)?a:[],
+  str:v=>v==null?'':String(v), todayStr:()=>day, blockKey, dow:context.dow,
+  dueIds:()=>[], G:{again:1}, skillOf:c=>c.skill==='co'?'co':'ce',
+  settings:()=>({}), norm:v=>v.trim().toLowerCase(), prepFor:()=>null, writingParseReview:()=>null,
+});
+const extract = (start,end) => source.slice(source.indexOf(start),source.indexOf(end,source.indexOf(start)+start.length));
+vm.runInContext(extract('  const pad =','  const todayStr =') + extract('  const parse =','  const dow =') +
+  extract('  function firstTries(', '  function writingZero(') + extract('  function retakeIds(', '  const scoredMocks') +
+  extract('  function firstRoundsSince(', '  const accuracy =') + extract('  const profileRoutes', '  function coachNote(') +
+  extract('  let writingLinksMemo', '  function writingLinkTitle('),pc);
+const rows = () => Object.fromEntries(pc.learnerProfile(day).map(r=>[r.skill,r]));
+let skills = rows();
+assert.deepEqual([skills.co.n,skills.co.hits,skills.co.state],[2,0,'focus'],'Retakes and duplicate mock logs must not hide difficulty');
+assert.deepEqual([skills.ce.n,skills.ce.hits,skills.ce.state],[2,2,'strong']);
+assert.deepEqual([skills.eo.n,skills.eo.state],[2,'strong']);
+assert.deepEqual([skills.ee.n,skills.ee.hits,skills.ee.missed.route],[2,1,'#writing.t3']);
+assert.deepEqual([skills.voc.n,skills.voc.hits],[2,1],'Count only the first genuine recall of a card that day');
+assert.equal(skills.gra.state,'early','One drill or its repeated rounds cannot establish a trend');
+const samplePlan = [ ['voc','vocab.review'], ['ce','comp.free.ce'], ['co','comp.co'], ['ee','writing.t1'], ['ee','writing.t3'] ]
+  .map(([skill,route],i)=>[skill,10,skill,'','',route,i]);
+const pick = () => pc.coachPick(samplePlan,3,day);
+assert.equal(pick().index,2);
+const brief = pc.practiceBrief();
+assert(brief.includes('Écoute') && brief.includes('Lecture') && brief.includes('t3'));
+assert(!brief.includes('Private') && !brief.includes('Unscored') && !brief.includes('2026-'));
+const originalRecords = JSON.stringify(db);
+db.comp.push({id:'pace',skill:'ce',date:day,setId:'timed',ts:12,total:4,score:4,timed:true,clock:360,secs:400});
+pc.dataRev++;
+assert.equal(rows().ce.recent[0].met,false,'Accuracy and the reading clock both count');
+db.comp.pop(); pc.dataRev++;
+state.days.set(day,{done:{p3b2:true}});
+assert.equal(pick().index,4,'Prefer the specific writing task that needs practice');
+state.days.set(day,{went:{p3b0:{at:20}},done:{}});
+assert.deepEqual([pick().index,pick().reason],[0,'resume']);
+state.days.clear();
+assert.equal(pc.coachPick([...samplePlan,['ee',60,'Mock','','','writing.mock',5]],3,day).index,0);
+assert.equal(pc.coachPick([samplePlan[1]],3,day).reason,'plan','Free practice keeps its place');
+assert.equal(pc.coachPick(null,3,day).index,-1);
+assert.equal(pc.coachPick(samplePlan,3,'2026-11-30').reason,'plan');
+assert.equal(JSON.stringify(db), originalRecords);
+for(let i=0;i<5;i++) db.comp.push({id:'new'+i,skill:'co',date:i<2?'2026-12-02':day,setId:'other'+i,score:6,total:6,ts:30+i});
+pc.dataRev++;
+skills=rows();
+assert.deepEqual([skills.co.n,skills.co.hits,skills.co.state],[5,5,'strong'],'Five recent successes supersede earlier misses');
+db.comp=[]; db.writing=[]; db.drills=[]; db.mocks=[]; state.srs.clear(); pc.dataRev++;
+assert(Object.values(rows()).every(r=>r.state==='empty'));
+assert.equal(pc.practiceBrief(),'');
+assert.equal(pick().index,0,'A new learner follows the original plan');
+console.log('Learner coach: evidence window, targets, first attempts, recall, weak and strong skills, safe aggregates, session priority and empty profiles pass.');
+const mistake = (wrong, right, category = 'pronoms') => ({wrong, right, category, why:'Private explanation'});
+const first = mistake('je lui vois','je le vois'), second = mistake('je lui regarde','je le regarde');
+const plain = mistake('mon propre phrase','ma propre phrase','other');
+const submission = (id,date,errors,task='t1') => ({id,date,task,fb:{errors}});
+db.writing=[
+  submission('older','2026-11-05',[first]),
+  submission('tomorrow','2026-12-04',[second]),
+  submission('one','2026-11-30',[first,first,plain]),
+];
+pc.dataRev++;
+assert.equal(pc.writingPracticeLinks(day).length,0,'Repeats in the same text count once');
+db.writing.push({id:'two',date:day,task:'t2',aiReviews:[{feedback:{errors:[second,plain]}}]});
+const rule = T.TOPICS.find(t=>t.id==='pronoms').criterion.set;
+db.drills=[
+  {id:'round-a',topic:'pronoms',set:rule,score:2,total:10,date:day,ts:100},
+  {id:'round-b',topic:'pronoms',set:rule,score:10,total:10,date:day,ts:200},
+  {id:'newer-other-set',topic:'pronoms',set:'another',score:10,total:10,date:day,ts:300},
+];
+pc.dataRev++;
+const links = pc.writingPracticeLinks(day), linked=links.find(g=>g.topic), untagged=links.find(g=>!g.topic);
+assert.equal(linked.count,2);
+assert.equal(linked.examples[0].id,'two');
+assert.equal(linked.byTask.get('t1').id,'one');
+assert.equal(linked.round.id,'round-a','Use the first round of the linked set');
+assert.equal(untagged.count,2,'The same untagged correction can recur without guessing its topic');
+const sourceBefore=JSON.stringify(db);
+assert(pc.practiceBrief().includes('"topic":"pronoms","texts":2'));
+assert(!pc.practiceBrief().includes('je le vois') && !pc.practiceBrief().includes('mon propre') && !pc.practiceBrief().includes('Private explanation'));
+pc.prepFor=(src,i)=>src.ref==='w-two'&&i===0?{kind:'style'}:null;
+pc.settings=()=>({mineHidden:[plain.wrong]});
+pc.dataRev++;
+assert.equal(pc.writingPracticeLinks(day).length,0,'Hidden and style-only feedback must not become practice recommendations');
+assert.equal(JSON.stringify(db),sourceBefore);
+console.log('Writing connections: distinct submissions, ungraded reviews, exact untagged pairs, matched first rounds, topic-only AI context and read-only records pass.');
