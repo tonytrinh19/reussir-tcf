@@ -4858,15 +4858,20 @@
     const multi = new Set(said.map((l) => l.speaker)).size > 1;
     return `<details class="fold" ${attributes}><summary>Transcription</summary>${it.transcriptSource ? `<p class="small muted">${esc(it.transcriptSource)}</p>` : ""}<div class="transcript" lang="fr">${said.length ? said.map((l) => `<p>${multi ? `<b class="who">${esc(l.speaker)}</b>` : ""}${typo(l.text)}</p>`).join("") : "Transcription indisponible pour cet enregistrement."}</div>${it.transcriptPage ? `<a class="small" href="pdf-viewer.html?file=exam-sources/papers/transcripts.pdf#page=${it.transcriptPage}" target="_blank" rel="noopener">Voir ce passage dans le recueil ↗</a>` : ""}</details>`;
   }
+  function retryAnswerLines(original, second, correct, label) {
+    return `<p>Réponse à l’examen : ${original == null ? "sans réponse" : label(original)}</p>
+      <p>Deuxième réponse : ${label(second)}</p><p>Bonne réponse : ${label(correct)}</p>`;
+  }
   function examReviewBody(cx, j, hid) {
     const it = cx.exam.items[j], a = cx.ans[j];
     const second = S.comp.get(cx.attemptId)?.missReview?.picks?.[j];
-    if (skillOf(cx) !== "co") {
-      const retry = Number.isInteger(second) ? `<p class="small" ${answerDetail(hid)}>Deuxième réponse : ${readingOption(cx.exam, it, second)}</p>` : "";
+    const reading = skillOf(cx) === "ce", lettered = !reading && it.kind !== "doc";
+    const label = k => reading ? readingOption(cx.exam, it, k) : lettered ? "ABCD"[k] : typo(it.options[k]);
+    const retry = Number.isInteger(second) ? `<div class="retry-comparison small" ${answerDetail(hid)}>${retryAnswerLines(a, second, it.answer, label)}</div>` : "";
+    if (reading) {
       const opts = it.order.map((k) => xOpt(k, it, a, hid, readingOption(cx.exam, it, k))).join("");
       return `<article class="sheet"><p class="eyebrow">${esc(it.type || "Document")}</p><p class="fr">${typo(it.text)}</p></article><p class="fr"><b>${typo(it.q)}</b></p><div class="opts">${opts}</div>${retry}${it.why ? `<p class="small" ${answerDetail(hid)}>${typo(it.why)}</p>` : ""}`;
     }
-    const lettered = it.kind !== "doc";
     const opts = (lettered ? [0, 1, 2, 3] : it.order).map((k) => xOpt(k, it, a, hid, `${lettered ? `<b>${"ABCD"[k]}.</b>` : typo(it.options[k])}`)).join("");
     return `
       ${it.kind === "pic" ? `<figure class="pic-card seyes" data-answer-picture="${esc(it.alt)}">${coxPicture(it, hid ? "" : it.alt)}</figure><p class="small muted fr" ${answerDetail(hid)}>${typo(it.alt)}</p>` : ""}
@@ -4874,17 +4879,17 @@
       ${listeningTranscript(it, `data-exam-transcript ${examReviewAttr(examReviewNode(cx, j, true))}`)}
       ${it.kind === "doc" ? `<p class="fr"><b>${typo(it.q)}</b></p>` : ""}
       <div class="opts">${opts}</div>
-      ${Number.isInteger(second) ? `<p class="small" ${answerDetail(hid)}>Deuxième réponse : ${lettered ? "ABCD"[second] : typo(it.options[second])}</p>` : ""}
+      ${retry}
       ${it.why ? `<p class="small" ${answerDetail(hid)}>${typo(it.why)}</p>` : ""}
       ${it.audio ? `<audio class="cox-audio" controls preload="none" src="${esc(it.audio)}"></audio>` : ""}`;
   }
-  function examReviewItem(cx, j, hid) {
+  function examReviewItem(cx, j, hid, recap = false) {
     const it = cx.exam.items[j], a = cx.ans[j], skill = skillOf(cx);
     const title = skill === "co" ? it.kind === "pic" ? "Image" : it.kind === "reply" ? "Question et réponses" : esc(it.type || "Document") : typo(it.title || it.type || it.q);
     const key = examReviewNode(cx, j), open = !!ui.c.open[key];
     // Closed questions need no native audio controls, images or translated transcripts yet.
     // Create a body on its first opening, then retain its DOM through answer toggles and subsequent openings.
-    return `<details class="fold" id="${skill}-review-${j}" data-exam-question="${j}" ${examReviewAttr(key)}><summary>${j + 1} · ${esc(it.level)}${xMark(a === it.answer, a, hid)} · ${title}</summary><div class="stack tight" style="margin-top:10px" data-exam-body${open ? " data-ready" : ""}>${open ? examReviewBody(cx, j, hid) : ""}</div></details>`;
+    return `<details class="fold" id="${skill}-review-${j}" data-exam-question="${j}" ${examReviewAttr(key)}><summary>${recap ? "Question " : ""}${j + 1} · ${esc(it.level)}${recap ? "" : xMark(a === it.answer, a, hid)} · ${title}</summary><div class="stack tight" style="margin-top:10px" data-exam-body${open ? " data-ready" : ""}>${open ? examReviewBody(cx, j, hid) : ""}</div></details>`;
   }
   function mountExamReviewQuestion(el) {
     const cx = ui.cx;
@@ -4976,9 +4981,11 @@
     const doc = S.comp.get(cx.attemptId);
     if (!doc || !Array.isArray(doc.answers)) return "";
     const reviewed = arr(doc.missReview?.reviewed);
-    const n = examMisses(cx).filter(j => !reviewed.includes(j)).length;
+    const misses = examMisses(cx), n = misses.filter(j => !reviewed.includes(j)).length;
     const completed = doc.reviewedOn || doc.missReview?.completed;
-    return `<div class="row">${n && !completed ? `<button class="btn primary" data-act="retry-open" data-id="${esc(cx.attemptId)}">Revoir mes erreurs (${n})</button>` : ""}${reviewDoneButton(completed, "exam-reviewed", cx.attemptId)}</div>`;
+    const recap = completed && checkedRetryQuestions(cx, misses, doc.missReview).length
+      ? '<button class="btn sm" data-act="retry-recap">Voir le bilan de révision</button>' : "";
+    return `<div class="row">${recap}${n && !completed ? `<button class="btn primary" data-act="retry-open" data-id="${esc(cx.attemptId)}">Revoir mes erreurs (${n})</button>` : ""}${reviewDoneButton(completed, "exam-reviewed", cx.attemptId)}</div>`;
   }
   function pendingCompReviews() {
     const available = Object.fromEntries(["co", "ce"].map(skill => [skill, new Set(XSPEC[skill].bank().map(exam => exam.id))]));
@@ -5021,16 +5028,36 @@
     return `<div class="retry-track" aria-hidden="true">${misses.map(i =>
       `<i class="${reviewed.includes(i) ? "finished" : i === current ? "current" : ""}"></i>`).join("")}</div>`;
   }
+  function checkedRetryQuestions(cx, misses, progress) {
+    return misses.filter(j => {
+      const pick = progress?.picks?.[j];
+      return Number.isInteger(pick) && pick >= 0 && pick < cx.exam.items[j].options.length;
+    });
+  }
+  function examRetryRecap(cx, misses, progress, back) {
+    const checked = checkedRetryQuestions(cx, misses, progress), again = [], recovered = [];
+    for (const j of checked) {
+      if (progress.picks[j] === cx.exam.items[j].answer) recovered.push(j);
+      else again.push(j);
+    }
+    const hid = ansHidden(cx.exam.id), skill = skillOf(cx);
+    const group = (title, indices, style) => indices.length ? `<section class="retry-outcome ${style}">
+      <h3>${title} <span class="pill">${indices.length}</span></h3>
+      ${indices.map(j => examReviewItem(cx, j, hid, true)).join("")}</section>` : "";
+    return `<section class="panel stack retry-finish" data-skill="${skill}" data-answer-review="${esc(cx.exam.id)}" data-exam-review="${esc(examReviewKey(cx))}">
+      <span class="retry-seal" aria-hidden="true" data-m="press" data-k="retry-seal-${esc(cx.attemptId)}">${ico("stamp")}</span>
+      <p class="eyebrow">${esc(cx.exam.title)}</p><h2 class="h2" id="retry-summary-heading" tabindex="-1">Bilan de révision</h2>
+      ${checked.length ? `<p>${skill === "ce" ? "Bonnes réponses à la relecture" : "Bonnes réponses à la deuxième écoute"} : ${recovered.length} / ${checked.length}</p>
+        ${answerButton("x", hid)}${group("Encore à travailler", again, "retry-again")}${group("Réussies au deuxième essai", recovered, "retry-recovered")}` : ""}
+      <div class="row">${back}<a class="btn" href="#today">Aujourd’hui</a></div></section>`;
+  }
   function examRetryView(cx) {
     const skill = skillOf(cx), reading = skill === "ce";
     const doc = S.comp.get(cx.attemptId), progress = doc?.missReview || {};
     const misses = examMisses(cx), reviewed = arr(progress.reviewed);
     const j = misses.find(i => !reviewed.includes(i));
     const back = '<button class="btn ghost sm" data-act="retry-exit">Retour au résultat</button>';
-    if (progress.completed || j == null || !doc) {
-      const recovered = misses.filter(i => progress.picks?.[i] === cx.exam.items[i].answer).length;
-      return `<section class="panel stack retry-finish" data-skill="${skill}"><span class="retry-seal" aria-hidden="true" data-m="press" data-k="retry-seal-${esc(cx.attemptId)}">${ico("stamp")}</span><h2 class="h2">Révision terminée</h2>${retryTrack(misses, reviewed, null)}<p>${reading ? "Bonnes réponses à la relecture" : "Bonnes réponses à la deuxième écoute"} : ${recovered} / ${misses.length}</p><div class="row">${back}<a class="btn" href="#today">Aujourd’hui</a></div></section>`;
-    }
+    if (doc?.reviewedOn || progress.completed || j == null || !doc) return examRetryRecap(cx, misses, progress, back);
     const it = cx.exam.items[j], second = progress.picks?.[j], revealed = Number.isInteger(second);
     const lettered = !reading && it.kind !== "doc";
     const order = lettered ? [0, 1, 2, 3] : it.order;
@@ -5047,8 +5074,7 @@
       <p class="fr"><b>${typo(it.q || COX_CONSIGNE[it.kind])}</b></p>
       <div class="opts" role="radiogroup" aria-label="Deuxième réponse">${choices}</div>
       ${revealed ? `<div class="sheet stack retry-feedback" data-m="rise" data-k="retry-feedback-${esc(cx.attemptId)}-${j}"><p><b>${second === it.answer ? "Bonne réponse" : "À retenir"}</b></p>
-        <p>Réponse à l’examen : ${cx.ans[j] == null ? "sans réponse" : label(cx.ans[j])}</p>
-        <p>Deuxième réponse : ${label(second)}</p><p>Bonne réponse : ${label(it.answer)}</p>
+        ${retryAnswerLines(cx.ans[j], second, it.answer, label)}
         ${it.why ? `<p class="small">${typo(it.why)}</p>` : ""}${reading ? "" : listeningTranscript(it)}</div>
         <button class="btn primary" data-act="retry-next">${reviewed.length + 1 === misses.length ? "Terminer la révision" : "Erreur suivante"}</button>`
         : '<button class="btn primary" data-act="retry-check">Vérifier ma réponse</button>'}
@@ -5076,8 +5102,8 @@
     }
     put("comp", cx.attemptId, { ...doc, missReview: progress }, false);
     render(true);
-    const nextFocus = !advance ? "[data-act=retry-next]" : progress.completed ? "[data-act=retry-exit]" : "[data-retry-question] input";
-    viewEl.querySelector(nextFocus)?.focus({ preventScroll: true });
+    const nextFocus = !advance ? "[data-act=retry-next]" : progress.completed ? "#retry-summary-heading" : "[data-retry-question] input";
+    viewEl.querySelector(nextFocus)?.focus({ preventScroll: !progress.completed });
   }
 
   // The exam page: Claude writing an exam, an exam in progress, a result (or a past attempt), or the start screen.
@@ -9813,7 +9839,18 @@
     "retry-open": (el) => examReview(el.dataset.id, true),
     "retry-check": (el) => updateExamRetry(el, false),
     "retry-next": (el) => updateExamRetry(el, true),
-    "retry-exit": () => { if (ui.cx) ui.cx.retryMisses = false; render(true); },
+    "retry-recap": () => {
+      if (!ui.cx?.done) return;
+      ui.cx.retryMisses = true;
+      render(true);
+      document.getElementById("retry-summary-heading")?.focus();
+    },
+    "retry-exit": () => {
+      if (!ui.cx?.done) return;
+      ui.cx.retryMisses = false;
+      render(true);
+      viewEl.querySelector("[data-act=retry-recap], [data-act=retry-open]")?.focus();
+    },
     "exam-reviewed": (el) => {
       const id = el.dataset.id, doc = S.comp.get(id);
       if (ui.cx?.done && ui.cx.attemptId === id && doc?.kind === "exam") put("comp", id, { ...doc, reviewedOn: todayStr() });

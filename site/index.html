@@ -3126,7 +3126,13 @@ button.bt-h:hover .bt-x, .btile.open .bt-x { background: var(--accent); color: v
 .retry-card .opt input { accent-color: var(--retry-ink); }
 .retry-feedback { border-inline-start: 3px solid var(--retry-ink); }
 .retry-finish { justify-items: start; background: linear-gradient(140deg,var(--green-soft),var(--surface) 65%); }
-.retry-finish .retry-track { width: min(100%, 26rem); }
+.retry-outcome { display: grid; gap: 6px; width: 100%; min-width: 0; padding-inline-start: 12px; border-inline-start: 3px solid var(--amber); }
+.retry-outcome.retry-recovered { border-color: var(--green); }
+.retry-outcome h3 { display: flex; align-items: center; gap: 8px; font: 650 18px/1.35 var(--f-text); margin: 0 0 3px; }
+.retry-outcome .fold { min-width: 0; overflow-wrap: anywhere; }
+.retry-outcome .fold > summary { padding-block: 10px; }
+.retry-comparison { padding: 9px 12px; background: var(--hover); border-inline-start: 2px solid var(--rule-2); }
+.retry-comparison p { margin: 3px 0; }
 .retry-seal { display: grid; place-items: center; width: 50px; height: 50px; border: 3px double var(--green); color: var(--green); border-radius: 50%; transform: rotate(-8deg); }
 .retry-seal .ico { width: 28px; height: 28px; }
 

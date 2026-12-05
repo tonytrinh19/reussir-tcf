@@ -162,3 +162,30 @@ records.set("newer",{ ...records.get("newer"), reviewedOn:"2026-11-19" });
 assert.equal(profileExamReviews("2026-11-19").size,0);
 assert(!dailyExamReviews().includes('data-id="reading"'));
 console.log("Exam review: listening and reading retries, original scores, resumable choices, legacy reading records and profile recommendations pass.");
+
+// Recaps describe checked second attempts only. Opening a saved recap is read-only.
+const beforeRecap = JSON.stringify([...records]);
+for (const [session, failed, fixed] of [[cx,1,2],[paper,2,1]]) {
+  const recap = examRetryView(session);
+  const groups = recap.split('retry-outcome retry-');
+  assert.equal(groups.length,3);
+  assert.match(groups[1], /again"><h3>|again">\s*<h3>/);
+  assert(groups[1].includes('data-exam-question="' + failed + '"'));
+  assert(!groups[1].includes('data-exam-question="' + fixed + '"'));
+  assert(groups[2].includes('data-exam-question="' + fixed + '"'));
+  assert(!groups[2].includes('data-exam-question="' + failed + '"'));
+  assert(!recap.includes('data-exam-question="0"'), "Original correct answers belong to neither group");
+  assert(recap.includes('data-exam-review="' + examReviewKey(session) + '"'));
+  assert.match(examReviewLink(session), /Voir le bilan de révision/);
+}
+assert.equal(JSON.stringify([...records]),beforeRecap);
+const partial = { ...readingAttempt, reviewedOn:"2026-11-19", missReview:{reviewed:[], picks:{0:3,1:1,2:8,20:2}} };
+records.set("reading",partial);
+assert.match(examReviewLink(paper), /retry-recap/);
+const recapPartial = examRetryView(paper);
+assert.match(recapPartial, /Bonnes réponses à la relecture : 1 \/ 1/);
+assert(!recapPartial.includes('Encore à travailler'));
+assert(!recapPartial.includes('data-exam-question="2"'));
+records.set("reading",{...readingAttempt, reviewedOn:"2026-11-19"});
+assert(!examReviewLink(paper).includes('retry-recap'), "Manual completion with no retries has no recap");
+console.log("Retry recap: both skills, checked choices, separate outcomes, partial and legacy reviews, original scores and saved results pass.");
