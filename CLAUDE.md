@@ -252,7 +252,7 @@
         - Which text: EE drafts before production checks; then the one with the most mistakes not fixed yet (new and missed count most); then the one done longest ago. Never the text just done while there's another.
         - Up to 3 mistakes that can't be in a text come after it as « Hors texte » cards: error-log entries (Claude writes them a sentence with a gap), or corrections not in the corrected text.
       - **The hunt:** tap the words that look wrong, then Check. Found mistakes turn blue ink, missed ones get a red underline, each numbered, and fine words tapped are crossed out.
-      - **The fix:** one card per mistake found, with the correction and its 3 near-misses. The learner's own version isn't an option, since they've just marked it. « Hors texte » cards show their sentence and include the learner's version.
+      - **The fix:** one card per mistake in the text, including mistakes not spotted in the hunt, with the correction and its 3 near-misses. Missed errors are labelled « Not spotted · now practise it ». The learner's own version isn't an option, since they've just marked it. « Hors texte » cards show their sentence and include the learner's version.
         - A pick is judged at once. The right one pops and the text rewrites itself: your words struck through in red pen, the correction written in (`penDiff` and the `pen` motion).
         - A wrong pick shakes, and the right option lights up.
         - Keys 1–4 pick.
@@ -265,7 +265,7 @@
         - Their round doesn't tick the day's Your mistakes block.
       - **The typed exercise it replaced:** its rounds (`drills`, topic `mine`, set `errors`, without `src: "text"`) and its unfinished round (`inprogress` `drill--mine--errors`) stay in the database untouched, but the site no longer reads them (`retired` in `list()` and `ipGet()`). The user asked for its progress to go.
     - **Find the mistakes** (`#grammar.hunt`) gives a text from `proofread.js`: the first not done at the level (the coach's ladder: B2 once the last 3 B1 texts average 75% caught; switchable), or else the one done longest ago.
-      - The learner taps the words that look wrong, then types a correction for each mistake found. A mistake is caught when it's both found and corrected.
+      - The learner taps the words that look wrong, then types a correction for each mistake found. After checking those corrections, each missed mistake also gets a multiple-choice follow-up question, saved with the attempt and available in its history review. A mistake is caught when it's both found and corrected; the follow-up quiz is for practice and does not change that score.
       - A finished text is saved in `drills` with topic `hunt`, set `main`, `text` (its id), `found` and `extra` (words marked that were fine), and since 2026-10-22 `picks` (the words you marked, as token indices). A text in progress isn't an unfinished attempt, since it takes a few minutes, but a refresh keeps it.
     - **Seeing a text again whole** (the user asked on 2026-10-22 to review the whole exercise, not just the errors): the review of a Find the mistakes or Your mistakes text in the history (« Review » on their pages, Progrès → Historique, Évolution) has « See the whole text », which opens it on its page as it was when finished: your marks, the corrections, the cards or the list of mistakes, and the corrected text, under « You're looking at your attempt from … ».
       - **How it's rebuilt:** from the round (`huntRebuild`, `mineRebuild`), and it survives a refresh.

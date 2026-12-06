@@ -17,7 +17,8 @@ const context = {list:()=>writing,EE_TASKS:['t1','t2','t3'],finishedAttempts:()=
 const mocks = source.slice(source.indexOf('  function eeMocks()'), source.indexOf('  // Claude corrects the mock',source.indexOf('  function eeMocks()')));
 const model = source.slice(source.indexOf('  function resultEntries()'),source.indexOf('  function resultsLink('));
 const dates = source.slice(source.indexOf("  const pad ="), source.indexOf("  const dow ="));
-vm.createContext(context); vm.runInContext(dates+mocks+model+'\nthis.results = {resultEntries,resultMatches,resultType,resultSkill};',context);
+const skills = source.slice(source.indexOf("  const skillOf ="), source.indexOf("  const examRunning ="));
+vm.createContext(context); vm.runInContext(skills+dates+mocks+model+'\nthis.results = {resultEntries,resultMatches,resultType,resultSkill};',context);
 const {resultEntries,resultMatches,resultType} = context.results;
 const entries = resultEntries();
 assert.deepEqual(Array.from(entries,x=>x.id),['co1','w4','eemock-mock1','eemock-mock0','ce1']);
@@ -33,6 +34,7 @@ assert(resultMatches(entries[4],{query:'10 nov.'}),'Dates shown on the cards mus
 assert(resultMatches({kind:'eemock',prompts:{t1:{q:'Réunion des voisins'}}},{query:'reunion voisins'}),'Search includes unfinished mock prompts');
 assert(resultMatches({kind:'eemock',paperTitle:'Sujet du mois',title:'Examen blanc EE',texts:{}},{filter:'writing',type:'exam',query:'sujet mois'}),'Unfinished exams must use the same filters');
 assert(resultMatches({kind:'comp',skill:'co',title:'Entretien'},{filter:'co',type:'exercise'}));
+assert(resultMatches({kind:"exam", doc:{}, title:"Ancien examen"}, {filter:"ce",type:"exam"}), "Legacy exams belong to the reading filter");
 const inWeek = x => resultMatches(x, {filter:'co',type:'exam'}, '2026-11-08', '2026-11-14');
 for (const [date, expected] of [['2026-11-08',true],['2026-11-14',true],['2026-11-07',false],['2026-11-15',false]]) {
   assert.equal(inWeek({...entries[0],date}),expected);

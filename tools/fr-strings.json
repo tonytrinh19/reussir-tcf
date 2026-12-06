@@ -182,12 +182,12 @@
   ]
  },
  {
-  "id": "6397a07cc851",
-  "text": ". Now correct the ones you found. The ones you missed are in red; their corrections come after.",
+  "id": "ebec3abb9d4d",
+  "text": ". Now correct the ones you found. After that, each missed mistake becomes a multiple-choice practice question.",
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "… <p>You found <b>… of …</b>…. Now correct the ones you found. The ones you missed are in red; their corrections come after.</p> … … … <button>Check my corrections</button>"
+   "… <p>You found <b>… of …</b>…. Now correct the ones you found. After that, each missed mistake becomes a multiple-choice practice question.</p> … … … <button>Check my corrections</button>"
   ]
  },
  {
@@ -3528,7 +3528,7 @@
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … …<button>Copy for another AI</button><button>Past"
+   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … … …<button>Copy for another AI</button><button>Pa"
   ]
  },
  {
@@ -3611,7 +3611,7 @@
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "<h2>Revoir mes erreurs</h2>… <p>… · Question … · Erreur … / …</p> … … … … <p><b>…</b></p> … …"
+   "<h2>Revoir mes erreurs</h2>… <p>… · Question … · Erreur … / …</p> … … … … … <p><b>…</b></p> … …"
   ]
  },
  {
@@ -4556,7 +4556,7 @@
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "…… <p>… · … · ……</p> <span>≈ <span>…</span></span>…<span>…</span>… <p>… of … correct…. NCLC 7 in ….</p> … Level Correct Points … <p>……</p> … … … <h2>Every question</h2>… <p>In exam order, with the ones you missed marked. Open one to see …. The right answers st"
+   "…… <p>… · … · ……</p> <span>≈ <span>…</span></span>…<span>…</span>… <p>… of … correct…. NCLC 7 in ….</p> … … <p>……</p> … … … …"
   ]
  },
  {
@@ -4638,7 +4638,7 @@
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "<span>…</span> <p>Collection Việt–Pháp</p><h2>…</h2> <p>… of … papers completed</p> … Choose a paper … <button>Start this paper</button>"
+   "<span>…</span> <p>Collection Việt–Pháp</p><h2>…</h2> <p>… of … papers completed</p> … Choose a paper … …"
   ]
  },
  {
@@ -5229,7 +5229,7 @@
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … …<button>Copy for another AI</button><button>Past"
+   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … … …<button>Copy for another AI</button><button>Pa"
   ]
  },
  {
@@ -5368,12 +5368,12 @@
   ]
  },
  {
-  "id": "2c56c7f79104",
-  "text": "{0}. Now correct the ones you found. The ones you missed are in red; their corrections come after.",
+  "id": "aeb1e64ad2c9",
+  "text": "{0}. Now correct the ones you found. After that, each missed mistake becomes a multiple-choice practice question.",
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "… <p>You found <b>… of …</b>…. Now correct the ones you found. The ones you missed are in red; their corrections come after.</p> … … … <button>Check my corrections</button>"
+   "… <p>You found <b>… of …</b>…. Now correct the ones you found. After that, each missed mistake becomes a multiple-choice practice question.</p> … … … <button>Check my corrections</button>"
   ]
  },
  {
@@ -7964,6 +7964,15 @@
   ]
  },
  {
+  "id": "3d324f4406bb",
+  "text": "A recent strength means you met the target at least 80% of the time. At 50% or below, the coach recommends starting with that skill when it is on your plan. You can still start with any block.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "…… <h2>Mon profil d’apprentissage</h2><p>Your five most recent results per skill over the last 28 days. The coach looks for a pattern across at least two study days.</p> <summary>How the coach chooses</summary><p>A recent strength means you met the target at l"
+  ]
+ },
+ {
   "id": "2443c1c1f472",
   "text": "a red-pen “Attention” box",
   "kind": "exact",
@@ -8046,12 +8055,21 @@
   "ctx": []
  },
  {
-  "id": "e524b6e4c626",
-  "text": "A round is one of your corrected texts with every mistake Claude found in it put back, exactly as you wrote it; the rest is the corrected version. Tap the words that look wrong and check, then pick the right version of each mistake you found, from four. A mistake is caught when it's found and fixed, and fixed once you've caught it twice in a row. Your EE drafts come first, the one with the most mistakes not fixed yet. Mistakes that aren't in a text (from your error log) come as « Hors texte » cards, and style tips, where what you wrote was already correct, are practised apart.",
+  "id": "d2b4db51dd97",
+  "text": "A round is one of your corrected texts with every mistake Claude found in it put back, exactly as you wrote it; the rest is the corrected version. Tap the words that look wrong and check, then pick the right version of every mistake, including the ones you missed. A mistake is caught when it's found and fixed, and fixed once you've caught it twice in a row. Your EE drafts come first, the one with the most mistakes not fixed yet. Mistakes that aren't in a text (from your error log) come as « Hors texte » cards, and style tips, where what you wrote was already correct, are practised apart.",
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<p>A round is one of your corrected texts with every mistake Claude found in it put back, exactly as you wrote it; the rest is the corrected version. Tap the words that look wrong and check, then pick the right version of each mistake you found, from four. A m"
+   "<p>A round is one of your corrected texts with every mistake Claude found in it put back, exactly as you wrote it; the rest is the corrected version. Tap the words that look wrong and check, then pick the right version of every mistake, including the ones you "
+  ]
+ },
+ {
+  "id": "507567f5af6f",
+  "text": "A saved exam is waiting. Resume or discard it before starting this paper.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "A saved exam is waiting. Resume or discard it before starting this paper."
   ]
  },
  {
@@ -8992,6 +9010,15 @@
   "ctx": []
  },
  {
+  "id": "582d62a7145f",
+  "text": "After a missed drill item, use the corrected structure in one sentence about your last writing topic.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "After a missed drill item, use the corrected structure in one sentence about your last writing topic."
+  ]
+ },
+ {
   "id": "867fdbe9cfef",
   "text": "After a modal, être stays an infinitive: doit être envoyée.",
   "kind": "exact",
@@ -9739,7 +9766,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … …<button>Copy for another AI</button><button>Past"
+   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … … …<button>Copy for another AI</button><button>Pa"
   ]
  },
  {
@@ -10165,7 +10192,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … …<button>Copy for another AI</button><button>Past"
+   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … … …<button>Copy for another AI</button><button>Pa"
   ]
  },
  {
@@ -10547,6 +10574,24 @@
   ]
  },
  {
+  "id": "43d44fe4e187",
+  "text": "Attempt",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<li> <b>Attempt …</b> · … <span>… / …</span> <button>Review</button></li>"
+  ]
+ },
+ {
+  "id": "c8721feefeac",
+  "text": "Attempt {0}",
+  "kind": "pattern",
+  "where": "app",
+  "ctx": [
+   "<li> <b>Attempt …</b> · … <span>… / …</span> <button>Review</button></li>"
+  ]
+ },
+ {
   "id": "2a289c55750f",
   "text": "attempt{0} · best {1} · last",
   "kind": "pattern",
@@ -10596,7 +10641,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<span>…</span><h2>Révision terminée</h2>…<p>Bonnes réponses à la deuxième écoute : … / …</p> …<a>Aujourd’hui</a>"
+   "<span>…</span> <p>…</p><h2>Bilan de révision</h2> … …<a>Aujourd’hui</a>"
   ]
  },
  {
@@ -11176,7 +11221,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<a>Vue d'ensemble<small>overview</small></a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
+   "<a>Vue d'ensemble<small>overview</small></a><a>Mon profil</a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
   ]
  },
  {
@@ -11305,6 +11350,15 @@
   "kind": "exact",
   "where": "content:drill",
   "ctx": []
+ },
+ {
+  "id": "e0542684ac7d",
+  "text": "Before you hand in",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<summary><span>Before you hand in</span> · …</summary> <p>Check your draft for this correction from an earlier text.</p>…"
+  ]
  },
  {
   "id": "738fa273fdb1",
@@ -11586,6 +11640,15 @@
   "ctx": []
  },
  {
+  "id": "916f825e41cc",
+  "text": "Borrow the outline of a writing task you did well on. Put the text away and give the argument aloud.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Borrow the outline of a writing task you did well on. Put the text away and give the argument aloud."
+  ]
+ },
+ {
   "id": "044c00a6c4f8",
   "text": "Both orders work with a noun subject.",
   "kind": "exact",
@@ -11679,6 +11742,15 @@
   "where": "app",
   "ctx": [
    "Build 20 more with Claude"
+  ]
+ },
+ {
+  "id": "f1b8b564fc26",
+  "text": "Build on a strength",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<p><b>Build on a strength</b> · …<span>…</span></p>"
   ]
  },
  {
@@ -11843,7 +11915,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<a>Vue d'ensemble<small>overview</small></a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
+   "<a>Vue d'ensemble<small>overview</small></a><a>Mon profil</a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
   ]
  },
  {
@@ -12651,7 +12723,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "… <p>You found <b>… of …</b>…. Now correct the ones you found. The ones you missed are in red; their corrections come after.</p> … … … <button>Check my corrections</button>"
+   "… <p>You found <b>… of …</b>…. Now correct the ones you found. After that, each missed mistake becomes a multiple-choice practice question.</p> … … … <button>Check my corrections</button>"
   ]
  },
  {
@@ -12686,6 +12758,15 @@
   "where": "app",
   "ctx": [
    "Check with Claude"
+  ]
+ },
+ {
+  "id": "b15e1ebd8f8d",
+  "text": "Check your draft for this correction from an earlier text.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<summary><span>Before you hand in</span> · …</summary> <p>Check your draft for this correction from an earlier text.</p>…"
   ]
  },
  {
@@ -12746,7 +12827,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<span>…</span> <p>Collection Việt–Pháp</p><h2>…</h2> <p>… of … papers completed</p> … Choose a paper … <button>Start this paper</button>"
+   "<span>…</span> <p>Collection Việt–Pháp</p><h2>…</h2> <p>… of … papers completed</p> … Choose a paper … …"
   ]
  },
  {
@@ -13793,6 +13874,15 @@
   "ctx": []
  },
  {
+  "id": "af5c13468de1",
+  "text": "Continue the block you already started.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Continue the block you already started."
+  ]
+ },
+ {
   "id": "fe2d8685df4c",
   "text": "Continue where you left off",
   "kind": "exact",
@@ -13912,7 +14002,7 @@
   "kind": "exact",
   "where": "attr:title",
   "ctx": [
-   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … …<button>Copy for another AI</button><button>Past"
+   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … … …<button>Copy for another AI</button><button>Pa"
   ]
  },
  {
@@ -13922,7 +14012,7 @@
   "where": "app",
   "ctx": [
    "… <p>Examen blanc · Expression écrite · ……</p> … <span>…</span>… <p>… min of the 60 used. …</p> … … … …<button>Copy for another AI</button><button>Start another mock</button><button>All your mocks</button> … … …",
-   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … …<button>Copy for another AI</button><button>Past"
+   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … … …<button>Copy for another AI</button><button>Pa"
   ]
  },
  {
@@ -13956,8 +14046,17 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "…… <p>… · … · ……</p> <span>≈ <span>…</span></span>…<span>…</span>… <p>… of … correct…. NCLC 7 in ….</p> … Level Correct Points … <p>……</p> … … … <h2>Every question</h2>… <p>In exam order, with the ones you missed marked. Open one to see …. The right answers st",
+   "Level Correct Points …",
    "Correct"
+  ]
+ },
+ {
+  "id": "090bb2cb016f",
+  "text": "Correct — nice recovery.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Correct — nice recovery."
   ]
  },
  {
@@ -14030,6 +14129,15 @@
   "where": "app",
   "ctx": [
    "… correction"
+  ]
+ },
+ {
+  "id": "7f26406a3eed",
+  "text": "Correction",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<p><span>Original</span> … <span> → </span><span>Correction</span> … </p> … <button><span>Review the text</span> · … · …</button>"
   ]
  },
  {
@@ -14698,6 +14806,15 @@
   "where": "app",
   "ctx": [
    "Didn't compare both documents"
+  ]
+ },
+ {
+  "id": "d160f2f74bb5",
+  "text": "different texts",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<h4>…</h4><p><b>…</b> <span>different texts</span></p> … <summary>See my corrections</summary>… <a>… <span>→</span></a>"
   ]
  },
  {
@@ -15550,6 +15667,15 @@
   ]
  },
  {
+  "id": "ddfdb84c67ec",
+  "text": "Early evidence",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Early evidence"
+  ]
+ },
+ {
   "id": "7aa9135db83e",
   "text": "earned",
   "kind": "exact",
@@ -16114,7 +16240,7 @@
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "<h2>Revoir mes erreurs</h2>… <p>… · Question … · Erreur … / …</p> … … … … <p><b>…</b></p> … …"
+   "<h2>Revoir mes erreurs</h2>… <p>… · Question … · Erreur … / …</p> … … … … … <p><b>…</b></p> … …"
   ]
  },
  {
@@ -16577,7 +16703,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "…… <p>… · … · ……</p> <span>≈ <span>…</span></span>…<span>…</span>… <p>… of … correct…. NCLC 7 in ….</p> … Level Correct Points … <p>……</p> … … … <h2>Every question</h2>… <p>In exam order, with the ones you missed marked. Open one to see …. The right answers st"
+   "<h2>Every question</h2>… … <p>In exam order, with the ones you missed marked. Open one to see …. The right answers stay hidden until you show them.</p> <p>…</p> … …"
   ]
  },
  {
@@ -17583,6 +17709,15 @@
   "where": "app",
   "ctx": [
    "for"
+  ]
+ },
+ {
+  "id": "bc6995d3000f",
+  "text": "For a card you missed, read its example sentence. Cover the word and recall it in context.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "For a card you missed, read its example sentence. Cover the word and recall it in context."
   ]
  },
  {
@@ -19028,7 +19163,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<a>Vue d'ensemble<small>overview</small></a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
+   "<a>Vue d'ensemble<small>overview</small></a><a>Mon profil</a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
   ]
  },
  {
@@ -19037,7 +19172,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<a>Vue d'ensemble<small>overview</small></a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
+   "<a>Vue d'ensemble<small>overview</small></a><a>Mon profil</a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
   ]
  },
  {
@@ -19170,6 +19305,15 @@
   "where": "attr:aria-label",
   "ctx": [
    "<h2>New cards</h2>… Theme … … <button>Learn … new</button> …"
+  ]
+ },
+ {
+  "id": "9007e478b310",
+  "text": "How the coach chooses",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "…… <h2>Mon profil d’apprentissage</h2><p>Your five most recent results per skill over the last 28 days. The coach looks for a pattern across at least two study days.</p> <summary>How the coach chooses</summary><p>A recent strength means you met the target at l"
   ]
  },
  {
@@ -19732,7 +19876,7 @@
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "…… <p>… · … · ……</p> <span>≈ <span>…</span></span>…<span>…</span>… <p>… of … correct…. NCLC 7 in ….</p> … Level Correct Points … <p>……</p> … … … <h2>Every question</h2>… <p>In exam order, with the ones you missed marked. Open one to see …. The right answers st"
+   "<h2>Every question</h2>… … <p>In exam order, with the ones you missed marked. Open one to see …. The right answers stay hidden until you show them.</p> <p>…</p> … …"
   ]
  },
  {
@@ -19967,7 +20111,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … …<button>Copy for another AI</button><button>Past"
+   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … … …<button>Copy for another AI</button><button>Pa"
   ]
  },
  {
@@ -20976,6 +21120,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
+   "<p><span>Latest first round</span> · … · <b>…/…</b> <span>…</span></p>",
    "Latest first round"
   ]
  },
@@ -21589,7 +21734,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "…… <p>… · … · ……</p> <span>≈ <span>…</span></span>…<span>…</span>… <p>… of … correct…. NCLC 7 in ….</p> … Level Correct Points … <p>……</p> … … … <h2>Every question</h2>… <p>In exam order, with the ones you missed marked. Open one to see …. The right answers st",
+   "Level Correct Points …",
    "…",
    "Date Task Words Level …"
   ]
@@ -21789,6 +21934,15 @@
   "kind": "exact",
   "where": "content:topic",
   "ctx": []
+ },
+ {
+  "id": "0e54165554d3",
+  "text": "Loading saved attempts…",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Loading saved attempts…"
+  ]
  },
  {
   "id": "be615054d939",
@@ -23004,6 +23158,15 @@
   "ctx": []
  },
  {
+  "id": "e4d040d48adf",
+  "text": "Mixed results",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Mixed results"
+  ]
+ },
+ {
   "id": "fc1d346293d2",
   "text": "Mixed review",
   "kind": "exact",
@@ -23081,6 +23244,25 @@
   "where": "app",
   "ctx": [
    "MON CARNET ★"
+  ]
+ },
+ {
+  "id": "faa6d321c7a6",
+  "text": "Mon profil",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<a>Vue d'ensemble<small>overview</small></a><a>Mon profil</a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
+  ]
+ },
+ {
+  "id": "6a57acb52520",
+  "text": "Mon profil d’apprentissage",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "…<a>Mon profil d’apprentissage <span>→</span></a>",
+   "…… <h2>Mon profil d’apprentissage</h2><p>Your five most recent results per skill over the last 28 days. The coach looks for a pattern across at least two study days.</p> <summary>How the coach chooses</summary><p>A recent strength means you met the target at l"
   ]
  },
  {
@@ -24563,6 +24745,15 @@
   "ctx": []
  },
  {
+  "id": "0b5bbe7f1242",
+  "text": "No evidence yet",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "No evidence yet"
+  ]
+ },
+ {
   "id": "5942b6fe2e3e",
   "text": "No Examen blanc EE yet",
   "kind": "exact",
@@ -24901,6 +25092,15 @@
   ]
  },
  {
+  "id": "98ca476d9c8b",
+  "text": "No recent graded results.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<p>No recent graded results.</p>"
+  ]
+ },
+ {
   "id": "3f82a1072ec1",
   "text": "No saved activity for this date.",
   "kind": "exact",
@@ -25224,7 +25424,17 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "Not spotted"
+   "Not spotted",
+   "<span>Not spotted · now practise it</span>"
+  ]
+ },
+ {
+  "id": "fa2ab787dfbc",
+  "text": "Not spotted · now practise it",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<span>Not spotted · now practise it</span>"
   ]
  },
  {
@@ -25676,6 +25886,15 @@
   ]
  },
  {
+  "id": "fa705a75121b",
+  "text": "now practise it",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<span>Not spotted · now practise it</span>"
+  ]
+ },
+ {
   "id": "a8d7ef8cc9f1",
   "text": "objectif 90 %",
   "kind": "exact",
@@ -25746,7 +25965,7 @@
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "…… <p>… · … · ……</p> <span>≈ <span>…</span></span>…<span>…</span>… <p>… of … correct…. NCLC 7 in ….</p> … Level Correct Points … <p>……</p> … … … <h2>Every question</h2>… <p>In exam order, with the ones you missed marked. Open one to see …. The right answers st"
+   "…… <p>… · … · ……</p> <span>≈ <span>…</span></span>…<span>…</span>… <p>… of … correct…. NCLC 7 in ….</p> … … <p>……</p> … … … …"
   ]
  },
  {
@@ -25810,7 +26029,7 @@
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "<span>…</span> <p>Collection Việt–Pháp</p><h2>…</h2> <p>… of … papers completed</p> … Choose a paper … <button>Start this paper</button>"
+   "<span>…</span> <p>Collection Việt–Pháp</p><h2>…</h2> <p>… of … papers completed</p> … Choose a paper … …"
   ]
  },
  {
@@ -26193,6 +26412,15 @@
   ]
  },
  {
+  "id": "859d69ecb06c",
+  "text": "On your plan today",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<small>On your plan today</small><b>…</b> <button>…</button>"
+  ]
+ },
+ {
   "id": "998544eeaf5c",
   "text": "Once Claude corrects a text",
   "kind": "exact",
@@ -26478,6 +26706,15 @@
   "kind": "exact",
   "where": "content:drill",
   "ctx": []
+ },
+ {
+  "id": "8c5a4c569602",
+  "text": "Only the answers saved with this attempt are shown.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<p>Only the answers saved with this attempt are shown.</p>"
+  ]
  },
  {
   "id": "5fc7e38bffe0",
@@ -26782,6 +27019,15 @@
   ]
  },
  {
+  "id": "c0a8060f3b11",
+  "text": "Original",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<p><span>Original</span> … <span> → </span><span>Correction</span> … </p> … <button><span>Review the text</span> · … · …</button>"
+  ]
+ },
+ {
   "id": "e7c0faf0d696",
   "text": "Original AI response",
   "kind": "exact",
@@ -26946,7 +27192,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<a>Vue d'ensemble<small>overview</small></a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
+   "<a>Vue d'ensemble<small>overview</small></a><a>Mon profil</a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
   ]
  },
  {
@@ -27501,7 +27747,7 @@
   "ctx": [
    "<p>Keep your AI feedback</p><p>Paste the response here to keep the review and grades with your writing.</p> <button>Paste AI review</button>",
    "<h3>Paste AI review</h3><p>…</p> Full AI response … <p>Grades, criteria, corrections and advice are arranged like your other results. French and English reviews are supported. The original response is kept too.</p> AI / source (optional) … <p>Leave the grade b",
-   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … …<button>Copy for another AI</button><button>Past"
+   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … … …<button>Copy for another AI</button><button>Pa"
   ]
  },
  {
@@ -28160,7 +28406,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "…… <p>… · … · ……</p> <span>≈ <span>…</span></span>…<span>…</span>… <p>… of … correct…. NCLC 7 in ….</p> … Level Correct Points … <p>……</p> … … … <h2>Every question</h2>… <p>In exam order, with the ones you missed marked. Open one to see …. The right answers st"
+   "Level Correct Points …"
   ]
  },
  {
@@ -28429,6 +28675,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
+   "…<h3>…</h3><span>…</span> … ……<a><span>Practice</span> · … <span>↗</span></a>",
    "Practice",
    "Practice · French → English"
   ]
@@ -28468,6 +28715,15 @@
   "ctx": [
    "practice exams",
    "…Examens blancs · practice exams"
+  ]
+ },
+ {
+  "id": "b85096cddda9",
+  "text": "Practice focus",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Practice focus"
   ]
  },
  {
@@ -28552,6 +28808,15 @@
   ]
  },
  {
+  "id": "571fdc733bf7",
+  "text": "Practise my mistakes",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Practise my mistakes"
+  ]
+ },
+ {
   "id": "ae21d0721dd6",
   "text": "Practise them",
   "kind": "exact",
@@ -28567,6 +28832,15 @@
   "where": "app",
   "ctx": [
    "<a>Practise these in Your mistakes →</a>"
+  ]
+ },
+ {
+  "id": "64f342069019",
+  "text": "Practise this grammar topic",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Practise this grammar topic"
   ]
  },
  {
@@ -28708,6 +28982,15 @@
   ]
  },
  {
+  "id": "3a1c29864514",
+  "text": "Previous attempts ({0})",
+  "kind": "pattern",
+  "where": "app",
+  "ctx": [
+   "<summary>Previous attempts (…)</summary> …"
+  ]
+ },
+ {
   "id": "46a299215300",
   "text": "Previous month",
   "kind": "exact",
@@ -28826,7 +29109,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<a>Vue d'ensemble<small>overview</small></a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
+   "<a>Vue d'ensemble<small>overview</small></a><a>Mon profil</a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
   ]
  },
  {
@@ -29412,8 +29695,8 @@
   "where": "app",
   "ctx": [
    "Question …",
-   "<button>…</button>",
-   "<li> <span><span>Question …</span>…</span> <span><i>…</i>…</span> </li>"
+   "Question",
+   "<button>…</button>"
   ]
  },
  {
@@ -29423,7 +29706,7 @@
   "where": "app",
   "ctx": [
    "Question …",
-   "<h2>Revoir mes erreurs</h2>… <p>… · Question … · Erreur … / …</p> … … … … <p><b>…</b></p> … …",
+   "<h2>Revoir mes erreurs</h2>… <p>… · Question … · Erreur … / …</p> … … … … … <p><b>…</b></p> … …",
    "<button>…</button>"
   ]
  },
@@ -29433,7 +29716,7 @@
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "<h2>Revoir mes erreurs</h2>… <p>… · Question … · Erreur … / …</p> … … … … <p><b>…</b></p> … …"
+   "<h2>Revoir mes erreurs</h2>… <p>… · Question … · Erreur … / …</p> … … … … … <p><b>…</b></p> … …"
   ]
  },
  {
@@ -29726,6 +30009,15 @@
   "ctx": []
  },
  {
+  "id": "e5077b9ddcc5",
+  "text": "Read a missed question aloud. Say what it asks in your own words, then find the sentence that supports your answer.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Read a missed question aloud. Say what it asks in your own words, then find the sentence that supports your answer."
+  ]
+ },
+ {
   "id": "ad16eb61737f",
   "text": "Read the transcript of today's news, then listen to it.",
   "kind": "exact",
@@ -29943,6 +30235,16 @@
   "where": "app",
   "ctx": [
    "<p>Recalled on the first try</p>"
+  ]
+ },
+ {
+  "id": "351d9d2e5a6f",
+  "text": "Recent strength",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Recent strength",
+   "<b>Recent strength</b> · … <span>(…/…)</span>"
   ]
  },
  {
@@ -30347,6 +30649,15 @@
   ]
  },
  {
+  "id": "83fb7da610e6",
+  "text": "Repeat attempt",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Repeat attempt"
+  ]
+ },
+ {
   "id": "9d30286e76a3",
   "text": "Replace my progress here",
   "kind": "exact",
@@ -30380,6 +30691,15 @@
   "where": "app",
   "ctx": [
    "Replay"
+  ]
+ },
+ {
+  "id": "3d39384b5518",
+  "text": "Replay one missed recording, then read its transcript. Find the phrase you understood on paper and listen for it again.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Replay one missed recording, then read its transcript. Find the phrase you understood on paper and listen for it again."
   ]
  },
  {
@@ -30697,6 +31017,15 @@
   ]
  },
  {
+  "id": "62ec9b1f26fc",
+  "text": "Resume · {0}",
+  "kind": "pattern",
+  "where": "app",
+  "ctx": [
+   "<button>Resume · …</button>"
+  ]
+ },
+ {
   "id": "e0251af62bb7",
   "text": "Resume · {0}/",
   "kind": "pattern",
@@ -30761,6 +31090,15 @@
   ]
  },
  {
+  "id": "1d269d50492e",
+  "text": "Resume this block",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Resume this block"
+  ]
+ },
+ {
   "id": "04206efe9eef",
   "text": "Resume your new attempt",
   "kind": "exact",
@@ -30803,6 +31141,15 @@
   "where": "app",
   "ctx": [
    "<button>Retake …</button>…"
+  ]
+ },
+ {
+  "id": "bf036642fe5c",
+  "text": "Retake this paper",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Retake this paper"
   ]
  },
  {
@@ -30972,8 +31319,8 @@
   "where": "app",
   "ctx": [
    "<button>Review</button>",
-   "<p>Review</p> …",
-   "<li><span>…</span><span>… · <b>…/…</b>…</span><button>Review</button></li>"
+   "<li> <b>Attempt …</b> · … <span>… / …</span> <button>Review</button></li>",
+   "<p>Review</p> …"
   ]
  },
  {
@@ -30990,6 +31337,24 @@
   "where": "app",
   "ctx": [
    "Review attached to this task."
+  ]
+ },
+ {
+  "id": "ad868ab7d184",
+  "text": "Review attempt",
+  "kind": "exact",
+  "where": "attr:aria-label",
+  "ctx": [
+   "<li> <b>Attempt …</b> · … <span>… / …</span> <button>Review</button></li>"
+  ]
+ },
+ {
+  "id": "1fdfb6ac2226",
+  "text": "Review attempt {0}",
+  "kind": "pattern",
+  "where": "attr:aria-label",
+  "ctx": [
+   "<li> <b>Attempt …</b> · … <span>… / …</span> <button>Review</button></li>"
   ]
  },
  {
@@ -31059,6 +31424,15 @@
   ]
  },
  {
+  "id": "9db28bbfbbdb",
+  "text": "Review the text",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<p><span>Original</span> … <span> → </span><span>Correction</span> … </p> … <button><span>Review the text</span> · … · …</button>"
+  ]
+ },
+ {
   "id": "3b6b587187aa",
   "text": "Review the week",
   "kind": "exact",
@@ -31112,7 +31486,8 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<h2>Revoir mes erreurs</h2>… <p>… · Question … · Erreur … / …</p> … … … … <p><b>…</b></p> … …"
+   "Revoir mes erreurs",
+   "<h2>Revoir mes erreurs</h2>… <p>… · Question … · Erreur … / …</p> … … … … … <p><b>…</b></p> … …"
   ]
  },
  {
@@ -31655,7 +32030,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<a>Vue d'ensemble<small>overview</small></a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
+   "<a>Vue d'ensemble<small>overview</small></a><a>Mon profil</a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
   ]
  },
  {
@@ -31711,7 +32086,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … …<button>Copy for another AI</button><button>Past"
+   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … … …<button>Copy for another AI</button><button>Pa"
   ]
  },
  {
@@ -32402,6 +32777,15 @@
   ]
  },
  {
+  "id": "699950963e34",
+  "text": "See my corrections",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<h4>…</h4><p><b>…</b> <span>different texts</span></p> … <summary>See my corrections</summary>… <a>… <span>→</span></a>"
+  ]
+ },
+ {
   "id": "e90d0209dcbb",
   "text": "See results",
   "kind": "exact",
@@ -32418,6 +32802,15 @@
   "where": "app",
   "ctx": [
    "See the correction"
+  ]
+ },
+ {
+  "id": "0ff4e9075e95",
+  "text": "See the evidence",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<p><span>Target met</span> <b>… / …</b> <span>…</span></p> <summary>See the evidence</summary> …"
   ]
  },
  {
@@ -33912,12 +34305,21 @@
   ]
  },
  {
+  "id": "f01e77d201be",
+  "text": "Start this block",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Start this block"
+  ]
+ },
+ {
   "id": "144bf9a7b4fc",
   "text": "Start this paper",
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<span>…</span> <p>Collection Việt–Pháp</p><h2>…</h2> <p>… of … papers completed</p> … Choose a paper … <button>Start this paper</button>"
+   "Start this paper"
   ]
  },
  {
@@ -34146,7 +34548,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … …<button>Copy for another AI</button><button>Past"
+   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … … …<button>Copy for another AI</button><button>Pa"
   ]
  },
  {
@@ -34190,7 +34592,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<a>Vue d'ensemble<small>overview</small></a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
+   "<a>Vue d'ensemble<small>overview</small></a><a>Mon profil</a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
   ]
  },
  {
@@ -34571,6 +34973,15 @@
   ]
  },
  {
+  "id": "827792c0cdb4",
+  "text": "Take one sentence from your last correction. Use the same grammar pattern to write a new sentence for this task.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Take one sentence from your last correction. Use the same grammar pattern to write a new sentence for this task."
+  ]
+ },
+ {
   "id": "3f0576b0f926",
   "text": "Tampons",
   "kind": "exact",
@@ -34695,6 +35106,24 @@
   ]
  },
  {
+  "id": "7db940c5bdb3",
+  "text": "target {0}/",
+  "kind": "pattern",
+  "where": "app",
+  "ctx": [
+   "<li> … · … <span>…/… · <span>target …/…</span>…</span></li>"
+  ]
+ },
+ {
+  "id": "aa21a76aa291",
+  "text": "target {0}/{1}",
+  "kind": "pattern",
+  "where": "app",
+  "ctx": [
+   "<li> … · … <span>…/… · <span>target …/…</span>…</span></li>"
+  ]
+ },
+ {
   "id": "42e8122af2dc",
   "text": "Target level B1: short, clear sentences that isolate the structure, but not trivial.",
   "kind": "exact",
@@ -34727,7 +35156,17 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
+   "<p><span>Target met</span> <b>… / …</b> <span>…</span></p> <summary>See the evidence</summary> …",
    "Target met"
+  ]
+ },
+ {
+  "id": "913d84ef50eb",
+  "text": "Target met on {0} of {1} recent results. Start with this block today.",
+  "kind": "pattern",
+  "where": "app",
+  "ctx": [
+   "<b>…</b> · <span>Target met on … of … recent results. Start with this block today.</span>"
   ]
  },
  {
@@ -35849,6 +36288,24 @@
   ]
  },
  {
+  "id": "b1c959cac40c",
+  "text": "The correction is:",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "The correction is: …"
+  ]
+ },
+ {
+  "id": "b1536dc58238",
+  "text": "The correction is: {0}",
+  "kind": "pattern",
+  "where": "app",
+  "ctx": [
+   "The correction is: …"
+  ]
+ },
+ {
   "id": "b6c6ee2928f5",
   "text": "the correction, written as it should be in a sentence",
   "kind": "exact",
@@ -36680,12 +37137,12 @@
   ]
  },
  {
-  "id": "350409909a5a",
-  "text": "The ones you missed are underlined in red; their corrections come with the results.",
+  "id": "096fe7add3f5",
+  "text": "The ones you missed are underlined in red; you'll answer a practice question for each one too.",
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "The ones you missed are underlined in red; their corrections come with the results."
+   "The ones you missed are underlined in red; you'll answer a practice question for each one too."
   ]
  },
  {
@@ -37371,6 +37828,15 @@
   "kind": "exact",
   "where": "content:comp",
   "ctx": []
+ },
+ {
+  "id": "9323345405f2",
+  "text": "The score for this attempt was saved. Individual answers are unavailable.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<p>The score for this attempt was saved. Individual answers are unavailable.</p>"
+  ]
  },
  {
   "id": "edbb17de5478",
@@ -38202,6 +38668,15 @@
   ]
  },
  {
+  "id": "5b251cb4c690",
+  "text": "These corrections came up in separate texts over the last 28 days.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<h3>De l’écrit à la pratique</h3> <p>These corrections came up in separate texts over the last 28 days.</p> …"
+  ]
+ },
+ {
   "id": "96dcd538d33e",
   "text": "They agreed before I arrived: plus-que-parfait with être, agreeing with mes collègues.",
   "kind": "exact",
@@ -38520,6 +38995,15 @@
   "where": "app",
   "ctx": [
    "<p>This round is from before whole rounds were saved, so only the questions you missed are here.</p>"
+  ]
+ },
+ {
+  "id": "1e2db81687f2",
+  "text": "This rule also needs practice in drills.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "This rule also needs practice in drills."
   ]
  },
  {
@@ -40985,7 +41469,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<a>Vue d'ensemble<small>overview</small></a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
+   "<a>Vue d'ensemble<small>overview</small></a><a>Mon profil</a><a>Calendrier<small>study calendar</small></a><a>Évolution<small>progress report</small></a><a>Historique<small>history</small></a><a>Sauvegarde<small>backup</small></a>"
   ]
  },
  {
@@ -42303,7 +42787,7 @@
   "where": "app",
   "ctx": [
    "<p>You found <b>… of …</b>….……</p>",
-   "… <p>You found <b>… of …</b>…. Now correct the ones you found. The ones you missed are in red; their corrections come after.</p> … … … <button>Check my corrections</button>"
+   "… <p>You found <b>… of …</b>…. Now correct the ones you found. After that, each missed mistake becomes a multiple-choice practice question.</p> … … … <button>Check my corrections</button>"
   ]
  },
  {
@@ -42341,6 +42825,24 @@
   "where": "app",
   "ctx": [
    "You have unsaved changes: ⌘↵ saves them, Cancel throws them away."
+  ]
+ },
+ {
+  "id": "23671ecae8ae",
+  "text": "You missed this one. Choose the correction.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<p>You missed this one. Choose the correction.</p><p>…</p> … …"
+  ]
+ },
+ {
+  "id": "af0cd651f1e6",
+  "text": "You reached the drill target. Try using this rule in your next text.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "You reached the drill target. Try using this rule in your next text."
   ]
  },
  {
@@ -42707,6 +43209,15 @@
   ]
  },
  {
+  "id": "538e7885dba8",
+  "text": "Your first attempt counts toward your NCLC estimate. Retakes are for practice.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<p>Your first attempt counts toward your NCLC estimate. Retakes are for practice.</p>"
+  ]
+ },
+ {
   "id": "e520d7a22162",
   "text": "Your first full day's plan",
   "kind": "exact",
@@ -42740,6 +43251,15 @@
   "where": "app",
   "ctx": [
    "Your first text corrected"
+  ]
+ },
+ {
+  "id": "4737cbef2b3c",
+  "text": "Your five most recent results per skill over the last 28 days. The coach looks for a pattern across at least two study days.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "…… <h2>Mon profil d’apprentissage</h2><p>Your five most recent results per skill over the last 28 days. The coach looks for a pattern across at least two study days.</p> <summary>How the coach chooses</summary><p>A recent strength means you met the target at l"
   ]
  },
  {
@@ -43162,7 +43682,7 @@
   "kind": "exact",
   "where": "attr:aria-label",
   "ctx": [
-   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … …<button>Copy for another AI</button><button>Past"
+   "… … … …… <span>… · …–… words…</span> <span><button>Another prompt</button>…</span> … <p>…</p> … … <summary>Structure and template</summary> <p>…</p> … <p>…</p> … <button>Insert the skeleton</button> … … … … … … … …<button>Copy for another AI</button><button>Pa"
   ]
  },
  {
