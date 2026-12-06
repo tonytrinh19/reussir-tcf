@@ -263,6 +263,7 @@ window.TCF.FR = {
 "A retake: it doesn't count toward your estimate.": "Un nouvel essai : il ne compte pas dans ton estimation.",
 "A rota where each picks tasks, swapped every month, and the bathroom in turns: they'll share the chores more fairly. Washing up is what she always does now, and nothing says Max takes it over; nobody mentions hiring help; and the bins still have to go out.": "Un tableau de roulement où chacun choisit des tâches, changées chaque mois, et la salle de bains à tour de rôle : ils partageront les corvées plus équitablement. La vaisselle est ce qu'elle fait toujours actuellement, et rien ne dit que Max la reprend ; personne ne mentionne l'embauche d'une aide ; et il faut toujours sortir les poubelles.",
 "A round is one of your corrected texts with every mistake Claude found in it put back, exactly as you wrote it; the rest is the corrected version. Tap the words that look wrong and check, then pick the right version of each mistake you found, from four. A mistake is caught when it's found and fixed, and fixed once you've caught it twice in a row. Your EE drafts come first, the one with the most mistakes not fixed yet. Mistakes that aren't in a text (from your error log) come as « Hors texte » cards, and style tips, where what you wrote was already correct, are practised apart.": "Un tour consiste en l'un de tes textes corrigés dans lequel toutes les erreurs trouvées par Claude ont été remises telles que tu les as écrites ; le reste correspond à la version corrigée. Tape sur les mots qui te semblent incorrects et vérifie, puis choisis la bonne version de chaque erreur parmi quatre. Une erreur est validée quand elle est trouvée et corrigée, et réussie quand tu l'as trouvée deux fois de suite. Tes brouillons d'EE passent en premier, en commençant par celui qui a le plus d'erreurs non corrigées. Les erreurs qui ne proviennent pas d'un texte (issues de ton journal d'erreurs) apparaissent sous forme de cartes « Hors texte », et les conseils de style, là où ce que tu as écrit était déjà correct, sont travaillés à part.",
+"A saved exam is waiting. Resume or discard it before starting this paper.": "Un examen est en pause. Tu peux le reprendre ou l’abandonner avant de commencer ce sujet.",
 "A short text like the ones the TCF asks you to write, with a few mistakes of the kinds you make. It's the proofreading pass to do on every draft before you hand it in.": "Un texte court semblable à ceux demandés au TCF, comportant quelques erreurs du type de celles que tu fais. C'est l'exercice de relecture à effectuer sur chaque brouillon avant de le rendre.",
 "A single event this morning: j'ai oublié.": "Un événement unique ce matin : j'ai oublié.",
 "A single event: the passé composé.": "Un événement unique : le passé composé.",
@@ -545,6 +546,7 @@ window.TCF.FR = {
 "At the same time: en + participe présent": "En même temps : en + participe présent",
 "At the same time: en + participe présent, en cuisinant.": "En même temps : en + participe présent, en cuisinant.",
 "Attach the AI response to this saved text.": "Ajoute la réponse de l’IA à ce texte enregistré.",
+"Attempt": "Tentative",
 "Attention": "Attention",
 "Au lieu de + infinitive = instead of.": "Au lieu de + infinitif = instead of.",
 "Aujourd'hui · Today": "Aujourd'hui · Today",
@@ -1638,6 +1640,7 @@ window.TCF.FR = {
 "Listening set: once through, then dig in": "Série d'écoute : une fois d'affilée, puis analyse",
 "Listening sets": "Séries d'écoute",
 "Literary, effectively extinct. Skip.": "Littéraire, pratiquement disparu. Passe.",
+"Loading saved attempts…": "Chargement des tentatives enregistrées…",
 "Loading your progress…": "Chargement de ta progression…",
 "Log a mock or real test": "Enregistrer un examen blanc ou réel",
 "Log a score from elsewhere": "Enregistrer un score externe",
@@ -2100,6 +2103,7 @@ window.TCF.FR = {
 "Only = seulement (adverb).": "Only = seulement (adverbe).",
 "Only = seulement (or ne… que).": "Only = seulement (ou ne… que).",
 "Only = seulement.": "Only = seulement.",
+"Only the answers saved with this attempt are shown.": "Seules les réponses conservées pour cette tentative sont affichées.",
 "Only « B. Ils jouent aux échecs dans un parc. » matches the drawing, which shows two people sitting at an outdoor table playing a game of chess near a tree. A is ruled out because they are sitting rather than running on a beach; C is incorrect because they are outdoors at a small game table rather than cooking in a kitchen; D is incorrect because they are awake and playing a game rather than sleeping in a tent.": "Seule la phrase « B. Ils jouent aux échecs dans un parc. » correspond au dessin, qui montre deux personnes assises à une table en plein air en train de jouer aux échecs près d'un arbre. A est éliminé car ils sont assis et ne courent pas sur une plage ; C est incorrect car ils sont dehors devant une petite table de jeu et non en train de cuisiner ; D est incorrect car ils sont éveillés et jouent au lieu de dormir sous une tente.",
 "Open": "Ouvrir",
 "Open a question to compare your answer with the reference key from the paper.": "Ouvre une question pour comparer ta réponse avec le corrigé du sujet.",
@@ -2506,6 +2510,7 @@ window.TCF.FR = {
 "Rendu stays invariable; the plus-que-parfait shows it came before reading the contract.": "Rendu reste invariable ; le plus-que-parfait montre que cela s'est passé avant de lire le contrat.",
 "Renewing before 1 July keeps the old price: « Si vous renouvelez avant cette date, vous payez encore l'ancien tarif. »": "Renouveler avant le 1er juillet permet de conserver l'ancien prix : « Si vous renouvelez avant cette date, vous payez encore l'ancien tarif. »",
 "Rents rose 5 % on average, but units that change tenants went up « de 18 % en moyenne » : people who move pay much more. The tenants' groups warn against celebrating.": "Les loyers ont augmenté de 5 % en moyenne, mais les logements qui changent de locataire ont augmenté « de 18 % en moyenne » : les personnes qui déménagent paient beaucoup plus cher. Les associations de locataires mettent en garde contre tout enthousiasme prématuré.",
+"Repeat attempt": "Nouvelle tentative",
 "Replace my progress here": "Remplacer ma progression ici",
 "Replace without a backup": "Remplacer sans sauvegarde",
 "Replaced by the Examen blanc": "Remplacé par l'examen blanc",
@@ -2552,6 +2557,7 @@ window.TCF.FR = {
 "Resume this block": "Reprendre le bloc",
 "Resume your new attempt": "Reprendre ta nouvelle tentative",
 "Retake": "Refaire",
+"Retake this paper": "Refaire ce sujet",
 "Retake this set": "Refaire cette série",
 "Retour gagnant": "Retour gagnant",
 "Retry": "Recommencer",
@@ -2561,6 +2567,7 @@ window.TCF.FR = {
 "Review": "Révision",
 "Review + 10–15 new words": "Révision + 10 à 15 nouveaux mots",
 "Review attached to this task.": "Avis joint à cette tâche.",
+"Review attempt": "Revoir la tentative",
 "Review every wrong or weak answer.": "Revoir chaque réponse fausse ou hésitante.",
 "Review now": "Réviser maintenant",
 "Review only": "Révision seulement",
@@ -3292,6 +3299,7 @@ window.TCF.FR = {
 "The sale pays for « le voyage de fin d'année des élèves de 6e année ». The parents aren't invited on the trip.": "La vente finance « le voyage de fin d'année des élèves de 6e année ». Les parents ne sont pas invités au voyage.",
 "The save did not finish. Your pasted response is still here. Retry to finish saving without duplicates.": "L’enregistrement n’a pas abouti. Ta réponse est toujours ici. Réessaie pour terminer sans créer de doublons.",
 "The scientist warns that scaling up could lead to « abattre des arbres pour trouver la matière première » if production is not strictly restricted to local agricultural waste: he fears deforestation. The second option is a trap reusing words from the dialogue, but Dr. Diop explicitly states that « les coûts restent abordables ». The third option introduces chemical toxicity, which is never mentioned. The fourth option is contradicted by both speakers, who note that « vos recherches confirment bien » and « L'efficacité agronomique est prouvée ».": "Le scientifique avertit qu'un passage à grande échelle pourrait amener à « abattre des arbres pour trouver la matière première » si la production n'est pas strictement limitée aux déchets agricoles locaux : il craint la déforestation. La deuxième option est un piège qui reprend des mots du dialogue, mais le Dr Diop affirme explicitement que « les coûts restent abordables ». La troisième option introduit la toxicité chimique, qui n'est jamais mentionnée. La quatrième option est contredite par les deux intervenants, qui soulignent que « vos recherches confirment bien » et que « L'efficacité agronomique est prouvée ».",
+"The score for this attempt was saved. Individual answers are unavailable.": "Le score de cette tentative est enregistré. Le détail des réponses est indisponible.",
 "The score is the mean of the three tasks' scores, a blank one counting 0: an estimate, since France Éducation International doesn't publish how it combines them.": "La note est la moyenne des notes des trois tâches (une tâche vierge compte pour 0) : une estimation, car France Éducation international ne publie pas sa méthode de calcul.",
 "The secretary asks the student: « Merci d'indiquer par courriel si vous venez », which means they must confirm their attendance in writing. « Demander une autre date d'examen » is wrong because the date has already been set for Thursday. « Se présenter au local dès mardi » refers to the initial plan that was cancelled (« prévu ce mardi est reporté »). « Appeler pour changer de niveau » mentions a phone call and course level, but the caller asks for an email about attendance, not a call about proficiency level.": "La secrétaire demande à l'étudiant : « Merci d'indiquer par courriel si vous venez », ce qui signifie qu'il doit confirmer sa présence par écrit. « Demander une autre date d'examen » est incorrect car la date a déjà été fixée à jeudi. « Se présenter au local dès mardi » fait référence au projet initial qui a été annulé (« prévu ce mardi est reporté »). « Appeler pour changer de niveau » mentionne un appel téléphonique et un niveau de cours, mais la personne qui appelle demande un courriel concernant la présence, et non un appel sur le niveau de compétence.",
 "The sentences you missed today, exactly as they were": "Les phrases que tu as manquées aujourd'hui, exactement telles qu'elles étaient",
@@ -3857,6 +3865,7 @@ window.TCF.FR = {
 "Your claude.ai session expired. Sign in again, then reload.": "Ta session claude.ai a expiré. Connecte-toi à nouveau, puis recharge la page.",
 "Your current target and a hard B2 marker. Graders look for it after volition, necessity, emotion, doubt and certain conjunctions.": "Ton objectif actuel et un marqueur B2 fort. Les évaluateurs le recherchent après la volonté, la nécessité, l'émotion, le doute et certaines conjonctions.",
 "Your exams": "Tes examens",
+"Your first attempt counts toward your NCLC estimate. Retakes are for practice.": "La première tentative compte pour ton estimation NCLC. Les suivantes servent à t’entraîner.",
 "Your first full day's plan": "Ton programme pour le premier jour complet",
 "Your first paragraph is Partie 1. Everything after it counts as Partie 2: in your template, the opinion paragraph plus a short conclusion.": "Ton premier paragraphe correspond à la Partie 1. Tout ce qui suit compte pour la Partie 2 : dans ton modèle, le paragraphe d'avis personnel suivi d'une courte conclusion.",
 "Your first practice exam": "Ton premier examen blanc",
@@ -6036,6 +6045,10 @@ window.TCF.FR = {
 "À ton rythme, ≈ {0} s par carte de révision"
 ],
 [
+"Attempt {0}",
+"Tentative {0}"
+],
+[
 "attempt{0} · best {1} · last",
 "tentative{0} · meilleure {1} · dernière"
 ],
@@ -6960,6 +6973,10 @@ window.TCF.FR = {
 "Préparer {0} avec Claude"
 ],
 [
+"Previous attempts ({0})",
+"Tentatives précédentes ({0})"
+],
+[
 "Programme allégé : {0} en moins aujourd’hui. La lecture ou l’écoute libre reste au programme. Les sujets alternent d’une semaine à l’autre.",
 "Programme allégé : {0} en moins aujourd’hui. La lecture ou l’écoute libre reste au programme. Les sujets alternent d’une semaine à l’autre."
 ],
@@ -7032,6 +7049,10 @@ window.TCF.FR = {
 "Jour de repos · {0} quand même"
 ],
 [
+"Resume · {0}",
+"Reprendre · {0}"
+],
+[
 "Resume · {0}/",
 "Reprendre · {0}/"
 ],
@@ -7066,6 +7087,10 @@ window.TCF.FR = {
 [
 "reussir-tcf-{0}-{1}.json",
 "reussir-tcf-{0}-{1}.json"
+],
+[
+"Review attempt {0}",
+"Revoir la tentative {0}"
 ],
 [
 "Reviews ask English → French and move the schedule. French → English practice takes {0} card{1}, starting with those you've never practised in that direction, then those practised longest ago, and leaves their schedule as it is.",

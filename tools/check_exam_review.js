@@ -189,3 +189,36 @@ assert(!recapPartial.includes('data-exam-question="2"'));
 records.set("reading",{...readingAttempt, reviewedOn:"2026-11-19"});
 assert(!examReviewLink(paper).includes('retry-recap'), "Manual completion with no retries has no recap");
 console.log("Retry recap: both skills, checked choices, separate outcomes, partial and legacy reviews, original scores and saved results pass.");
+
+// Option positions belong to the attempt. Fixed print/audio choices always follow the source.
+const orderSource = source.slice(source.indexOf("  function restoreExamOrder("),source.indexOf("  // Claude's exams exist only"));
+vm.runInContext(orderSource,ctx);
+const orderItem = kind => ({kind,options:["A","B","C","D"],answer:3});
+const ordered = {src:"built-in",items:["doc","doc","doc","pic","reply"].map(orderItem)};
+const layout = [[2,0,3,1],[3,1,0,2],[0,0,2,3],[2,1,0,3],[1,0,2,3]];
+const layoutCopy = JSON.stringify(layout);
+ctx.restoreExamOrder(ordered,layout);
+assert.deepEqual(ordered.items.map(i=>i.order),[layout[0],layout[1],[0,1,2,3],[0,1,2,3],[0,1,2,3]]);
+assert.notEqual(ordered.items[0].order,layout[0]);
+ordered.src="pdf";ctx.restoreExamOrder(ordered,layout);
+assert(ordered.items.every(i=>String(i.order)==="0,1,2,3"));
+ordered.src="built-in";ctx.restoreExamOrder(ordered);
+assert(ordered.items.every(i=>String(i.order)==="0,1,2,3"));
+assert.equal(JSON.stringify(layout),layoutCopy);
+
+const shelfSource = source.slice(source.indexOf("  function paperAttemptActions("),source.indexOf("  function readingPaperShelf("));
+vm.runInContext(shelfSource,ctx);ctx.str=x=>String(x||"");
+const old = {...readingAttempt,id:"first",setId:"paper",ts:1,date:"2026-11-15"};
+const recent = {...old,id:"later",ts:2,date:"2026-11-19"};
+const files = [old,{...old,id:"elsewhere",setId:"other"},recent];
+const unchanged=JSON.stringify(files);
+const shelf = ctx.paperAttemptActions({id:"paper",title:"Test 01"},files,"ce");
+assert.match(shelf,/Previous attempts \(2\)/);
+assert.match(shelf,/data-id="later" aria-label="Review attempt 2"/);
+assert.match(shelf,/data-id="first" aria-label="Review attempt 1"/);
+assert(!shelf.includes('data-id="elsewhere"'));
+assert.match(ctx.paperAttemptActions({id:"new",title:"Test 02"},files,"ce"),/First attempt/);
+assert.equal(JSON.stringify(files),unchanged);
+assert.equal(ctx.examMisses({...cx,result:{answerCount:0}}).length,0);
+assert.deepEqual(Array.from(ctx.examMisses({...cx,result:{answerCount:2}})),[1]);
+console.log("Mock attempts: saved option order, fixed source choices, legacy fallback, available answer detail and per-paper history pass.");

@@ -4028,7 +4028,7 @@
   // their built-in set by title; older Claude attempts are grouped by title.
   function compAttempts(skill) {
     const byTitle = new Map(samplesFor(skill).map((s) => [s.title, s]));
-    return list("comp").filter((c2) => c2.skill === skill).map((c2) => {
+    return list("comp").filter(c => (c.kind === "exam" ? skillOf(c) : c.skill) === skill).map((c2) => {
       const b = !c2.setId && c2.src === "sample" ? byTitle.get(c2.title) : null;
       const setId = c2.setId || (b && b.id) || (c2.src === "claude" ? "claude-t-" + slug(c2.title) : "");
       return Object.assign({}, c2, { setId, theme: c2.theme || (b && arr(b.themes)[0]) || "" });
@@ -4498,6 +4498,15 @@
   const examRunning = () => !!(ui.cx && !ui.cx.done);
   // Printed letters and recorded choices correspond to fixed positions in their respective source.
   const examOrder = (it, src) => (src === "pdf" || it.kind === "pic" || it.kind === "reply" ? [0, 1, 2, 3] : shuffle(it.options.map((_, j) => j)));
+  // Answers use the original option indices. The displayed order belongs to the attempt.
+  function restoreExamOrder(exam, orders) {
+    exam.items.forEach((item, j) => {
+      const canonical = item.options.map((_, i) => i), saved = orders?.[j];
+      const fixed = exam.src === "pdf" || item.kind === "pic" || item.kind === "reply";
+      const valid = Array.isArray(saved) && saved.length === canonical.length && canonical.every(k => saved.includes(k));
+      item.order = !fixed && valid ? saved.slice() : canonical;
+    });
+  }
   // Claude's exams exist only in this page's memory, so their attempts and records keep a copy.
   const examSnap = (ex) => ({ id: ex.id, title: ex.title, src: "claude", items: ex.items.map((it) => { const o = Object.assign({}, it); delete o.order; return o; }) });
   function examScore(exam, ans, skill) {
@@ -4532,7 +4541,16 @@
   function examStart(exam, skill) {
     skill = skill || "ce";
     if (examRunning()) { goTo("#" + XSPEC[skillOf(ui.cx)].home); return; }
+    if (!loaded) { toast("Loading saved attempts…"); return; }
     const X = XSPEC[skill];
+    const paused = ipGet(X.ip);
+    if (paused) {
+      if (paused.examId === exam.id) return examResume(paused);
+      ui.cx = null;
+      goTo("#" + X.home);
+      toast("A saved exam is waiting. Resume or discard it before starting this paper.");
+      return;
+    }
     if (exam.file && !exam.items) return loadReadingPaper(exam, () => examStart(exam, skill));
     paperRequest++;
     const ex = clone(exam);
@@ -4543,7 +4561,8 @@
     timerSet((ex.minutes || X.spec.minutes) * 60, X.label, X.home);
     tone("start");
     timerStart();
-    if (skill === "co") { stopAudio(); ui.cx.play = coxFresh(ex.items[0]); coxUnlock(); coxDurations(ex); examKeep(); tone("beep", 0.35); }
+    if (skill === "co") { stopAudio(); ui.cx.play = coxFresh(ex.items[0]); coxUnlock(); coxDurations(ex); tone("beep", 0.35); }
+    examKeep();
     goTo("#" + X.home);
     window.scrollTo(0, 0);
     if (skill === "co") coxRun();
@@ -4561,13 +4580,13 @@
     const doc = {
       skill, kind: "exam", level: "A1–C2", title: cx.exam.title, theme: "", date: todayStr(), ts: Date.now(),
       score: r.correct, total: r.total, src: cx.exam.src === "claude" ? "exam-claude" : "exam", gaps: {},
-      setId: cx.exam.id, answers: cx.exam.items.map((_, i) => (cx.ans[i] == null ? null : cx.ans[i])),
+      setId: cx.exam.id, optionOrder: cx.exam.items.map(it => it.order), answers: cx.exam.items.map((_, i) => (cx.ans[i] == null ? null : cx.ans[i])),
       secs, timed: true, timeUp: reason === "time", est: r.est, byLevel: r.byLevel,
     };
     doc.missReview = { picks: {}, reviewed: [] };
     if (cx.exam.src === "claude") doc.snap = examSnap(cx.exam);
     put("comp", id, doc);
-    if (cx.exam.src === "pdf") delete ui.form["ce-paper"];
+    if (cx.exam.src === "pdf") delete ui.form[skill + "-paper"];
     // Every practice exam goes into the score log that the Phase 4–5 criteria read, labelled as an estimate.
     put("mocks", uid(), { date: todayStr(), ts: Date.now(), label: `${cx.exam.title} · ${skill.toUpperCase()} (site estimate)`, [skill]: r.est, compId: id });
     ipDrop(X.ip);
@@ -4581,15 +4600,14 @@
     render(true);
     window.scrollTo(0, 0);
   }
-  // A reading exam is kept from its first answer, with the time left on its clock. A listening exam runs by
-  // itself, so it's kept from its start, with its phase and how far into the recording it was.
+  // A timed exam is kept from its explicit start, with the time left on its clock. A listening exam runs by
+  // itself, so its checkpoint also includes the phase and position inside the recording.
   function examKeep() {
     const cx = ui.cx;
     if (!cx || cx.done) return;
     const skill = skillOf(cx), X = XSPEC[skill];
-    if (skill === "ce" && !Object.keys(cx.ans).length) return;
     const left = timer.home === X.home ? Math.max(0, Math.round(timerRemaining())) : null;
-    const doc = { kind: "exam", skill, title: cx.exam.title, route: X.home, examId: cx.exam.id, src: cx.exam.src, total: cx.exam.items.length, ans: cx.ans, i: cx.i, left };
+    const doc = { kind: "exam", skill, title: cx.exam.title, route: X.home, examId: cx.exam.id, src: cx.exam.src, total: cx.exam.items.length, ans: cx.ans, i: cx.i, left, optionOrder: cx.exam.items.map(it => it.order) };
     if (skill === "co" && cx.play) Object.assign(doc, { phase: cx.play.phase, phaseLeft: Math.round(cx.play.left * 10) / 10, pos: Math.round(coxPos() * 10) / 10 });
     if (cx.exam.src === "claude") doc.snap = examSnap(cx.exam);
     ipSave(X.ip, doc);
@@ -4604,7 +4622,7 @@
     paperRequest++;
     const ex = clone(base);
     ex.src = ex.src || ip.src || "built-in";
-    ex.items.forEach((it) => { it.order = examOrder(it, ex.src); });
+    restoreExamOrder(ex, ip.optionOrder);
     ui.cx = { skill, exam: ex, i: Math.max(0, Math.min(Number(ip.i) || 0, ex.items.length - 1)), ans: Object.assign({}, ip.ans), done: false, confirm: false, quit: false, attemptId: null, result: null, t0: Date.now() };
     const full = (ex.minutes || X.spec.minutes) * 60;
     timerSet(full, X.label, X.home);
@@ -4623,6 +4641,15 @@
     window.scrollTo(0, 0);
     if (skill === "co") coxRun();
   }
+  function goToReadingQuestion(index, scrollTop = false) {
+    const cx = ui.cx;
+    if (!cx || cx.done || skillOf(cx) !== "ce" || !Number.isInteger(index) || !cx.exam.items[index]) return;
+    cx.i = index;
+    cx.confirm = false;
+    examKeep();
+    render(true);
+    if (scrollTop) window.scrollTo(0, 0);
+  }
   function examReview(attemptId, retryMisses = false) {
     if (examRunning()) { toast("Finish or quit the exam in progress first."); return; }
     const a = list("comp").find((x) => x.id === attemptId && x.kind === "exam");
@@ -4632,10 +4659,10 @@
     if (exam.file && !exam.items) return loadReadingPaper(exam, () => examReview(attemptId, retryMisses));
     paperRequest++;
     const ex = clone(exam);
-    ex.items.forEach((it) => { it.order = it.options.map((_, j) => j); });
+    restoreExamOrder(ex, a.optionOrder);
     const ans = {};
     arr(a.answers).forEach((k, i) => { if (k != null) ans[i] = k; });
-    ui.cx = { skill, exam: ex, i: 0, ans, done: true, confirm: false, quit: false, attemptId: a.id, result: { correct: a.score, total: a.total, est: a.est, byLevel: a.byLevel, secs: a.secs, timeUp: a.timeUp, date: a.date, review: true } };
+    ui.cx = { skill, exam: ex, i: 0, ans, done: true, confirm: false, quit: false, attemptId: a.id, result: { correct: a.score, total: a.total, est: a.est, byLevel: a.byLevel, secs: a.secs, timeUp: a.timeUp, date: a.date, review: true, answerCount: arr(a.answers).length } };
     ui.cx.retryMisses = retryMisses;
     goTo("#" + X.home);
   }
@@ -4946,6 +4973,19 @@
     const what = skill === "co" ? "The full listening test: 39 questions in about 35 minutes, from A1 to C2, each recording heard once" : "The full reading test: 39 questions in 60 minutes, from A1 to C2";
     return paused ? `<button class="btn sm" data-act="ip-resume" data-id="${X.ip}" title="${what}" data-m="pop" data-k="exl-${skill}">${ico("exam")}Resume the exam</button>` : `<a class="btn sm${running ? " primary" : ""}" href="#${X.home}" title="${what}" data-m="pop" data-k="exl-${skill}">${ico("exam")}${running ? "Back to the exam" : "Examen blanc"}</a>`;
   }
+  function paperAttemptActions(paper, exams, skill) {
+    const attempts = exams.filter(a => a.setId === paper.id).sort((a, b) =>
+      str(b.date).localeCompare(str(a.date)) || (b.ts || 0) - (a.ts || 0));
+    const latest = attempts[0];
+    const row = (a, i) => `<li><div><b>Attempt ${attempts.length - i}</b> · ${shortDate(a.date)}
+      <span class="small muted">${esc(a.score)} / ${esc(a.total)}</span></div>
+      <button type="button" class="btn ghost sm" data-act="x-review" data-id="${esc(a.id)}" aria-label="Review attempt ${attempts.length - i}">Review</button></li>`;
+    return `<div class="paper-attempt-intro"><div><p class="eyebrow">${latest ? "Repeat attempt" : "First attempt"}</p>
+      <h3>${esc(paper.title)}</h3>${latest ? '<p class="small muted">Your first attempt counts toward your NCLC estimate. Retakes are for practice.</p>' : ""}</div>
+      <button class="btn ${latest ? "" : "primary"}" data-act="x-paper-start" data-skill="${skill}">${latest ? "Retake this paper" : "Start this paper"}</button></div>
+      ${latest ? `<details class="paper-attempt-history" open><summary>Previous attempts (${attempts.length})</summary>
+        <ol role="list">${attempts.map(row).join("")}</ol></details>` : ""}`;
+  }
   function readingPaperShelf(exams, skill) {
     const papers = skill === "co" ? listeningPapers : readingPapers;
     if (!papers.length) return "";
@@ -4954,24 +4994,24 @@
       if (!scores.has(attempt.setId)) scores.set(attempt.setId, attempt.score);
     }
     const next = papers.find((paper) => !scores.has(paper.id)) || papers[0];
-    const selected = papers.some(p => p.id === ui.form["ce-paper"]) ? ui.form["ce-paper"] : next.id;
+    const selected = papers.find(p => p.id === ui.form[skill + "-paper"]) || next;
     const completed = papers.filter((paper) => scores.has(paper.id)).length;
     const options = papers.map((paper) => {
       const score = scores.has(paper.id) ? ` · ✓ ${scores.get(paper.id)}/39` : "";
-      return `<option value="${esc(paper.id)}" ${paper.id === selected ? "selected" : ""}>${esc(paper.title + (skill === "co" ? ` · ${paper.minutes} min` : "") + score)}</option>`;
+      return `<option value="${esc(paper.id)}" ${paper.id === selected.id ? "selected" : ""}>${esc(paper.title + (skill === "co" ? ` · ${paper.minutes} min` : "") + score)}</option>`;
     }).join("");
     return `<section class="panel paper-shelf" aria-labelledby="paper-title">
       <header class="paper-heading"><span class="paper-icon">${ico("exam")}</span><div><p class="eyebrow">Collection Việt–Pháp</p><h2 class="h2" id="paper-title">${skill === "co" ? "Listening exam papers" : "Reading exam papers"}</h2></div></header>
       <p class="small muted">${completed} of ${papers.length} papers completed</p>
       ${skill === "co" ? `<p class="small muted">Durée adaptée aux enregistrements fournis, pauses comprises. Ces annales peuvent dépasser les 35 minutes du TCF.</p>` : ""}
-      <div class="paper-pick"><label class="field">Choose a paper<select id="ce-paper" data-change="form" data-k="ce-paper">${options}</select></label>
-      <button class="btn primary" data-act="x-paper-start" data-skill="${skill}">Start this paper</button></div>
+      <div class="paper-pick"><label class="field">Choose a paper<select id="ce-paper" data-change="exam-paper" data-skill="${skill}" aria-controls="paper-attempt-actions">${options}</select></label></div>
+      <div class="paper-attempt-actions" id="paper-attempt-actions">${paperAttemptActions(selected, exams, skill)}</div>
     </section>`;
   }
   const readingOption = (exam, it, k) => (exam.src === "pdf" ? `<b>${"ABCD"[k]}.</b> ` : "") + typo(it.options[k]);
 
   function examMisses(cx) {
-    return cx.exam.items.flatMap((it, j) => cx.ans[j] === it.answer ? [] : [j]);
+    return cx.exam.items.slice(0, cx.result?.answerCount).flatMap((it, j) => cx.ans[j] === it.answer ? [] : [j]);
   }
   function reviewDoneButton(completed, act, id) {
     return completed ? '<span class="pill ok">Révision terminée</span>'
@@ -4992,7 +5032,7 @@
     return list("comp").filter(a => a.kind === "exam" && Array.isArray(a.answers) && a.answers.length
       && !a.reviewedOn && !a.missReview?.completed && (a.snap || available[skillOf(a)].has(a.setId))).map(a => {
       const skill = skillOf(a), reviewed = arr(a.missReview?.reviewed);
-      const remaining = Math.max(0, a.total - a.score - reviewed.length);
+      const remaining = a.answers.length === Number(a.total) ? Math.max(0, a.total - a.score - reviewed.length) : 0;
       return { ...a, skill, label: skill === "co" ? "Compréhension orale" : "Compréhension écrite",
         remaining, started: reviewed.length > 0 || Object.keys(a.missReview?.picks || {}).length > 0,
         act: remaining ? "retry-open" : "x-review" };
@@ -5135,16 +5175,19 @@
     if (cx?.done && cx.retryMisses) return examRetryView(cx);
     if (cx && cx.done) {
       const r = cx.result, retake = retakeIds().has(cx.attemptId);
-      const rows = spec.blocks.map(([l, cnt, p]) => { const b = (r.byLevel || {})[l] || [0, cnt]; return `<tr><td>${l}</td><td>${b[0]} / ${b[1]}</td><td>${b[0] * p} / ${b[1] * p}</td></tr>`; }).join("");
+      const rows = spec.blocks.map(([l, , p]) => { const b = r.byLevel?.[l]; if (!b) return ""; return `<tr><td>${l}</td><td>${b[0]} / ${b[1]}</td><td>${b[0] * p} / ${b[1] * p}</td></tr>`; }).join("");
       // Every question with your answer. The right ones and why wait until you show them (ansHidden).
       const xhid = ansHidden(cx.exam.id);
-      const review = cx.exam.items.map((_, j) => examReviewItem(cx, j, xhid)).join("");
+      const recorded = cx.exam.items.slice(0, r.answerCount);
+      const review = recorded.map((_, j) => examReviewItem(cx, j, xhid)).join("");
       // What to do next, right from the results: the built-in exams not done yet, a retake, a new one from Claude, or the list.
       const doneIds = new Set(compAttempts(skill).filter((a) => a.kind === "exam").map((a) => a.setId));
       const pdf = cx.exam.src === "pdf";
       const fresh = X.bank().filter((e) => (e.src === "pdf") === pdf && e.id !== cx.exam.id && !doneIds.has(e.id));
-      const next = (pdf ? fresh.slice(0, 1) : fresh).map((e) => `<button class="btn primary" data-act="x-start" data-id="${esc(e.id)}">Start ${esc(e.title)}</button>`).join("")
-        + `<button class="btn" data-act="x-retake">Retake ${esc(cx.exam.title)}</button>${skill === "ce" ? claudeBtn("cx-gen", "x-gen", "New exam from Claude", "", "btn") : ""}`
+      const paused = ipGet(X.ip);
+      const newAttempts = (pdf ? fresh.slice(0, 1) : fresh).map((e) => `<button class="btn primary" data-act="x-start" data-id="${esc(e.id)}">Start ${esc(e.title)}</button>`).join("")
+        + `<button class="btn" data-act="x-retake">Retake ${esc(cx.exam.title)}</button>${skill === "ce" ? claudeBtn("cx-gen", "x-gen", "New exam from Claude", "", "btn") : ""}`;
+      const next = (paused ? `<button class="btn primary" data-act="ip-resume" data-id="${X.ip}">Resume · ${esc(paused.title)}</button>` : newAttempts)
         + `<button class="btn ghost" data-act="x-close">All exams</button><a class="btn ghost" href="#progress.scores">Scores and NCLC</a>`;
       return `${resultReturn()}${back}
         <section class="panel stack" data-m="pop" data-k="xr-${esc(cx.exam.id)}-${esc(r.date)}">
@@ -5152,17 +5195,18 @@
           <div class="row"><span class="scorebig"${!r.review && !retake && (nclcOf(skill, r.est) || 0) >= 7 ? ` data-m="burst" data-k="x7-${esc(cx.exam.id)}-${esc(r.date)}-${r.est}"` : ""}>≈ <span data-tween="xest-${esc(cx.exam.id)}-${esc(r.date)}" data-tw="count" data-to="${r.est}">${r.est}</span></span>${nclcTag(r.est, skill)}<span class="pill">${cefrOf(r.est)}</span>${retake ? `<span class="pill info">retake · not counted</span>` : ""}</div>
           <p class="small">${r.correct} of ${r.total} correct${mins(r.secs) ? ` in ${mins(r.secs)}` : ""}. NCLC 7 in ${skill === "co" ? "listening is 458–502" : "reading is 453–498"}.</p>
           ${greet(...remyScore("exam", r.correct, r.total, { retake, nclc: nclcOf(skill, r.est) || 0 }), "sm")}
-          <div class="table-wrap"><table class="nclc"><thead><tr><th>Level</th><th>Correct</th><th>Points</th></tr></thead><tbody>${rows}</tbody></table></div>
+          ${rows ? `<div class="table-wrap"><table class="nclc"><thead><tr><th>Level</th><th>Correct</th><th>Points</th></tr></thead><tbody>${rows}</tbody></table></div>` : ""}
           <p class="small muted">${esc(spec.note)}${retake ? " You'd taken this exam before, so you'll have remembered some answers: this score is kept as a retake and doesn't count toward your NCLC estimate." : r.review ? "" : " It has been added to Progress → Scores and NCLC."}</p>
           ${examReviewLink(cx)}
           <div class="row">${next}</div>
           ${retake ? "" : `<p class="small muted">A retake is good practice, but you'll remember some answers, so its score won't count toward your NCLC estimate.</p>`}
         </section>
-        <section class="sec" data-answer-review="${esc(cx.exam.id)}" data-exam-review="${esc(examReviewKey(cx))}"><div class="sec-head"><h2 class="h2">Every question</h2>${answerButton("x", xhid)}</div>
+        ${!recorded.length ? '<p class="notice">The score for this attempt was saved. Individual answers are unavailable.</p>' : `<section class="sec" data-answer-review="${esc(cx.exam.id)}" data-exam-review="${esc(examReviewKey(cx))}"><div class="sec-head"><h2 class="h2">Every question</h2>${answerButton("x", xhid)}</div>
+          ${recorded.length < cx.exam.items.length ? '<p class="notice">Only the answers saved with this attempt are shown.</p>' : ""}
           <p class="small muted" ${answerConcealed(xhid)}>In exam order, with the ones you missed marked. Open one to see ${skill === "co" ? "the question and your answer, with the recording to play again" : "the document, the question and your answer"}. The right answers stay hidden until you show them.</p>
           <p class="small muted" ${answerDetail(xhid)}>${pdf ? "Open a question to compare your answer with the reference key from the paper." : `In exam order. Open one to see ${skill === "co" ? "what you heard, with the recording to play again" : "the document"}, your answer, the right one and why.`}</p>
-          ${skill === "co" ? `<nav class="qnav" aria-label="Questions">${cx.exam.items.map((it, j) => `<button data-act="x-review-jump" data-i="${j}" aria-label="Question ${j + 1}">${j + 1}</button>`).join("")}</nav>` : ""}
-          <div class="stack tight">${review}</div></section>`;
+          ${skill === "co" ? `<nav class="qnav" aria-label="Questions">${recorded.map((it, j) => `<button data-act="x-review-jump" data-i="${j}" aria-label="Question ${j + 1}">${j + 1}</button>`).join("")}</nav>` : ""}
+          <div class="stack tight">${review}</div></section>`}`;
     }
     const exams = compAttempts(skill).filter((a) => a.kind === "exam"), retakes = retakeIds();
     // One row per built-in exam, so each note sits by its own exam. The ones not done yet are the primary choice.
@@ -8296,7 +8340,7 @@
       title: m.paperTitle || "Examen blanc · Expression écrite", result: m.score == null ? "À corriger" : `${m.score}/20`, doc: m });
     return entries.sort((a, b) => b.ts - a.ts);
   }
-  const resultSkill = x => ["comp", "exam"].includes(x.kind) ? (x.doc || x).skill : sectionOf(x.kind);
+  const resultSkill = x => x.kind === "exam" ? skillOf(x.doc || x) : x.kind === "comp" ? (x.doc || x).skill : sectionOf(x.kind);
   const resultType = x => ["exam", "eemock"].includes(x.kind) ? "exam" : "exercise";
   const resultText = text => str(text).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   function resultDay(x) {
@@ -9812,9 +9856,9 @@
     "x-start-ready": () => { if (ui.cxReady) examStart(ui.cxReady); },
     "x-gen": examGenerate,
     "x-gen-stop": () => { const c = busy["cx-gen"]; ui.cxGen = null; if (c) c.abort(); render(true); },
-    "x-go": (el) => { if (ui.cx) { ui.cx.i = Number(el.dataset.i); ui.cx.confirm = false; render(true); } },
-    "x-prev": () => { if (ui.cx && ui.cx.i > 0) { ui.cx.i--; render(true); window.scrollTo(0, 0); } },
-    "x-next": () => { if (ui.cx && ui.cx.i < ui.cx.exam.items.length - 1) { ui.cx.i++; render(true); window.scrollTo(0, 0); } },
+    "x-go": el => goToReadingQuestion(Number(el.dataset.i)),
+    "x-prev": () => goToReadingQuestion(ui.cx?.i - 1, true),
+    "x-next": () => goToReadingQuestion(ui.cx?.i + 1, true),
     "x-finish": () => {
       const cx = ui.cx;
       if (!cx || cx.done) return;
@@ -9888,6 +9932,12 @@
     "e-del": (el) => { ui.confirm = ""; remove("errors", el.dataset.id); },
   };
   const CHANGES = {
+    "exam-paper": el => {
+      const skill = el.dataset.skill, paper = XSPEC[skill].bank().find(p => p.id === el.value);
+      if (!paper) return;
+      ui.form[skill + "-paper"] = paper.id;
+      document.getElementById("paper-attempt-actions").innerHTML = paperAttemptActions(paper, compAttempts(skill).filter(a => a.kind === "exam"), skill);
+    },
     "dr-misses": el => {
       if (el.checked) drillMissFilters.add(el.dataset.key);
       else drillMissFilters.delete(el.dataset.key);

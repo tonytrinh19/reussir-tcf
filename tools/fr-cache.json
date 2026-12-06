@@ -5663,5 +5663,17 @@
  "See my corrections": "Voir mes corrections",
  "These corrections came up in separate texts over the last 28 days.": "Ces corrections reviennent dans plusieurs de tes textes des 28 derniers jours.",
  "This rule also needs practice in drills.": "Cette règle mérite aussi d’être retravaillée en exercice.",
- "You reached the drill target. Try using this rule in your next text.": "Tu as atteint l’objectif en exercice. Essaie maintenant d’appliquer cette règle dans ton prochain texte."
+ "You reached the drill target. Try using this rule in your next text.": "Tu as atteint l’objectif en exercice. Essaie maintenant d’appliquer cette règle dans ton prochain texte.",
+ "A saved exam is waiting. Resume or discard it before starting this paper.": "Un examen est en pause. Tu peux le reprendre ou l’abandonner avant de commencer ce sujet.",
+ "Attempt {0}": "Tentative {0}",
+ "Loading saved attempts…": "Chargement des tentatives enregistrées…",
+ "Only the answers saved with this attempt are shown.": "Seules les réponses conservées pour cette tentative sont affichées.",
+ "Previous attempts ({0})": "Tentatives précédentes ({0})",
+ "Repeat attempt": "Nouvelle tentative",
+ "Resume · {0}": "Reprendre · {0}",
+ "Retake this paper": "Refaire ce sujet",
+ "Review attempt": "Revoir la tentative",
+ "Review attempt {0}": "Revoir la tentative {0}",
+ "The score for this attempt was saved. Individual answers are unavailable.": "Le score de cette tentative est enregistré. Le détail des réponses est indisponible.",
+ "Your first attempt counts toward your NCLC estimate. Retakes are for practice.": "La première tentative compte pour ton estimation NCLC. Les suivantes servent à t’entraîner."
 }

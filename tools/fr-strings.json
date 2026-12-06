@@ -3611,7 +3611,7 @@
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "<h2>Revoir mes erreurs</h2>… <p>… · Question … · Erreur … / …</p> … … … … <p><b>…</b></p> … …"
+   "<h2>Revoir mes erreurs</h2>… <p>… · Question … · Erreur … / …</p> … … … … … <p><b>…</b></p> … …"
   ]
  },
  {
@@ -4556,7 +4556,7 @@
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "…… <p>… · … · ……</p> <span>≈ <span>…</span></span>…<span>…</span>… <p>… of … correct…. NCLC 7 in ….</p> … Level Correct Points … <p>……</p> … … … <h2>Every question</h2>… <p>In exam order, with the ones you missed marked. Open one to see …. The right answers st"
+   "…… <p>… · … · ……</p> <span>≈ <span>…</span></span>…<span>…</span>… <p>… of … correct…. NCLC 7 in ….</p> … … <p>……</p> … … … …"
   ]
  },
  {
@@ -4638,7 +4638,7 @@
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "<span>…</span> <p>Collection Việt–Pháp</p><h2>…</h2> <p>… of … papers completed</p> … Choose a paper … <button>Start this paper</button>"
+   "<span>…</span> <p>Collection Việt–Pháp</p><h2>…</h2> <p>… of … papers completed</p> … Choose a paper … …"
   ]
  },
  {
@@ -8064,6 +8064,15 @@
   ]
  },
  {
+  "id": "507567f5af6f",
+  "text": "A saved exam is waiting. Resume or discard it before starting this paper.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "A saved exam is waiting. Resume or discard it before starting this paper."
+  ]
+ },
+ {
   "id": "ad37fd83ad17",
   "text": "a second B2 set",
   "kind": "exact",
@@ -10565,6 +10574,24 @@
   ]
  },
  {
+  "id": "43d44fe4e187",
+  "text": "Attempt",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<li> <b>Attempt …</b> · … <span>… / …</span> <button>Review</button></li>"
+  ]
+ },
+ {
+  "id": "c8721feefeac",
+  "text": "Attempt {0}",
+  "kind": "pattern",
+  "where": "app",
+  "ctx": [
+   "<li> <b>Attempt …</b> · … <span>… / …</span> <button>Review</button></li>"
+  ]
+ },
+ {
   "id": "2a289c55750f",
   "text": "attempt{0} · best {1} · last",
   "kind": "pattern",
@@ -10614,7 +10641,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<span>…</span><h2>Révision terminée</h2>…<p>Bonnes réponses à la deuxième écoute : … / …</p> …<a>Aujourd’hui</a>"
+   "<span>…</span> <p>…</p><h2>Bilan de révision</h2> … …<a>Aujourd’hui</a>"
   ]
  },
  {
@@ -12800,7 +12827,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<span>…</span> <p>Collection Việt–Pháp</p><h2>…</h2> <p>… of … papers completed</p> … Choose a paper … <button>Start this paper</button>"
+   "<span>…</span> <p>Collection Việt–Pháp</p><h2>…</h2> <p>… of … papers completed</p> … Choose a paper … …"
   ]
  },
  {
@@ -14019,7 +14046,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "…… <p>… · … · ……</p> <span>≈ <span>…</span></span>…<span>…</span>… <p>… of … correct…. NCLC 7 in ….</p> … Level Correct Points … <p>……</p> … … … <h2>Every question</h2>… <p>In exam order, with the ones you missed marked. Open one to see …. The right answers st",
+   "Level Correct Points …",
    "Correct"
   ]
  },
@@ -16204,7 +16231,7 @@
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "<h2>Revoir mes erreurs</h2>… <p>… · Question … · Erreur … / …</p> … … … … <p><b>…</b></p> … …"
+   "<h2>Revoir mes erreurs</h2>… <p>… · Question … · Erreur … / …</p> … … … … … <p><b>…</b></p> … …"
   ]
  },
  {
@@ -16667,7 +16694,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "…… <p>… · … · ……</p> <span>≈ <span>…</span></span>…<span>…</span>… <p>… of … correct…. NCLC 7 in ….</p> … Level Correct Points … <p>……</p> … … … <h2>Every question</h2>… <p>In exam order, with the ones you missed marked. Open one to see …. The right answers st"
+   "<h2>Every question</h2>… … <p>In exam order, with the ones you missed marked. Open one to see …. The right answers stay hidden until you show them.</p> <p>…</p> … …"
   ]
  },
  {
@@ -19840,7 +19867,7 @@
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "…… <p>… · … · ……</p> <span>≈ <span>…</span></span>…<span>…</span>… <p>… of … correct…. NCLC 7 in ….</p> … Level Correct Points … <p>……</p> … … … <h2>Every question</h2>… <p>In exam order, with the ones you missed marked. Open one to see …. The right answers st"
+   "<h2>Every question</h2>… … <p>In exam order, with the ones you missed marked. Open one to see …. The right answers stay hidden until you show them.</p> <p>…</p> … …"
   ]
  },
  {
@@ -21698,7 +21725,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "…… <p>… · … · ……</p> <span>≈ <span>…</span></span>…<span>…</span>… <p>… of … correct…. NCLC 7 in ….</p> … Level Correct Points … <p>……</p> … … … <h2>Every question</h2>… <p>In exam order, with the ones you missed marked. Open one to see …. The right answers st",
+   "Level Correct Points …",
    "…",
    "Date Task Words Level …"
   ]
@@ -21898,6 +21925,15 @@
   "kind": "exact",
   "where": "content:topic",
   "ctx": []
+ },
+ {
+  "id": "0e54165554d3",
+  "text": "Loading saved attempts…",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Loading saved attempts…"
+  ]
  },
  {
   "id": "be615054d939",
@@ -25901,7 +25937,7 @@
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "…… <p>… · … · ……</p> <span>≈ <span>…</span></span>…<span>…</span>… <p>… of … correct…. NCLC 7 in ….</p> … Level Correct Points … <p>……</p> … … … <h2>Every question</h2>… <p>In exam order, with the ones you missed marked. Open one to see …. The right answers st"
+   "…… <p>… · … · ……</p> <span>≈ <span>…</span></span>…<span>…</span>… <p>… of … correct…. NCLC 7 in ….</p> … … <p>……</p> … … … …"
   ]
  },
  {
@@ -25965,7 +26001,7 @@
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "<span>…</span> <p>Collection Việt–Pháp</p><h2>…</h2> <p>… of … papers completed</p> … Choose a paper … <button>Start this paper</button>"
+   "<span>…</span> <p>Collection Việt–Pháp</p><h2>…</h2> <p>… of … papers completed</p> … Choose a paper … …"
   ]
  },
  {
@@ -26642,6 +26678,15 @@
   "kind": "exact",
   "where": "content:drill",
   "ctx": []
+ },
+ {
+  "id": "8c5a4c569602",
+  "text": "Only the answers saved with this attempt are shown.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<p>Only the answers saved with this attempt are shown.</p>"
+  ]
  },
  {
   "id": "5fc7e38bffe0",
@@ -28333,7 +28378,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "…… <p>… · … · ……</p> <span>≈ <span>…</span></span>…<span>…</span>… <p>… of … correct…. NCLC 7 in ….</p> … Level Correct Points … <p>……</p> … … … <h2>Every question</h2>… <p>In exam order, with the ones you missed marked. Open one to see …. The right answers st"
+   "Level Correct Points …"
   ]
  },
  {
@@ -28602,7 +28647,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "…<h3>…</h3><span>…</span> … …<a><span>Practice</span> · … <span>↗</span></a>",
+   "…<h3>…</h3><span>…</span> … ……<a><span>Practice</span> · … <span>↗</span></a>",
    "Practice",
    "Practice · French → English"
   ]
@@ -28906,6 +28951,15 @@
   "ctx": [
    "<a>← …</a><span>…</span> Titre <span>In English <span>· optional</span></span> <span>Kind</span> … <span>Linked page <span>· optional: that page shows a tab to this sheet</span></span> None … … La fiche … … … <button>Save <span>⌘↵</span></button><a>Cancel <spa",
    "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) … Theme … <button>Add card</button> <h3>Preview</h3> <span>…<"
+  ]
+ },
+ {
+  "id": "3a1c29864514",
+  "text": "Previous attempts ({0})",
+  "kind": "pattern",
+  "where": "app",
+  "ctx": [
+   "<summary>Previous attempts (…)</summary> …"
   ]
  },
  {
@@ -29613,8 +29667,8 @@
   "where": "app",
   "ctx": [
    "Question …",
-   "<button>…</button>",
-   "<li> <span><span>Question …</span>…</span> <span><i>…</i>…</span> </li>"
+   "Question",
+   "<button>…</button>"
   ]
  },
  {
@@ -29624,7 +29678,7 @@
   "where": "app",
   "ctx": [
    "Question …",
-   "<h2>Revoir mes erreurs</h2>… <p>… · Question … · Erreur … / …</p> … … … … <p><b>…</b></p> … …",
+   "<h2>Revoir mes erreurs</h2>… <p>… · Question … · Erreur … / …</p> … … … … … <p><b>…</b></p> … …",
    "<button>…</button>"
   ]
  },
@@ -29634,7 +29688,7 @@
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "<h2>Revoir mes erreurs</h2>… <p>… · Question … · Erreur … / …</p> … … … … <p><b>…</b></p> … …"
+   "<h2>Revoir mes erreurs</h2>… <p>… · Question … · Erreur … / …</p> … … … … … <p><b>…</b></p> … …"
   ]
  },
  {
@@ -30567,6 +30621,15 @@
   ]
  },
  {
+  "id": "83fb7da610e6",
+  "text": "Repeat attempt",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Repeat attempt"
+  ]
+ },
+ {
   "id": "9d30286e76a3",
   "text": "Replace my progress here",
   "kind": "exact",
@@ -30926,6 +30989,15 @@
   ]
  },
  {
+  "id": "62ec9b1f26fc",
+  "text": "Resume · {0}",
+  "kind": "pattern",
+  "where": "app",
+  "ctx": [
+   "<button>Resume · …</button>"
+  ]
+ },
+ {
   "id": "e0251af62bb7",
   "text": "Resume · {0}/",
   "kind": "pattern",
@@ -31041,6 +31113,15 @@
   "where": "app",
   "ctx": [
    "<button>Retake …</button>…"
+  ]
+ },
+ {
+  "id": "bf036642fe5c",
+  "text": "Retake this paper",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Retake this paper"
   ]
  },
  {
@@ -31210,8 +31291,8 @@
   "where": "app",
   "ctx": [
    "<button>Review</button>",
-   "<p>Review</p> …",
-   "<li><span>…</span><span>… · <b>…/…</b>…</span><button>Review</button></li>"
+   "<li> <b>Attempt …</b> · … <span>… / …</span> <button>Review</button></li>",
+   "<p>Review</p> …"
   ]
  },
  {
@@ -31228,6 +31309,24 @@
   "where": "app",
   "ctx": [
    "Review attached to this task."
+  ]
+ },
+ {
+  "id": "ad868ab7d184",
+  "text": "Review attempt",
+  "kind": "exact",
+  "where": "attr:aria-label",
+  "ctx": [
+   "<li> <b>Attempt …</b> · … <span>… / …</span> <button>Review</button></li>"
+  ]
+ },
+ {
+  "id": "1fdfb6ac2226",
+  "text": "Review attempt {0}",
+  "kind": "pattern",
+  "where": "attr:aria-label",
+  "ctx": [
+   "<li> <b>Attempt …</b> · … <span>… / …</span> <button>Review</button></li>"
   ]
  },
  {
@@ -31359,7 +31458,8 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<h2>Revoir mes erreurs</h2>… <p>… · Question … · Erreur … / …</p> … … … … <p><b>…</b></p> … …"
+   "Revoir mes erreurs",
+   "<h2>Revoir mes erreurs</h2>… <p>… · Question … · Erreur … / …</p> … … … … … <p><b>…</b></p> … …"
   ]
  },
  {
@@ -34191,7 +34291,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<span>…</span> <p>Collection Việt–Pháp</p><h2>…</h2> <p>… of … papers completed</p> … Choose a paper … <button>Start this paper</button>"
+   "Start this paper"
   ]
  },
  {
@@ -37682,6 +37782,15 @@
   "kind": "exact",
   "where": "content:comp",
   "ctx": []
+ },
+ {
+  "id": "9323345405f2",
+  "text": "The score for this attempt was saved. Individual answers are unavailable.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<p>The score for this attempt was saved. Individual answers are unavailable.</p>"
+  ]
  },
  {
   "id": "edbb17de5478",
@@ -43042,6 +43151,15 @@
   "where": "app",
   "ctx": [
    "<h2>Your exams</h2>… …"
+  ]
+ },
+ {
+  "id": "538e7885dba8",
+  "text": "Your first attempt counts toward your NCLC estimate. Retakes are for practice.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<p>Your first attempt counts toward your NCLC estimate. Retakes are for practice.</p>"
   ]
  },
  {
