@@ -3028,7 +3028,7 @@
     const th = THEME[theme];
     if (!th) return;
     const have = themeCards(theme).map((c) => c.fr);
-    const prompt = `Create 20 French vocabulary flashcards for the TCF Canada theme "${th.label}" (${th.en}) for a B1→B2 learner.\n${th.brief || `Prioritize collocations and verb + preposition pairs over isolated nouns. Include 2–3 connectors or linking phrases useful for arguing about this topic, 1–2 idiomatic expressions, and 2 B1→B2 "sophistication swaps" (for those, the English side reads "B2 upgrade of: <the plain B1 phrase in French>").`}\nDon't repeat any of: ${have.join("; ")}.\nEach card: {"fr": "French, with the article or preposition when useful", "en": "short English meaning",${th.brief ? ` "note": "Literally “its word-for-word meaning”. when it's figurative, else empty",` : ""} "ex": "two natural French example sentences that show the word in real use (a TCF Canada situation: settling in Canada, work, housing, health, the environment, public life), each followed by \" — \" and its English, on two lines separated by \\n, max 20 words each"}.\nReply with only JSON: {"cards": [ ... ]}`;
+    const prompt = `Create 20 French vocabulary flashcards for the TCF Canada theme "${th.label}" (${th.en}) for a B1→B2 learner.\n${th.brief || `Prioritize collocations and verb + preposition pairs over isolated nouns. Include 2–3 connectors or linking phrases useful for arguing about this topic, 1–2 idiomatic expressions, and 2 B1→B2 "sophistication swaps" (for those, the English side reads "B2 upgrade of: <the plain B1 phrase in French>").`}\nDon't repeat any of: ${have.join("; ")}.\nEach card: {"fr": "French, with the article or preposition when useful", "en": "short English meaning",${th.brief ? ` "note": "Literally “its word-for-word meaning”. when it's figurative, else empty",` : ""} "ex": "two natural French example sentences that show the word in real use (a TCF Canada situation: settling in Canada, work, housing, health, the environment, public life), each followed by \" - \" and its English, on two lines separated by \\n, max 20 words each"}.\nReply with only JSON: {"cards": [ ... ]}`;
     const out = await ask("build-" + theme, practiceBrief() + prompt);
     if (!out) return;
     const seen = new Set([...allCards().values()].map((c) => norm(c.fr)));
@@ -3294,12 +3294,13 @@
     }
     H.set("saved", new Highlight(...ranges));
   }
-  // A line's French and its English, from "French — English" or "French [English]". A line with neither is all French.
+  // A line's French and its English, from "French - English" (and older em-dash cards) or "French [English]".
+  // Requiring spaces around the hyphen leaves French compounds such as "rendez-vous" intact.
   function exSplit(l) {
-    const i = l.indexOf(" — ");
-    if (i > 0) return [l.slice(0, i).trim(), l.slice(i + 3).trim()];
-    const m = l.match(/^(.*\S)\s*\[([^\]]+)\]\s*$/);
-    return m ? [m[1], m[2].trim()] : [l, ""];
+    const dash = l.match(/\s([-—–])\s/);
+    if (dash && dash.index > 0) return [l.slice(0, dash.index).trim(), l.slice(dash.index + dash[0].length).trim()];
+    const bracket = l.match(/^(.*\S)\s*\[([^\]]+)\]\s*$/);
+    return bracket ? [bracket[1], bracket[2].trim()] : [l, ""];
   }
   // A card's examples, one per line with its English underneath, and the words you saved in bold.
   function exHTML(c, reviewKey = "") {
@@ -3394,7 +3395,7 @@
     const ready = ws.filter((c) => exDraft(c.id) != null);
     const rows = ready.map((c) => `<li class="stack tight">
         <p><b class="fr">${typo(c.fr)}</b> <span class="small muted">· ${esc(c.en)}</span></p>
-        <label class="field">Examples <span class="muted" style="font-weight:400">one per line, French — English</span><textarea id="exf-${esc(c.id)}" data-input="form" data-k="exf-${esc(c.id)}" rows="3" lang="fr" spellcheck="false">${esc(exDraft(c.id))}</textarea></label>
+        <label class="field">Examples <span class="muted" style="font-weight:400">one per line, French - English</span><textarea id="exf-${esc(c.id)}" data-input="form" data-k="exf-${esc(c.id)}" rows="3" lang="fr" spellcheck="false">${esc(exDraft(c.id))}</textarea></label>
         <div class="row"><button class="btn sm" data-act="exf-save" data-id="${esc(c.id)}">Save</button><button class="btn ghost sm" data-act="exf-skip" data-id="${esc(c.id)}">Not now</button></div>
       </li>`).join("");
     return `<section class="panel stack">
@@ -3407,7 +3408,7 @@
     const ws = thinCards().filter((c) => exDraft(c.id) == null).slice(0, 25);
     if (!ws.length) return;
     const items = ws.map((c, i) => ({ i, fr: c.fr, en: c.en, has: exLines(c.ex) }));
-    const out = await ask("ex-fill", `You're writing example sentences for a B1 learner's French flashcards, for the TCF Canada (aiming for NCLC 7, about B2).\nFor each card, write 2 natural French sentences that use the word or phrase in real use, with the prepositions and collocations it actually takes, in situations the TCF Canada writes about (settling in Canada, work, housing, health, the environment, studies, public life). B1–B2, at most 20 words each. Make at least one a sentence the learner could write in a Tâche 2 or 3 or say in an oral Tâche 3. Follow each with " — " and its English. Don't repeat a sentence the card already has ("has").\nThe cards:\n${JSON.stringify(items)}\nReply with only JSON: {"cards": [{"i": the card's i, "ex": ["French — English", "French — English"]}]}`);
+    const out = await ask("ex-fill", `You're writing example sentences for a B1 learner's French flashcards, for the TCF Canada (aiming for NCLC 7, about B2).\nFor each card, write 2 natural French sentences that use the word or phrase in real use, with the prepositions and collocations it actually takes, in situations the TCF Canada writes about (settling in Canada, work, housing, health, the environment, studies, public life). B1–B2, at most 20 words each. Make at least one a sentence the learner could write in a Tâche 2 or 3 or say in an oral Tâche 3. Follow each with " - " and its English. Don't repeat a sentence the card already has ("has").\nThe cards:\n${JSON.stringify(items)}\nReply with only JSON: {"cards": [{"i": the card's i, "ex": ["French - English", "French - English"]}]}`);
     if (!out) return;
     let n = 0;
     for (const r of arr(out.cards)) {
@@ -3958,7 +3959,7 @@
     return `<div class="player" role="group" aria-label="Recording">
       ${skip(-5, ICON_BACK, "−5 s", "5 seconds back")}<button class="btn primary" id="c-playback" data-act="${act}">${icon}${label}</button>${skip(5, ICON_FWD, "+5 s", "5 seconds forward")}
       <button class="btn" data-act="c-stop" ${st === "playing" || st === "paused" ? "" : "disabled"}>${ICON_STOP}Stop</button>
-      <div class="seek"><input type="range" min="0" max="${dur.toFixed(1)}" step="0.1" value="${cur.toFixed(1)}" data-input="c-seek" data-change="c-seek" data-player-seek aria-label="Position in the recording" ${dur ? "" : "disabled"}><span class="num small" data-player-time>${fmtClock(cur)} / ${dur ? fmtClock(dur) : "–:––"}</span></div>
+      <div class="seek"><input type="range" min="0" max="${dur.toFixed(1)}" step="0.1" value="${cur.toFixed(1)}" data-input="c-seek-preview" data-change="c-seek" data-player-seek aria-label="Position in the recording" ${dur ? "" : "disabled"}><span class="num small" data-player-time>${fmtClock(cur)} / ${dur ? fmtClock(dur) : "–:––"}</span></div>
     </div>`;
   }
   // The position bar and the time follow the recording without redrawing the page. A bar being dragged is left alone.
@@ -3977,7 +3978,7 @@
     const a = audioEl;
     if (!a) return;
     const dur = isFinite(a.duration) ? a.duration : Infinity;
-    a.currentTime = Math.max(0, Math.min(dur - 0.1, t));
+    try { a.currentTime = Math.max(0, Math.min(dur - 0.1, t)); } catch (_) { return; }
     paintPlayer();
   }
   function coSeekDone() {
@@ -4890,6 +4891,48 @@
     return `<p>Réponse à l’examen : ${original == null ? "sans réponse" : label(original)}</p>
       <p>Deuxième réponse : ${label(second)}</p><p>Bonne réponse : ${label(correct)}</p>`;
   }
+  function reviewAudio(src) {
+    return `<div class="review-transport" data-review-transport><audio preload="none" src="${esc(src)}" data-review-audio></audio><div class="row">
+      <button class="btn sm skip" data-act="review-audio-back" aria-label="5 seconds back">${ICON_BACK}−5 s</button><button class="btn sm primary" data-act="review-audio-play"><span data-review-icon>${ICON_PLAY}</span><span data-review-label>Play</span></button><button class="btn sm skip" data-act="review-audio-forward" aria-label="5 seconds forward">${ICON_FWD}+5 s</button><button class="btn sm" data-act="review-audio-stop">${ICON_STOP}Stop</button>
+      </div><div class="review-seek"><input type="range" min="0" max="0" step="0.1" value="0" data-review-seek data-input="review-seek-preview" data-change="review-seek" aria-label="Position in the recording" disabled><span class="num small" data-review-time>0:00 / –:––</span></div></div>`;
+  }
+  function reviewAudioAction(el, action) {
+    const box = el.closest("[data-review-transport]"), a = box && box.querySelector("audio");
+    if (!a) return;
+    if (action === "play") { if (a.ended) a.currentTime = 0; if (a.paused) a.play().catch(() => {}); else a.pause(); }
+    else if (action === "stop") { a.pause(); a.currentTime = 0; }
+    else if (action === "seek") { if (isFinite(a.duration)) { try { a.currentTime = Math.max(0, Math.min(a.duration, Number(el.value) || 0)); } catch (_) {} } }
+    else if (isFinite(a.duration)) a.currentTime = Math.max(0, Math.min(a.duration, a.currentTime + (action === "back" ? -5 : 5)));
+    paintReviewAudio(a);
+  }
+  function reviewAudioSeek(el) {
+    if (!el) return;
+    const box = el.closest("[data-review-transport]"), a = box && box.querySelector("audio"), target = Number(el.value) || 0;
+    if (!a) return;
+    const recent = el.dataset.seekCommitted === String(target) && Date.now() - Number(el.dataset.seekCommittedAt) < 500;
+    if (!recent || Math.abs((a.currentTime || 0) - target) > 0.5) reviewAudioAction(el, "seek");
+    el.dataset.seekCommitted = String(target);
+    el.dataset.seekCommittedAt = String(Date.now());
+  }
+  function paintReviewAudio(a) {
+    const box = a.closest("[data-review-transport]"), dur = isFinite(a.duration) ? a.duration : 0, cur = a.currentTime || 0;
+    if (!box) return;
+    box.closest(".retry-player")?.classList.toggle("playing", !a.paused && !a.ended);
+    const range = box.querySelector("[data-review-seek]"), time = box.querySelector("[data-review-time]"), play = box.querySelector('[data-act="review-audio-play"]');
+    if (range) {
+      range.max = dur.toFixed(1);
+      const previewing = pointerDown && document.activeElement === range;
+      if (!previewing) range.value = cur.toFixed(1);
+      range.disabled = !dur;
+      if (time && previewing) time.textContent = `${fmtClock(Number(range.value) || 0)} / ${dur ? fmtClock(dur) : "–:––"}`;
+    }
+    if (time && !(pointerDown && document.activeElement === range)) time.textContent = `${fmtClock(cur)} / ${dur ? fmtClock(dur) : "–:––"}`;
+    if (play) {
+      const icon = play.querySelector("[data-review-icon]"), label = play.querySelector("[data-review-label]");
+      if (icon) icon.innerHTML = a.ended ? ICON_REPLAY : a.paused ? ICON_PLAY : ICON_PAUSE;
+      if (label) label.textContent = a.ended ? "Replay" : a.paused ? "Play" : "Pause";
+    }
+  }
   function examReviewBody(cx, j, hid) {
     const it = cx.exam.items[j], a = cx.ans[j];
     const second = S.comp.get(cx.attemptId)?.missReview?.picks?.[j];
@@ -4909,7 +4952,7 @@
       <div class="opts">${opts}</div>
       ${retry}
       ${it.why ? `<p class="small" ${answerDetail(hid)}>${typo(it.why)}</p>` : ""}
-      ${it.audio ? `<audio class="cox-audio" controls preload="none" src="${esc(it.audio)}"></audio>` : ""}`;
+      ${it.audio ? reviewAudio(it.audio) : ""}`;
   }
   function examReviewItem(cx, j, hid, recap = false) {
     const it = cx.exam.items[j], a = cx.ans[j], skill = skillOf(cx);
@@ -5065,9 +5108,11 @@
       ${pending.length > 1 ? `<details class="fold"><summary>Autres examens (${pending.length - 1})</summary><div class="stack">${pending.slice(1).map(row).join("")}</div></details>` : ""}</section>`;
   }
   function retryTrack(misses, reviewed, current) {
-    // The adjacent question counter carries the same information for screen readers.
-    return `<div class="retry-track" aria-hidden="true">${misses.map(i =>
-      `<i class="${reviewed.includes(i) ? "finished" : i === current ? "current" : ""}"></i>`).join("")}</div>`;
+    return `<nav class="retry-track" aria-label="Questions à revoir">${misses.map((i, pos) => {
+      const state = reviewed.includes(i) ? "finished" : i === current ? "current" : "";
+      const label = reviewed.includes(i) ? `Question ${pos + 1}, answered` : `Question ${pos + 1}`;
+      return `<button type="button" class="${state}" data-act="retry-goto" data-j="${i}" aria-label="${label}"${i === current ? ' aria-current="step"' : ""}></button>`;
+    }).join("")}</nav>`;
   }
   function checkedRetryQuestions(cx, misses, progress) {
     return misses.filter(j => {
@@ -5096,22 +5141,23 @@
     const skill = skillOf(cx), reading = skill === "ce";
     const doc = S.comp.get(cx.attemptId), progress = doc?.missReview || {};
     const misses = examMisses(cx), reviewed = arr(progress.reviewed);
-    const j = misses.find(i => !reviewed.includes(i));
+    const j = misses.includes(progress.current) ? progress.current : misses.find(i => !reviewed.includes(i)) ?? misses.at(-1);
     const back = '<button class="btn ghost sm" data-act="retry-exit">Retour au résultat</button>';
     if (doc?.reviewedOn || progress.completed || j == null || !doc) return examRetryRecap(cx, misses, progress, back);
+    const pos = misses.indexOf(j), prev = misses[pos - 1], next = misses[pos + 1];
     const it = cx.exam.items[j], second = progress.picks?.[j], revealed = Number.isInteger(second);
     const lettered = !reading && it.kind !== "doc";
     const order = lettered ? [0, 1, 2, 3] : it.order;
     const label = k => reading ? readingOption(cx.exam, it, k) : lettered ? "ABCD"[k] : typo(it.options[k]);
     const choices = order.map(k => `<label class="opt ${revealed && k === it.answer ? "ok" : revealed && k === second ? "bad" : ""}"><input type="radio" name="retry-choice" value="${k}" ${revealed ? "disabled" : ""} ${k === second ? "checked" : ""}><span>${label(k)}</span></label>`).join("");
     return `<section class="panel stack retry-card" data-skill="${skill}" data-retry-question="${j}">
-      <div class="row between"><h2 class="h2">Revoir mes erreurs</h2>${back}</div>
-      <p class="eyebrow">${esc(doc.title)} · Question ${j + 1} · Erreur ${reviewed.length + 1} / ${misses.length}</p>
+      <div class="row between"><div class="row retry-arrows"><button class="btn ghost sm retry-arrow" data-act="retry-goto" data-j="${prev ?? j}" aria-label="Précédente"${prev == null ? " disabled" : ""}>←</button><h2 class="h2" tabindex="-1">Revoir mes erreurs</h2><button class="btn ghost sm retry-arrow" data-act="retry-goto" data-j="${next ?? j}" aria-label="Next"${next == null ? " disabled" : ""}>→</button></div>${back}</div>
+      <p class="eyebrow">${esc(doc.title)} · Question ${j + 1} · Erreur ${pos + 1} / ${misses.length}</p>
       ${retryTrack(misses, reviewed, j)}
       ${reading ? `<article class="sheet retry-passage" lang="fr"><p class="eyebrow">${esc(it.type || "Document")}</p>${it.title ? `<h3>${typo(it.title)}</h3>` : ""}<p class="fr">${typo(it.text)}</p></article>` : ""}
       ${it.kind === "pic" ? `<figure class="pic-card seyes">${coxPicture(it, revealed ? it.alt : "")}</figure>` : ""}
       ${it.situation ? `<p class="fr">${typo(it.situation)}</p>` : ""}
-      ${it.audio ? `<div class="retry-player"><span class="retry-cassette" aria-hidden="true"><i></i><i></i></span><audio class="cox-audio" controls preload="none" src="${esc(it.audio)}"></audio></div>` : ""}
+      ${it.audio ? `<div class="retry-player"><span class="retry-cassette" aria-hidden="true"><i></i><i></i></span>${reviewAudio(it.audio)}</div>` : ""}
       <p class="fr"><b>${typo(it.q || COX_CONSIGNE[it.kind])}</b></p>
       <div class="opts" role="radiogroup" aria-label="Deuxième réponse">${choices}</div>
       ${revealed ? `<div class="sheet stack retry-feedback" data-m="rise" data-k="retry-feedback-${esc(cx.attemptId)}-${j}"><p><b>${second === it.answer ? "Bonne réponse" : "À retenir"}</b></p>
@@ -5127,11 +5173,13 @@
     const doc = S.comp.get(cx.attemptId);
     if (!doc || doc.missReview?.completed) return;
     const progress = clone(doc.missReview || { picks: {}, reviewed: [] });
-    const misses = examMisses(cx), j = misses.find(i => !progress.reviewed.includes(i));
-    if (j == null || j !== Number(panel.dataset.retryQuestion)) return;
+    const misses = examMisses(cx), j = Number(panel.dataset.retryQuestion);
+    if (!misses.includes(j)) return;
     if (advance) {
       if (!Number.isInteger(progress.picks[j])) return;
-      progress.reviewed.push(j);
+      if (!progress.reviewed.includes(j)) progress.reviewed.push(j);
+      const pos = misses.indexOf(j);
+      progress.current = misses.slice(pos + 1).find(i => !progress.reviewed.includes(i)) ?? misses.find(i => !progress.reviewed.includes(i)) ?? j;
       if (progress.reviewed.length === misses.length) progress.completed = todayStr();
     } else {
       if (Number.isInteger(progress.picks[j])) return;
@@ -5140,11 +5188,19 @@
       const k = Number(choice.value);
       if (!Number.isInteger(k) || k < 0 || k >= 4) return;
       progress.picks[j] = k;
+      progress.current = j;
     }
     put("comp", cx.attemptId, { ...doc, missReview: progress }, false);
     render(true);
     const nextFocus = !advance ? "[data-act=retry-next]" : progress.completed ? "#retry-summary-heading" : "[data-retry-question] input";
     viewEl.querySelector(nextFocus)?.focus({ preventScroll: !progress.completed });
+  }
+  function examRetryNavigate(el) {
+    const cx = ui.cx, doc = cx && S.comp.get(cx.attemptId), misses = cx && examMisses(cx), j = Number(el.dataset.j);
+    if (!cx?.done || !cx.retryMisses || !doc || !misses?.includes(j) || doc.missReview?.completed) return;
+    put("comp", cx.attemptId, { ...doc, missReview: { ...(doc.missReview || { picks: {}, reviewed: [] }), current: j } }, false);
+    render(true);
+    viewEl.querySelector("[data-retry-question] h2")?.focus({ preventScroll: true });
   }
 
   // The exam page: Claude writing an exam, an exam in progress, a result (or a past attempt), or the start screen.
@@ -7099,7 +7155,7 @@
             <p class="maker-error" id="card-fr-error" hidden>Enter a French word or phrase.</p></div>
           <div><label class="field">English meaning<input type="text" id="card-en" data-input="card-draft" value="${formVal("card-en")}" lang="en" placeholder="to take one’s time" required></label>
             <p class="maker-error" id="card-en-error" hidden>Enter the English meaning.</p></div>
-          <label class="field">Example (optional)<textarea id="card-ex" data-input="card-draft" rows="3" lang="fr" placeholder="Je prends mon temps.">${formVal("card-ex")}</textarea></label>
+          <label class="field">Example (optional) <span class="muted" style="font-weight:400">French - English</span><textarea id="card-ex" data-input="card-draft" rows="3" lang="fr" placeholder="Bonjour, madame - Hello, madam">${formVal("card-ex")}</textarea></label>
           <label class="field">Theme<select id="card-th" data-change="card-draft">${T.VOCAB.map((th) => `<option value="${th.id}"${deck.id === th.id ? " selected" : ""}>${esc(th.label)}</option>`).join("")}</select></label>
           <div class="maker-actions"><button type="submit" class="btn primary">Add card</button></div>
         </form>
@@ -7377,7 +7433,7 @@
           <label class="field">Notes ${note("meaning, usage, a reminder…")}<textarea id="ve-enNote" data-input="form" data-k="ve-enNote" rows="3">${f("enNote")}</textarea></label>
         </div>
       </div>
-      <label class="field">Examples ${note("in French, one per line, shown when the card flips")}<textarea id="ve-ex" data-input="form" data-k="ve-ex" rows="3" lang="fr">${f("ex")}</textarea></label>
+      <label class="field">Examples ${note("French - English, one per line, shown when the card flips")}<textarea id="ve-ex" data-input="form" data-k="ve-ex" rows="3" lang="fr">${f("ex")}</textarea></label>
       <p class="small muted">Notes show with their side of the card. Your review progress stays with the card.</p>
       <div class="row" style="justify-content:flex-start"><button class="btn primary" data-act="v-edit-save">Save <span class="kbd">⌘↵</span></button><button class="btn ghost" data-act="v-edit-cancel">Cancel <span class="kbd">Esc</span></button>${restore}</div>
     </div>`;
@@ -9874,6 +9930,10 @@
     "c-resume": coResume,
     "c-stop": () => { stopAudio(); render(true); },
     "c-skip": (el) => { if (audioEl) { coSeek((audioEl.currentTime || 0) + Number(el.dataset.d)); coSeekDone(); } },
+    "review-audio-play": (el) => reviewAudioAction(el, "play"),
+    "review-audio-stop": (el) => reviewAudioAction(el, "stop"),
+    "review-audio-back": (el) => reviewAudioAction(el, "back"),
+    "review-audio-forward": (el) => reviewAudioAction(el, "forward"),
     "c-script": () => { ui.c.script = !ui.c.script; paintCompTranscript(); },
     "c-gap": (el) => compGap(ui.c.skill, el.dataset.i, el.dataset.k),
     "c-log": (el) => {
@@ -9924,6 +9984,7 @@
     "retry-open": (el) => examReview(el.dataset.id, true),
     "retry-check": (el) => updateExamRetry(el, false),
     "retry-next": (el) => updateExamRetry(el, true),
+    "retry-goto": (el) => examRetryNavigate(el),
     "retry-recap": () => {
       if (!ui.cx?.done) return;
       ui.cx.retryMisses = true;
@@ -9989,7 +10050,8 @@
     "ee-paper": (el) => { ui.form["ee-paper"] = el.value; render(true); document.getElementById("ee-paper")?.focus(); },
     "library-theme": selectLibraryTheme,
     "card-draft": updateCardDraft,
-    "c-seek": () => coSeekDone(),
+    "c-seek": (el) => { coSeek(Number(el.value) || 0); coSeekDone(); },
+    "review-seek": reviewAudioSeek,
     "fx-for": (el) => { if (ui.fx.edit) ui.fx.edit.for = el.value; },
     tick: (el) => {
       const d = el.dataset.date, was = dayComplete(d);
@@ -10040,7 +10102,16 @@
     "w-review-score": el => { if (ui.wReview && !ui.wReview.started) ui.wReview.scores[el.dataset.id] = el.value; },
     "h-query": (el) => { ui.hist.query = el.value; ui.hist.limit = 30; ui.hist.open = null; updateHistoryList(); },
     "card-draft": updateCardDraft,
-    "c-seek": (el) => coSeek(Number(el.value) || 0),
+    "c-seek-preview": (el) => {
+      const a = audioEl, time = el.closest(".seek")?.querySelector("[data-player-time]"), dur = a && isFinite(a.duration) ? a.duration : 0;
+      if (time) time.textContent = `${fmtClock(Number(el.value) || 0)} / ${dur ? fmtClock(dur) : "–:––"}`;
+    },
+    "review-seek-preview": (el) => {
+      const box = el.closest("[data-review-transport]"), a = box && box.querySelector("audio"), time = box?.querySelector("[data-review-time]"), dur = a && isFinite(a.duration) ? a.duration : 0;
+      delete el.dataset.seekCommitted;
+      delete el.dataset.seekCommittedAt;
+      if (time) time.textContent = `${fmtClock(Number(el.value) || 0)} / ${dur ? fmtClock(dur) : "–:––"}`;
+    },
     drill: (el) => { if (ui.drill) ui.drill.given = el.value; },
     "pr-fix": (el) => { if (ui.hunt) ui.hunt.fixes[el.dataset.k] = el.value; },
     "w-text": onWText,
@@ -10090,6 +10161,9 @@
     if (fn) fn(el, e);
     tabSoon();
   });
+  ["loadedmetadata", "durationchange", "timeupdate", "seeking", "seeked", "play", "pause", "ended", "emptied"].forEach((type) => {
+    document.addEventListener(type, (e) => { if (e.target?.matches?.("[data-review-audio]")) paintReviewAudio(e.target); }, true);
+  });
   document.addEventListener("input", (e) => {
     const el = e.target;
     const fn = el.dataset && INPUTS[el.dataset.input];
@@ -10101,7 +10175,11 @@
     if (el && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && el.type === "text"))) lastField = el;
   });
   document.addEventListener("pointerdown", () => { pointerDown = true; }, true);
-  document.addEventListener("pointerup", () => { pointerDown = false; }, true);
+  document.addEventListener("pointerup", (e) => {
+    const seek = e.target?.closest?.("[data-review-seek]");
+    if (seek) reviewAudioSeek(seek);
+    pointerDown = false;
+  }, true);
   document.addEventListener("focusout", () => {
     if (!pendingRender) return;
     const retry = () => {
@@ -10139,6 +10217,34 @@
       else if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); vocabEditSave(); }
       return;
     }
+    if (route.view === "comp" && route.args[0] === "co" && route.args[1] !== "exam" && ui.c?.set?.co && !isTyping(t) && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !t?.matches?.("[data-player-seek]") && audioEl) {
+        e.preventDefault();
+        coSeek((audioEl.currentTime || 0) + (e.key === "ArrowLeft" ? -5 : 5));
+        coSeekDone();
+        return;
+      }
+      if (e.key === " " && (!t?.closest?.("button, a") || t?.closest?.(".player"))) {
+        e.preventDefault();
+        if (ui.c.player === "playing") { tone("pause"); coPause(); }
+        else if (ui.c.player === "paused") { tone("start"); coResume(); }
+        else coPlay();
+        return;
+      }
+    }
+    if (route.view === "comp" && route.args[1] === "exam" && ui.cx?.done && ui.cx.retryMisses && skillOf(ui.cx) === "co" && !isTyping(t) && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      const transport = t?.closest?.("[data-review-transport]") || document.querySelector("[data-retry-question] [data-review-transport]");
+      if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !t?.matches?.("[data-review-seek]") && transport) {
+        e.preventDefault();
+        reviewAudioAction(transport.querySelector('[data-act="review-audio-play"]'), e.key === "ArrowLeft" ? "back" : "forward");
+        return;
+      }
+      if (e.key === " " && transport && (!t?.closest?.("button, a") || t?.closest?.("[data-review-transport]"))) {
+        e.preventDefault();
+        reviewAudioAction(transport.querySelector('[data-act="review-audio-play"]'), "play");
+        return;
+      }
+    }
     if (route.view === "comp" && route.args[1] === "exam" && examRunning() && skillOf(ui.cx) === "co" && !isTyping(t) && !(t && t.closest && t.closest("#grab")) && !e.metaKey && !e.ctrlKey && !e.altKey) {
       const cx = ui.cx, it = cx.exam.items[cx.i], p = cx.play || {};
       const k = "abcd".indexOf(e.key.toLowerCase()) >= 0 ? "abcd".indexOf(e.key.toLowerCase()) : "1234".indexOf(e.key);
@@ -10155,11 +10261,28 @@
       }
       if (e.key === " " && !(t && t.closest && t.closest("button, a, label"))) { e.preventDefault(); if (p.paused) { tone("start"); coxResume(); } else { tone("pause"); coxPause(); } return; }
     }
+    if (!isTyping(t) && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      const pos = /^[1-4]$/.test(e.key) ? Number(e.key) - 1 : "abcd".indexOf(e.key.toLowerCase());
+      if (pos >= 0 && route.view === "comp" && route.args[1] === "exam" && ui.cx?.done && ui.cx.retryMisses) {
+        const options = [...document.querySelectorAll('[data-retry-question] input[name="retry-choice"]')];
+        const option = options[pos];
+        if (option && !option.disabled) { e.preventDefault(); option.checked = true; option.dispatchEvent(new Event("change", { bubbles: true })); return; }
+      }
+      if (pos >= 0 && route.view === "grammar" && route.args[0] === "mine" && ui.mh && ui.mh.found && !ui.mh.done && !(ui.drill && ui.drill.topic === "mine")) {
+        const h = ui.mh, cur = mhShown(h).find((ci) => h.pick[ci] == null), c = cur == null ? null : h.cards[cur];
+        if (c && pos < c.order.length) { e.preventDefault(); mhPick(cur, c.order[pos]); return; }
+      }
+      if (pos >= 0 && route.view === "grammar" && route.args[0] === "hunt" && ui.hunt?.verdicts) {
+        const h = ui.hunt, k = Object.keys(h.practice || {}).map(Number).find((i) => h.practice[i]?.given == null), p = k == null ? null : h.practice[k];
+        const button = p && document.querySelector(`[data-act="pr-quiz"][data-k="${k}"][data-o="${pos}"]`);
+        if (button && !button.disabled) { e.preventDefault(); huntQuizPick(k, pos); return; }
+      }
+    }
     if (t && t.closest && t.closest("input, textarea, select, button, a, [contenteditable]")) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (route.view === "grammar" && route.args[0] === "mine" && ui.mh && ui.mh.found && !ui.mh.done && !(ui.drill && ui.drill.topic === "mine")) {
       const h = ui.mh, cur = mhShown(h).find((ci) => h.pick[ci] == null);
-      if (cur != null && /^[1-9]$/.test(e.key)) { const pos = Number(e.key) - 1, c = h.cards[cur]; if (pos < c.order.length) { e.preventDefault(); mhPick(cur, c.order[pos]); } return; }
+      if (cur != null && /^[1-4]$/.test(e.key)) { const pos = Number(e.key) - 1, c = h.cards[cur]; if (pos < c.order.length) { e.preventDefault(); mhPick(cur, c.order[pos]); } return; }
       if (cur == null && e.key === "Enter" && h.saved) { e.preventDefault(); ACTS["mh-results"](); return; }
     }
     if (route.view === "grammar" && ui.drill && !ui.drill.done) {
