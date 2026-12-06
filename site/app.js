@@ -3958,7 +3958,7 @@
     return `<div class="player" role="group" aria-label="Recording">
       ${skip(-5, ICON_BACK, "−5 s", "5 seconds back")}<button class="btn primary" id="c-playback" data-act="${act}">${icon}${label}</button>${skip(5, ICON_FWD, "+5 s", "5 seconds forward")}
       <button class="btn" data-act="c-stop" ${st === "playing" || st === "paused" ? "" : "disabled"}>${ICON_STOP}Stop</button>
-      <div class="seek"><input type="range" min="0" max="${dur.toFixed(1)}" step="0.1" value="${cur.toFixed(1)}" data-input="c-seek" data-change="c-seek" data-player-seek aria-label="Position in the recording" ${dur ? "" : "disabled"}><span class="num small" data-player-time>${fmtClock(cur)} / ${dur ? fmtClock(dur) : "–:––"}</span></div>
+      <div class="seek"><input type="range" min="0" max="${dur.toFixed(1)}" step="0.1" value="${cur.toFixed(1)}" data-input="c-seek-preview" data-change="c-seek" data-player-seek aria-label="Position in the recording" ${dur ? "" : "disabled"}><span class="num small" data-player-time>${fmtClock(cur)} / ${dur ? fmtClock(dur) : "–:––"}</span></div>
     </div>`;
   }
   // The position bar and the time follow the recording without redrawing the page. A bar being dragged is left alone.
@@ -3977,7 +3977,7 @@
     const a = audioEl;
     if (!a) return;
     const dur = isFinite(a.duration) ? a.duration : Infinity;
-    a.currentTime = Math.max(0, Math.min(dur - 0.1, t));
+    try { a.currentTime = Math.max(0, Math.min(dur - 0.1, t)); } catch (_) { return; }
     paintPlayer();
   }
   function coSeekDone() {
@@ -10034,7 +10034,7 @@
     "ee-paper": (el) => { ui.form["ee-paper"] = el.value; render(true); document.getElementById("ee-paper")?.focus(); },
     "library-theme": selectLibraryTheme,
     "card-draft": updateCardDraft,
-    "c-seek": () => coSeekDone(),
+    "c-seek": (el) => { coSeek(Number(el.value) || 0); coSeekDone(); },
     "fx-for": (el) => { if (ui.fx.edit) ui.fx.edit.for = el.value; },
     tick: (el) => {
       const d = el.dataset.date, was = dayComplete(d);
@@ -10085,7 +10085,10 @@
     "w-review-score": el => { if (ui.wReview && !ui.wReview.started) ui.wReview.scores[el.dataset.id] = el.value; },
     "h-query": (el) => { ui.hist.query = el.value; ui.hist.limit = 30; ui.hist.open = null; updateHistoryList(); },
     "card-draft": updateCardDraft,
-    "c-seek": (el) => coSeek(Number(el.value) || 0),
+    "c-seek-preview": (el) => {
+      const a = audioEl, time = el.closest(".seek")?.querySelector("[data-player-time]"), dur = a && isFinite(a.duration) ? a.duration : 0;
+      if (time) time.textContent = `${fmtClock(Number(el.value) || 0)} / ${dur ? fmtClock(dur) : "–:––"}`;
+    },
     "review-seek": (el) => reviewAudioAction(el, "seek"),
     drill: (el) => { if (ui.drill) ui.drill.given = el.value; },
     "pr-fix": (el) => { if (ui.hunt) ui.hunt.fixes[el.dataset.k] = el.value; },
@@ -10187,6 +10190,21 @@
       if (e.key === "Escape") { e.preventDefault(); vocabEditClose(); }
       else if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); vocabEditSave(); }
       return;
+    }
+    if (route.view === "comp" && route.args[0] === "co" && route.args[1] !== "exam" && ui.c?.set?.co && !isTyping(t) && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !t?.matches?.("[data-player-seek]") && audioEl) {
+        e.preventDefault();
+        coSeek((audioEl.currentTime || 0) + (e.key === "ArrowLeft" ? -5 : 5));
+        coSeekDone();
+        return;
+      }
+      if (e.key === " " && (!t?.closest?.("button, a") || t?.closest?.(".player"))) {
+        e.preventDefault();
+        if (ui.c.player === "playing") { tone("pause"); coPause(); }
+        else if (ui.c.player === "paused") { tone("start"); coResume(); }
+        else coPlay();
+        return;
+      }
     }
     if (route.view === "comp" && route.args[1] === "exam" && examRunning() && skillOf(ui.cx) === "co" && !isTyping(t) && !(t && t.closest && t.closest("#grab")) && !e.metaKey && !e.ctrlKey && !e.altKey) {
       const cx = ui.cx, it = cx.exam.items[cx.i], p = cx.play || {};
