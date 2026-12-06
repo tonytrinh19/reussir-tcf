@@ -3028,7 +3028,7 @@
     const th = THEME[theme];
     if (!th) return;
     const have = themeCards(theme).map((c) => c.fr);
-    const prompt = `Create 20 French vocabulary flashcards for the TCF Canada theme "${th.label}" (${th.en}) for a B1→B2 learner.\n${th.brief || `Prioritize collocations and verb + preposition pairs over isolated nouns. Include 2–3 connectors or linking phrases useful for arguing about this topic, 1–2 idiomatic expressions, and 2 B1→B2 "sophistication swaps" (for those, the English side reads "B2 upgrade of: <the plain B1 phrase in French>").`}\nDon't repeat any of: ${have.join("; ")}.\nEach card: {"fr": "French, with the article or preposition when useful", "en": "short English meaning",${th.brief ? ` "note": "Literally “its word-for-word meaning”. when it's figurative, else empty",` : ""} "ex": "two natural French example sentences that show the word in real use (a TCF Canada situation: settling in Canada, work, housing, health, the environment, public life), each followed by \" — \" and its English, on two lines separated by \\n, max 20 words each"}.\nReply with only JSON: {"cards": [ ... ]}`;
+    const prompt = `Create 20 French vocabulary flashcards for the TCF Canada theme "${th.label}" (${th.en}) for a B1→B2 learner.\n${th.brief || `Prioritize collocations and verb + preposition pairs over isolated nouns. Include 2–3 connectors or linking phrases useful for arguing about this topic, 1–2 idiomatic expressions, and 2 B1→B2 "sophistication swaps" (for those, the English side reads "B2 upgrade of: <the plain B1 phrase in French>").`}\nDon't repeat any of: ${have.join("; ")}.\nEach card: {"fr": "French, with the article or preposition when useful", "en": "short English meaning",${th.brief ? ` "note": "Literally “its word-for-word meaning”. when it's figurative, else empty",` : ""} "ex": "two natural French example sentences that show the word in real use (a TCF Canada situation: settling in Canada, work, housing, health, the environment, public life), each followed by \" - \" and its English, on two lines separated by \\n, max 20 words each"}.\nReply with only JSON: {"cards": [ ... ]}`;
     const out = await ask("build-" + theme, practiceBrief() + prompt);
     if (!out) return;
     const seen = new Set([...allCards().values()].map((c) => norm(c.fr)));
@@ -3294,12 +3294,13 @@
     }
     H.set("saved", new Highlight(...ranges));
   }
-  // A line's French and its English, from "French — English" or "French [English]". A line with neither is all French.
+  // A line's French and its English, from "French - English" (and older em-dash cards) or "French [English]".
+  // Requiring spaces around the hyphen leaves French compounds such as "rendez-vous" intact.
   function exSplit(l) {
-    const i = l.indexOf(" — ");
-    if (i > 0) return [l.slice(0, i).trim(), l.slice(i + 3).trim()];
-    const m = l.match(/^(.*\S)\s*\[([^\]]+)\]\s*$/);
-    return m ? [m[1], m[2].trim()] : [l, ""];
+    const dash = l.match(/\s([-—–])\s/);
+    if (dash && dash.index > 0) return [l.slice(0, dash.index).trim(), l.slice(dash.index + dash[0].length).trim()];
+    const bracket = l.match(/^(.*\S)\s*\[([^\]]+)\]\s*$/);
+    return bracket ? [bracket[1], bracket[2].trim()] : [l, ""];
   }
   // A card's examples, one per line with its English underneath, and the words you saved in bold.
   function exHTML(c, reviewKey = "") {
@@ -3394,7 +3395,7 @@
     const ready = ws.filter((c) => exDraft(c.id) != null);
     const rows = ready.map((c) => `<li class="stack tight">
         <p><b class="fr">${typo(c.fr)}</b> <span class="small muted">· ${esc(c.en)}</span></p>
-        <label class="field">Examples <span class="muted" style="font-weight:400">one per line, French — English</span><textarea id="exf-${esc(c.id)}" data-input="form" data-k="exf-${esc(c.id)}" rows="3" lang="fr" spellcheck="false">${esc(exDraft(c.id))}</textarea></label>
+        <label class="field">Examples <span class="muted" style="font-weight:400">one per line, French - English</span><textarea id="exf-${esc(c.id)}" data-input="form" data-k="exf-${esc(c.id)}" rows="3" lang="fr" spellcheck="false">${esc(exDraft(c.id))}</textarea></label>
         <div class="row"><button class="btn sm" data-act="exf-save" data-id="${esc(c.id)}">Save</button><button class="btn ghost sm" data-act="exf-skip" data-id="${esc(c.id)}">Not now</button></div>
       </li>`).join("");
     return `<section class="panel stack">
@@ -3407,7 +3408,7 @@
     const ws = thinCards().filter((c) => exDraft(c.id) == null).slice(0, 25);
     if (!ws.length) return;
     const items = ws.map((c, i) => ({ i, fr: c.fr, en: c.en, has: exLines(c.ex) }));
-    const out = await ask("ex-fill", `You're writing example sentences for a B1 learner's French flashcards, for the TCF Canada (aiming for NCLC 7, about B2).\nFor each card, write 2 natural French sentences that use the word or phrase in real use, with the prepositions and collocations it actually takes, in situations the TCF Canada writes about (settling in Canada, work, housing, health, the environment, studies, public life). B1–B2, at most 20 words each. Make at least one a sentence the learner could write in a Tâche 2 or 3 or say in an oral Tâche 3. Follow each with " — " and its English. Don't repeat a sentence the card already has ("has").\nThe cards:\n${JSON.stringify(items)}\nReply with only JSON: {"cards": [{"i": the card's i, "ex": ["French — English", "French — English"]}]}`);
+    const out = await ask("ex-fill", `You're writing example sentences for a B1 learner's French flashcards, for the TCF Canada (aiming for NCLC 7, about B2).\nFor each card, write 2 natural French sentences that use the word or phrase in real use, with the prepositions and collocations it actually takes, in situations the TCF Canada writes about (settling in Canada, work, housing, health, the environment, studies, public life). B1–B2, at most 20 words each. Make at least one a sentence the learner could write in a Tâche 2 or 3 or say in an oral Tâche 3. Follow each with " - " and its English. Don't repeat a sentence the card already has ("has").\nThe cards:\n${JSON.stringify(items)}\nReply with only JSON: {"cards": [{"i": the card's i, "ex": ["French - English", "French - English"]}]}`);
     if (!out) return;
     let n = 0;
     for (const r of arr(out.cards)) {
@@ -4900,9 +4901,18 @@
     if (!a) return;
     if (action === "play") { if (a.ended) a.currentTime = 0; if (a.paused) a.play().catch(() => {}); else a.pause(); }
     else if (action === "stop") { a.pause(); a.currentTime = 0; }
-    else if (action === "seek") { if (isFinite(a.duration)) a.currentTime = Math.max(0, Math.min(a.duration, Number(el.value) || 0)); }
+    else if (action === "seek") { if (isFinite(a.duration)) { try { a.currentTime = Math.max(0, Math.min(a.duration, Number(el.value) || 0)); } catch (_) {} } }
     else if (isFinite(a.duration)) a.currentTime = Math.max(0, Math.min(a.duration, a.currentTime + (action === "back" ? -5 : 5)));
     paintReviewAudio(a);
+  }
+  function reviewAudioSeek(el) {
+    if (!el) return;
+    const box = el.closest("[data-review-transport]"), a = box && box.querySelector("audio"), target = Number(el.value) || 0;
+    if (!a) return;
+    const recent = el.dataset.seekCommitted === String(target) && Date.now() - Number(el.dataset.seekCommittedAt) < 500;
+    if (!recent || Math.abs((a.currentTime || 0) - target) > 0.5) reviewAudioAction(el, "seek");
+    el.dataset.seekCommitted = String(target);
+    el.dataset.seekCommittedAt = String(Date.now());
   }
   function paintReviewAudio(a) {
     const box = a.closest("[data-review-transport]"), dur = isFinite(a.duration) ? a.duration : 0, cur = a.currentTime || 0;
@@ -4911,10 +4921,12 @@
     const range = box.querySelector("[data-review-seek]"), time = box.querySelector("[data-review-time]"), play = box.querySelector('[data-act="review-audio-play"]');
     if (range) {
       range.max = dur.toFixed(1);
-      if (!(pointerDown && document.activeElement === range)) range.value = cur.toFixed(1);
+      const previewing = pointerDown && document.activeElement === range;
+      if (!previewing) range.value = cur.toFixed(1);
       range.disabled = !dur;
+      if (time && previewing) time.textContent = `${fmtClock(Number(range.value) || 0)} / ${dur ? fmtClock(dur) : "–:––"}`;
     }
-    if (time) time.textContent = `${fmtClock(cur)} / ${dur ? fmtClock(dur) : "–:––"}`;
+    if (time && !(pointerDown && document.activeElement === range)) time.textContent = `${fmtClock(cur)} / ${dur ? fmtClock(dur) : "–:––"}`;
     if (play) {
       const icon = play.querySelector("[data-review-icon]"), label = play.querySelector("[data-review-label]");
       if (icon) icon.innerHTML = a.ended ? ICON_REPLAY : a.paused ? ICON_PLAY : ICON_PAUSE;
@@ -7143,7 +7155,7 @@
             <p class="maker-error" id="card-fr-error" hidden>Enter a French word or phrase.</p></div>
           <div><label class="field">English meaning<input type="text" id="card-en" data-input="card-draft" value="${formVal("card-en")}" lang="en" placeholder="to take one’s time" required></label>
             <p class="maker-error" id="card-en-error" hidden>Enter the English meaning.</p></div>
-          <label class="field">Example (optional)<textarea id="card-ex" data-input="card-draft" rows="3" lang="fr" placeholder="Je prends mon temps.">${formVal("card-ex")}</textarea></label>
+          <label class="field">Example (optional) <span class="muted" style="font-weight:400">French - English</span><textarea id="card-ex" data-input="card-draft" rows="3" lang="fr" placeholder="Bonjour, madame - Hello, madam">${formVal("card-ex")}</textarea></label>
           <label class="field">Theme<select id="card-th" data-change="card-draft">${T.VOCAB.map((th) => `<option value="${th.id}"${deck.id === th.id ? " selected" : ""}>${esc(th.label)}</option>`).join("")}</select></label>
           <div class="maker-actions"><button type="submit" class="btn primary">Add card</button></div>
         </form>
@@ -7421,7 +7433,7 @@
           <label class="field">Notes ${note("meaning, usage, a reminder…")}<textarea id="ve-enNote" data-input="form" data-k="ve-enNote" rows="3">${f("enNote")}</textarea></label>
         </div>
       </div>
-      <label class="field">Examples ${note("in French, one per line, shown when the card flips")}<textarea id="ve-ex" data-input="form" data-k="ve-ex" rows="3" lang="fr">${f("ex")}</textarea></label>
+      <label class="field">Examples ${note("French - English, one per line, shown when the card flips")}<textarea id="ve-ex" data-input="form" data-k="ve-ex" rows="3" lang="fr">${f("ex")}</textarea></label>
       <p class="small muted">Notes show with their side of the card. Your review progress stays with the card.</p>
       <div class="row" style="justify-content:flex-start"><button class="btn primary" data-act="v-edit-save">Save <span class="kbd">⌘↵</span></button><button class="btn ghost" data-act="v-edit-cancel">Cancel <span class="kbd">Esc</span></button>${restore}</div>
     </div>`;
@@ -10039,7 +10051,7 @@
     "library-theme": selectLibraryTheme,
     "card-draft": updateCardDraft,
     "c-seek": (el) => { coSeek(Number(el.value) || 0); coSeekDone(); },
-    "review-seek": (el) => reviewAudioAction(el, "seek"),
+    "review-seek": reviewAudioSeek,
     "fx-for": (el) => { if (ui.fx.edit) ui.fx.edit.for = el.value; },
     tick: (el) => {
       const d = el.dataset.date, was = dayComplete(d);
@@ -10096,6 +10108,8 @@
     },
     "review-seek-preview": (el) => {
       const box = el.closest("[data-review-transport]"), a = box && box.querySelector("audio"), time = box?.querySelector("[data-review-time]"), dur = a && isFinite(a.duration) ? a.duration : 0;
+      delete el.dataset.seekCommitted;
+      delete el.dataset.seekCommittedAt;
       if (time) time.textContent = `${fmtClock(Number(el.value) || 0)} / ${dur ? fmtClock(dur) : "–:––"}`;
     },
     drill: (el) => { if (ui.drill) ui.drill.given = el.value; },
@@ -10147,7 +10161,7 @@
     if (fn) fn(el, e);
     tabSoon();
   });
-  ["loadedmetadata", "durationchange", "timeupdate", "play", "pause", "ended", "emptied"].forEach((type) => {
+  ["loadedmetadata", "durationchange", "timeupdate", "seeking", "seeked", "play", "pause", "ended", "emptied"].forEach((type) => {
     document.addEventListener(type, (e) => { if (e.target?.matches?.("[data-review-audio]")) paintReviewAudio(e.target); }, true);
   });
   document.addEventListener("input", (e) => {
@@ -10161,7 +10175,11 @@
     if (el && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && el.type === "text"))) lastField = el;
   });
   document.addEventListener("pointerdown", () => { pointerDown = true; }, true);
-  document.addEventListener("pointerup", () => { pointerDown = false; }, true);
+  document.addEventListener("pointerup", (e) => {
+    const seek = e.target?.closest?.("[data-review-seek]");
+    if (seek) reviewAudioSeek(seek);
+    pointerDown = false;
+  }, true);
   document.addEventListener("focusout", () => {
     if (!pendingRender) return;
     const retry = () => {

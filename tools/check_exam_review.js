@@ -10,11 +10,11 @@ const ui = { cx, c: { open: {} } }, viewEl = { nodes: [], querySelectorAll() { r
 let highlights = 0, hidden = true;
 const ctx = { ui, viewEl, document: { activeElement: null }, pointerDown: false, ico: () => "", ICON_BACK: "<svg></svg>", ICON_FWD: "<svg></svg>", ICON_PLAY: "<svg></svg>", ICON_PAUSE: "<svg></svg>", ICON_REPLAY: "<svg></svg>", ICON_STOP: "<svg></svg>", fmtClock: (n) => "0:" + String(Math.round(n)).padStart(2, "0"), S: { comp: new Map() }, arr: (v) => Array.isArray(v) ? v : [], esc, typo: esc, skillOf: (c) => c.skill, ansHidden: () => hidden, readingOption: (_, it, k) => esc(it.options[k]), coxPicture: () => "", paintMarks: () => highlights++ };
 vm.createContext(ctx);
-vm.runInContext(helpers + review + "\nthis.reviewTest = {examReviewKey, examReviewNode, rememberExamReview, examReviewItem, mountExamReviewQuestion, reviewAudio, reviewAudioAction};", ctx);
-const { examReviewKey, examReviewNode, rememberExamReview, examReviewItem, mountExamReviewQuestion, reviewAudio, reviewAudioAction } = ctx.reviewTest;
+vm.runInContext(helpers + review + "\nthis.reviewTest = {examReviewKey, examReviewNode, rememberExamReview, examReviewItem, mountExamReviewQuestion, reviewAudio, reviewAudioAction, reviewAudioSeek};", ctx);
+const { examReviewKey, examReviewNode, rememberExamReview, examReviewItem, mountExamReviewQuestion, reviewAudio, reviewAudioAction, reviewAudioSeek } = ctx.reviewTest;
 const audioMarkup = reviewAudio("mock-audio.mp3");
 assert.match(audioMarkup, /data-input="review-seek-preview" data-change="review-seek"/);
-let audioBox, audioRange = { value: "0", max: "0", disabled: false, closest: () => audioBox }, audioTime = { textContent: "" }, audioIcon = { innerHTML: "" }, audioLabel = { textContent: "" };
+let audioBox, audioRange = { value: "0", max: "0", disabled: false, dataset: {}, closest: () => audioBox }, audioTime = { textContent: "" }, audioIcon = { innerHTML: "" }, audioLabel = { textContent: "" };
 const audio = { currentTime: 12, duration: 60, paused: true, ended: false,
   play() { this.paused = false; this.ended = false; return Promise.resolve(); }, pause() { this.paused = true; },
   closest: () => audioBox };
@@ -27,6 +27,11 @@ assert.equal(audio.currentTime, 12, "right seek moves forward five seconds");
 audioRange.value = "27";
 reviewAudioAction(audioRange, "seek");
 assert.equal(audio.currentTime, 27, "drag seek commits its selected position");
+audioRange.value = "39";
+reviewAudioSeek(audioRange);
+assert.equal(audio.currentTime, 39, "a single pointer release commits the scrubbed position");
+reviewAudioSeek(audioRange);
+assert.equal(audio.currentTime, 39, "a trailing change event does not trigger an extra seek");
 reviewAudioAction(audioControl, "play");
 assert.equal(audio.paused, false, "play starts the recording");
 audio.paused = true; audio.ended = true; audio.currentTime = 60;
@@ -98,6 +103,14 @@ root.dataset.examReview = examReviewKey({ ...cx, attemptId: "another-attempt" })
 mountExamReviewQuestion(el);
 assert.equal(mounts, 1, "Closed, detached or stale questions must not mount");
 console.log("Exam review: deferred bodies, saved open/closed questions and transcripts, attempt isolation, latest corrections and single player mounting pass.");
+
+const exampleSplit = source.slice(source.indexOf("  function exSplit(l)"), source.indexOf("  // A card's examples"));
+vm.runInContext(exampleSplit + "\nthis.splitExample = exSplit;", ctx);
+assert.deepEqual(Array.from(ctx.splitExample("Bonjour, madam - Hello, madam")), ["Bonjour, madam", "Hello, madam"]);
+assert.deepEqual(Array.from(ctx.splitExample("J'ai pris un rendez-vous - I made an appointment")), ["J'ai pris un rendez-vous", "I made an appointment"]);
+assert.deepEqual(Array.from(ctx.splitExample("Bonjour, madame — Hello, madam")), ["Bonjour, madame", "Hello, madam"], "Older em dash examples still work");
+assert.match(source, /placeholder="Bonjour, madame - Hello, madam"/);
+console.log("Vocabulary examples: spaced hyphen parsing, compound hyphens and existing em dash examples pass.");
 
 // Follow a listening retry from today's plan, through a wrong answer and a blank, back to the saved result.
 const retry = source.slice(source.indexOf("  function examMisses("), source.indexOf("  // The exam page:"));

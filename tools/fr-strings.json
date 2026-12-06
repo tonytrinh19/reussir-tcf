@@ -3611,7 +3611,7 @@
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "<h2>Revoir mes erreurs</h2>… <p>… · Question … · Erreur … / …</p> … … … … … <p><b>…</b></p> … …"
+   "<button>←</button><h2>Revoir mes erreurs</h2><button>→</button> … <p>… · Question … · Erreur … / …</p> … … … … … <p><b>…</b></p> … …"
   ]
  },
  {
@@ -5715,7 +5715,8 @@
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "…<button>……</button>… <button>…Stop</button> <span>… / …</span>"
+   "…<button>……</button>… <button>…Stop</button> <span>… / …</span>",
+   "<button>…−5 s</button><button><span>…</span><span>Play</span></button><button>…+5 s</button><button>…Stop</button> <span>0:00 / –:––</span>"
   ]
  },
  {
@@ -6578,7 +6579,8 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "5 seconds back"
+   "5 seconds back",
+   "<button>…−5 s</button><button><span>…</span><span>Play</span></button><button>…+5 s</button><button>…Stop</button> <span>0:00 / –:––</span>"
   ]
  },
  {
@@ -6587,7 +6589,8 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "5 seconds forward"
+   "5 seconds forward",
+   "<button>…−5 s</button><button><span>…</span><span>Play</span></button><button>…+5 s</button><button>…Stop</button> <span>0:00 / –:––</span>"
   ]
  },
  {
@@ -8565,7 +8568,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) … Theme … <button>Add card</button> <h3>Preview</h3> <span>…<"
+   "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) <span>French - English</span> … Theme … <button>Add card</but"
   ]
  },
  {
@@ -8583,7 +8586,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) … Theme … <button>Add card</button> <h3>Preview</h3> <span>…<"
+   "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) <span>French - English</span> … Theme … <button>Add card</but"
   ]
  },
  {
@@ -11621,6 +11624,15 @@
   "where": "app",
   "ctx": [
    "# Titre a section heading - point a bullet | a | b | a table: the first row is the header > … a taped note, for the memory trick ! … a red-pen “Attention” box = Phrase — English an example >> me te :: label | le la | *verbe an order chain: numbered, coloured s"
+  ]
+ },
+ {
+  "id": "cc8620ad7b54",
+  "text": "Bonjour, madame - Hello, madam",
+  "kind": "exact",
+  "where": "attr:placeholder",
+  "ctx": [
+   "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) <span>French - English</span> … Theme … <button>Add card</but"
   ]
  },
  {
@@ -16113,7 +16125,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) … Theme … <button>Add card</button> <h3>Preview</h3> <span>…<"
+   "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) <span>French - English</span> … Theme … <button>Add card</but"
   ]
  },
  {
@@ -16122,7 +16134,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) … Theme … <button>Add card</button> <h3>Preview</h3> <span>…<",
+   "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) <span>French - English</span> … Theme … <button>Add card</but",
    "<p>French side</p> French Notes … … <p>English side</p> English Notes … … Examples … … <p>Notes show with their side of the card. Your review progress stays with the card.</p> <button>Save <span>⌘↵</span></button><button>Cancel <span>Esc</span></button>…"
   ]
  },
@@ -16162,7 +16174,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) … Theme … <button>Add card</button> <h3>Preview</h3> <span>…<"
+   "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) <span>French - English</span> … Theme … <button>Add card</but"
   ]
  },
  {
@@ -16198,7 +16210,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) … Theme … <button>Add card</button> <h3>Preview</h3> <span>…<"
+   "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) <span>French - English</span> … Theme … <button>Add card</but"
   ]
  },
  {
@@ -16240,7 +16252,7 @@
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "<h2>Revoir mes erreurs</h2>… <p>… · Question … · Erreur … / …</p> … … … … … <p><b>…</b></p> … …"
+   "<button>←</button><h2>Revoir mes erreurs</h2><button>→</button> … <p>… · Question … · Erreur … / …</p> … … … … … <p><b>…</b></p> … …"
   ]
  },
  {
@@ -16988,7 +17000,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) … Theme … <button>Add card</button> <h3>Preview</h3> <span>…<"
+   "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) <span>French - English</span> … Theme … <button>Add card</but"
   ]
  },
  {
@@ -17006,7 +17018,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<li> <p><b>…</b> <span>· …</span></p> Examples <span>one per line, French — English</span> … <button>Save</button><button>Not now</button> </li>",
+   "<li> <p><b>…</b> <span>· …</span></p> Examples <span>one per line, French - English</span> … <button>Save</button><button>Not now</button> </li>",
    "Exemples · Examples",
    "<h2>Examples</h2> …"
   ]
@@ -17924,6 +17936,24 @@
   ]
  },
  {
+  "id": "61ca30d85298",
+  "text": "French - English",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) <span>French - English</span> … Theme … <button>Add card</but"
+  ]
+ },
+ {
+  "id": "60958043f3de",
+  "text": "French - English, one per line, shown when the card flips",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "French - English, one per line, shown when the card flips"
+  ]
+ },
+ {
   "id": "b2fbdc1b5cef",
   "text": "French → English",
   "kind": "exact",
@@ -17963,7 +17993,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) … Theme … <button>Add card</button> <h3>Preview</h3> <span>…<",
+   "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) <span>French - English</span> … Theme … <button>Add card</but",
    "<p>French side</p> French Notes … … <p>English side</p> English Notes … … Examples … … <p>Notes show with their side of the card. Your review progress stays with the card.</p> <button>Save <span>⌘↵</span></button><button>Cancel <span>Esc</span></button>…"
   ]
  },
@@ -17982,7 +18012,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) … Theme … <button>Add card</button> <h3>Preview</h3> <span>…<"
+   "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) <span>French - English</span> … Theme … <button>Add card</but"
   ]
  },
  {
@@ -19889,15 +19919,6 @@
   ]
  },
  {
-  "id": "a64f242ecc2d",
-  "text": "in French, one per line, shown when the card flips",
-  "kind": "exact",
-  "where": "app",
-  "ctx": [
-   "in French, one per line, shown when the card flips"
-  ]
- },
- {
   "id": "d6e91b2a4cb1",
   "text": "in progress",
   "kind": "exact",
@@ -20428,15 +20449,6 @@
   "kind": "exact",
   "where": "content:drill",
   "ctx": []
- },
- {
-  "id": "35e627d34ab5",
-  "text": "Je prends mon temps.",
-  "kind": "exact",
-  "where": "attr:placeholder",
-  "ctx": [
-   "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) … Theme … <button>Add card</button> <h3>Preview</h3> <span>…<"
-  ]
  },
  {
   "id": "3efe125e6b7b",
@@ -24437,7 +24449,8 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "Next"
+   "Next",
+   "<button>←</button><h2>Revoir mes erreurs</h2><button>→</button> … <p>… · Question … · Erreur … / …</p> … … … … … <p><b>…</b></p> … …"
   ]
  },
  {
@@ -25372,7 +25385,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<li> <p><b>…</b> <span>· …</span></p> Examples <span>one per line, French — English</span> … <button>Save</button><button>Not now</button> </li>"
+   "<li> <p><b>…</b> <span>· …</span></p> Examples <span>one per line, French - English</span> … <button>Save</button><button>Not now</button> </li>"
   ]
  },
  {
@@ -26555,12 +26568,12 @@
   "ctx": []
  },
  {
-  "id": "b700d8ce6951",
-  "text": "one per line, French — English",
+  "id": "04203d46ff00",
+  "text": "one per line, French - English",
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<li> <p><b>…</b> <span>· …</span></p> Examples <span>one per line, French — English</span> … <button>Save</button><button>Not now</button> </li>"
+   "<li> <p><b>…</b> <span>· …</span></p> Examples <span>one per line, French - English</span> … <button>Save</button><button>Not now</button> </li>"
   ]
  },
  {
@@ -28289,7 +28302,8 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "Play"
+   "Play",
+   "<button>…−5 s</button><button><span>…</span><span>Play</span></button><button>…+5 s</button><button>…Stop</button> <span>0:00 / –:––</span>"
   ]
  },
  {
@@ -28560,7 +28574,8 @@
   "kind": "exact",
   "where": "attr:aria-label",
   "ctx": [
-   "…<button>……</button>… <button>…Stop</button> <span>… / …</span>"
+   "…<button>……</button>… <button>…Stop</button> <span>… / …</span>",
+   "<button>…−5 s</button><button><span>…</span><span>Play</span></button><button>…+5 s</button><button>…Stop</button> <span>0:00 / –:––</span>"
   ]
  },
  {
@@ -28867,7 +28882,7 @@
   "kind": "exact",
   "where": "attr:placeholder",
   "ctx": [
-   "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) … Theme … <button>Add card</button> <h3>Preview</h3> <span>…<"
+   "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) <span>French - English</span> … Theme … <button>Add card</but"
   ]
  },
  {
@@ -28978,7 +28993,7 @@
   "where": "attr:aria-label",
   "ctx": [
    "<a>← …</a><span>…</span> Titre <span>In English <span>· optional</span></span> <span>Kind</span> … <span>Linked page <span>· optional: that page shows a tab to this sheet</span></span> None … … La fiche … … … <button>Save <span>⌘↵</span></button><a>Cancel <spa",
-   "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) … Theme … <button>Add card</button> <h3>Preview</h3> <span>…<"
+   "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) <span>French - English</span> … Theme … <button>Add card</but"
   ]
  },
  {
@@ -29706,7 +29721,7 @@
   "where": "app",
   "ctx": [
    "Question …",
-   "<h2>Revoir mes erreurs</h2>… <p>… · Question … · Erreur … / …</p> … … … … … <p><b>…</b></p> … …",
+   "<button>←</button><h2>Revoir mes erreurs</h2><button>→</button> … <p>… · Question … · Erreur … / …</p> … … … … … <p><b>…</b></p> … …",
    "<button>…</button>"
   ]
  },
@@ -29716,7 +29731,7 @@
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "<h2>Revoir mes erreurs</h2>… <p>… · Question … · Erreur … / …</p> … … … … … <p><b>…</b></p> … …"
+   "<button>←</button><h2>Revoir mes erreurs</h2><button>→</button> … <p>… · Question … · Erreur … / …</p> … … … … … <p><b>…</b></p> … …"
   ]
  },
  {
@@ -31487,7 +31502,7 @@
   "where": "app",
   "ctx": [
    "Revoir mes erreurs",
-   "<h2>Revoir mes erreurs</h2>… <p>… · Question … · Erreur … / …</p> … … … … … <p><b>…</b></p> … …"
+   "<button>←</button><h2>Revoir mes erreurs</h2><button>→</button> … <p>… · Question … · Erreur … / …</p> … … … … … <p><b>…</b></p> … …"
   ]
  },
  {
@@ -32041,7 +32056,7 @@
   "ctx": [
    "… … … … … … … … … … <button>Save <span>↵</span></button><button>Cancel <span>Esc</span></button>",
    "<li> ……… … <span>……</span><span><button>Save</button>…</span> </li>",
-   "<li> <p><b>…</b> <span>· …</span></p> Examples <span>one per line, French — English</span> … <button>Save</button><button>Not now</button> </li>"
+   "<li> <p><b>…</b> <span>· …</span></p> Examples <span>one per line, French - English</span> … <button>Save</button><button>Not now</button> </li>"
   ]
  },
  {
@@ -34496,7 +34511,7 @@
   "ctx": [
    "<span><span>Claude is thinking</span><button>Stop</button></span>",
    "…<button>……</button>… <button>…Stop</button> <span>… / …</span>",
-   "… <p>Claude is writing your exam: the … questions (… of …)</p><p>Six batches, from A1 to C2. It usually takes one to three minutes, and you can practise on another page meanwhile.</p> <button>Stop</button>"
+   "<button>…−5 s</button><button><span>…</span><span>Play</span></button><button>…+5 s</button><button>…Stop</button> <span>0:00 / –:––</span>"
   ]
  },
  {
@@ -38574,7 +38589,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) … Theme … <button>Add card</button> <h3>Preview</h3> <span>…<",
+   "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) <span>French - English</span> … Theme … <button>Add card</but",
    "<summary><span>Deck by theme</span><span><i></i><i></i><i>…</i></span><span></span></summary> Search all themes <button>Clear search</button> <p></p> <button>Show more cards</button> <p>Themes <span>…</span></p> … Theme … <h3>…</h3><p>…</p> … Cards … Learned …",
    "<h2>New cards</h2>… Theme … … <button>Learn … new</button> …"
   ]
@@ -40036,7 +40051,7 @@
   "kind": "exact",
   "where": "attr:placeholder",
   "ctx": [
-   "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) … Theme … <button>Add card</button> <h3>Preview</h3> <span>…<"
+   "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) <span>French - English</span> … Theme … <button>Add card</but"
   ]
  },
  {
