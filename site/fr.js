@@ -24,7 +24,7 @@ window.TCF.FR = {
 "-gant or -guant: fatigant, fatiguant": "-gant ou -guant : fatigant, fatiguant",
 "-rai or -rais": "-rai ou -rais",
 ". Make it next week's extra focus.": ". Fais-en ta priorité pour la semaine prochaine.",
-". Now correct the ones you found. The ones you missed are in red; their corrections come after.": ". Corrige maintenant celles que tu as trouvées. Celles que tu as manquées sont en rouge ; leurs corrections viennent ensuite.",
+". Now correct the ones you found. After that, each missed mistake becomes a multiple-choice practice question.": ". Corrige maintenant celles que tu as repérées. Ensuite, chaque faute manquée fera l’objet d’une question à choix multiples.",
 ". On the real test, a task outside its range can be marked « A1 non atteint », and a blank one counts 0.": ". Au vrai test, une tâche hors fourchette peut être annotée « A1 non atteint », et une tâche vierge vaut 0.",
 "/2 consecutive": "/2 consécutives",
 "/2 corrected writing submissions so far": "/2 soumissions d'expression écrite corrigées pour l'instant",
@@ -262,7 +262,7 @@ window.TCF.FR = {
 "A retake is good practice, but you'll remember some answers, so its score won't count toward your NCLC estimate.": "Refaire un test est un bon entraînement, mais comme tu te souviendras de certaines réponses, ce score ne comptera pas pour ton estimation NCLC.",
 "A retake: it doesn't count toward your estimate.": "Un nouvel essai : il ne compte pas dans ton estimation.",
 "A rota where each picks tasks, swapped every month, and the bathroom in turns: they'll share the chores more fairly. Washing up is what she always does now, and nothing says Max takes it over; nobody mentions hiring help; and the bins still have to go out.": "Un tableau de roulement où chacun choisit des tâches, changées chaque mois, et la salle de bains à tour de rôle : ils partageront les corvées plus équitablement. La vaisselle est ce qu'elle fait toujours actuellement, et rien ne dit que Max la reprend ; personne ne mentionne l'embauche d'une aide ; et il faut toujours sortir les poubelles.",
-"A round is one of your corrected texts with every mistake Claude found in it put back, exactly as you wrote it; the rest is the corrected version. Tap the words that look wrong and check, then pick the right version of each mistake you found, from four. A mistake is caught when it's found and fixed, and fixed once you've caught it twice in a row. Your EE drafts come first, the one with the most mistakes not fixed yet. Mistakes that aren't in a text (from your error log) come as « Hors texte » cards, and style tips, where what you wrote was already correct, are practised apart.": "Un tour consiste en l'un de tes textes corrigés dans lequel toutes les erreurs trouvées par Claude ont été remises telles que tu les as écrites ; le reste correspond à la version corrigée. Tape sur les mots qui te semblent incorrects et vérifie, puis choisis la bonne version de chaque erreur parmi quatre. Une erreur est validée quand elle est trouvée et corrigée, et réussie quand tu l'as trouvée deux fois de suite. Tes brouillons d'EE passent en premier, en commençant par celui qui a le plus d'erreurs non corrigées. Les erreurs qui ne proviennent pas d'un texte (issues de ton journal d'erreurs) apparaissent sous forme de cartes « Hors texte », et les conseils de style, là où ce que tu as écrit était déjà correct, sont travaillés à part.",
+"A round is one of your corrected texts with every mistake Claude found in it put back, exactly as you wrote it; the rest is the corrected version. Tap the words that look wrong and check, then pick the right version of every mistake, including the ones you missed. A mistake is caught when it's found and fixed, and fixed once you've caught it twice in a row. Your EE drafts come first, the one with the most mistakes not fixed yet. Mistakes that aren't in a text (from your error log) come as « Hors texte » cards, and style tips, where what you wrote was already correct, are practised apart.": "Un tour reprend toutes les erreurs relevées par Claude dans l’un de tes textes corrigés, exactement comme tu les as écrites ; le reste est la version corrigée. Appuie sur les mots qui te semblent incorrects et vérifie, puis choisis la bonne version de chaque erreur, y compris celles que tu n’as pas repérées. Une erreur est validée quand tu l’as repérée et corrigée ; elle est considérée comme acquise après deux réussites consécutives. Tes brouillons d’EE passent en premier, en commençant par celui qui contient le plus d’erreurs à revoir. Les erreurs qui ne figurent pas dans un texte (issues de ton journal d’erreurs) sont proposées en cartes « Hors texte », et les conseils de style, lorsque ta formulation était déjà correcte, sont travaillés à part.",
 "A saved exam is waiting. Resume or discard it before starting this paper.": "Un examen est en pause. Tu peux le reprendre ou l’abandonner avant de commencer ce sujet.",
 "A short text like the ones the TCF asks you to write, with a few mistakes of the kinds you make. It's the proofreading pass to do on every draft before you hand it in.": "Un texte court semblable à ceux demandés au TCF, comportant quelques erreurs du type de celles que tu fais. C'est l'exercice de relecture à effectuer sur chaque brouillon avant de le rendre.",
 "A single event this morning: j'ai oublié.": "Un événement unique ce matin : j'ai oublié.",
@@ -893,6 +893,7 @@ window.TCF.FR = {
 "Correct a writing task with Claude and it shows here.": "Corrige une tâche d'expression écrite avec Claude et elle apparaît ici.",
 "Correct form": "Forme correcte",
 "Correct with Claude": "Corriger avec Claude",
+"Correct — nice recovery.": "Exact — bien rattrapé !",
 "Corrected": "Corrigé",
 "Corrected and saved drafts collect here, with their word counts.": "Les brouillons corrigés et enregistrés se trouvent ici, avec leur nombre de mots.",
 "Corrected text": "Texte corrigé",
@@ -2007,6 +2008,7 @@ window.TCF.FR = {
 "Not rendus: compte is the direct object of rendre.": "Pas rendus : compte est le COD de rendre.",
 "Not spotted": "Non repéré",
 "Not spotted in the text": "Non repéré dans le texte",
+"Not spotted · now practise it": "Non repérée · entraîne-toi maintenant",
 "Not spotted.": "Non repéré.",
 "Not started": "Non commencé",
 "Not yet": "Pas encore",
@@ -3106,6 +3108,7 @@ window.TCF.FR = {
 "The correct answer rewords « Ils développent ainsi une belle autonomie dans leurs trajets de tous les jours ». The idea of reducing morning tardiness (« réduire le taux de retards le matin ») was an initial expectation of school managers, not the main outcome. Interest in technical careers is not mentioned in the audio. Finally, avoiding dependence on the school bus does not mean family transportation expenses were lowered.": "La bonne réponse reformule « Ils développent ainsi une belle autonomie dans leurs trajets de tous les jours ». L'idée de réduire les retards le matin (« réduire le taux de retards le matin ») était une attente initiale de la direction de l'école, et non le résultat principal. L'intérêt pour les carrières techniques n'est pas mentionné dans l'audio. Enfin, éviter la dépendance envers l'autobus scolaire ne signifie pas que les dépenses de transport des familles ont diminué.",
 "The correct location is confirmed when speaker A suggests « Posons-le plutôt à côté des imprimantes dans le couloir » and B agrees with « Parfait, faisons comme ça ! ». « Près de la machine à café » was speaker A's initial suggestion, but B rejects it because it gets too crowded during breaks. « Au fond du local d'archives » was an idea B had considered, but discarded because nobody goes there. « À l'accueil de l'immeuble » is never mentioned in the conversation.": "Le bon emplacement est confirmé lorsque l'interlocuteur A propose « Posons-le plutôt à côté des imprimantes dans le couloir » et que B approuve avec « Parfait, faisons comme ça ! ». « Près de la machine à café » était la proposition initiale de l'interlocuteur A, mais B la refuse parce qu'il y a trop de monde pendant les pauses. « Au fond du local d'archives » était une idée que B avait envisagée, mais abandonnée parce que personne n'y va. « À l'accueil de l'immeuble » n'est jamais mentionné dans la conversation.",
 "The corrected text": "Le texte corrigé",
+"The correction is:": "La correction est :",
 "The customer asks if a specific French grammar book is available on the shelves. Only reply A (« A. Oui, elle est tout au fond. ») directly confirms availability and points to its location. Reply B answers a question about the book's price, Reply C explains what the book is used for, and Reply D gives the bookstore's closing time.": "La cliente demande si un livre de grammaire française précis est disponible dans les rayons. Seule la réponse A (« A. Oui, elle est tout au fond. ») confirme directement sa disponibilité et indique son emplacement. La réponse B répond à une question sur le prix du livre, la réponse C explique à quoi sert le livre et la réponse D donne l'heure de fermeture de la librairie.",
 "The customer asks whether paying by card is possible: « Bien sûr, le terminal est juste ici ». A reuses « carte » to mean the menu, B gives the price, and C talks about a ticket office's hours.": "Le client demande s'il est possible de payer par carte : « Bien sûr, le terminal est juste ici ». A réutilise « carte » au sens de menu, B donne le prix, et C parle des horaires d'un guichet.",
 "The cut is gradual (« La baisse sera progressive ») and « peu de clients ont d'ailleurs perçu la différence ». The doctors say ready meals are the main source.": "La réduction est progressive (« La baisse sera progressive ») et « peu de clients ont d'ailleurs perçu la différence ». Les médecins affirment que les plats cuisinés sont la source principale.",
@@ -3208,7 +3211,7 @@ window.TCF.FR = {
 "The next event in the sequence: passé composé.": "L'événement suivant dans la suite des actions : passé composé.",
 "The numbers": "Les chiffres",
 "The official preparation partner: 560 questions in listening, language structure and reading, written by the test's own designers and validated by France Éducation International. Real audio and video.": "Le partenaire officiel de préparation : 560 questions de compréhension orale, structure de la langue et compréhension écrite, rédigées par les concepteurs du test et validées par France Éducation international. Vrais audios et vidéos.",
-"The ones you missed are underlined in red; their corrections come with the results.": "Ceux que tu as manqués sont soulignés en rouge ; leurs corrections s'affichent avec les résultats.",
+"The ones you missed are underlined in red; you'll answer a practice question for each one too.": "Les erreurs manquées sont soulignées en rouge ; tu répondras aussi à une question pour chacune.",
 "The ongoing action takes the imparfait, the interruption the passé composé.": "L'action en cours prend l'imparfait, l'interruption le passé composé.",
 "The paper could not be opened. Try again.": "Impossible d’ouvrir le sujet. Réessaie.",
 "The paramedic explains that he had to adapt his mindset: « Il m'a fallu apprendre à composer avec leur attachement affectif, au lieu de vouloir l'effacer », which means taking their emotional closeness into account rather than suppressing it. « Exiger une neutralité rigoureuse » is what he realized he could not do (« je ne devais pas exiger une froide neutralité »). « Maintenir la distance professionnelle habituelle » was his former urban habit in Montréal, which did not fit the northern context. « Négocier de nouveaux financements » is never mentioned in the testimonial.": "L'ambulancier explique qu'il a dû adapter sa façon de penser : « Il m'a fallu apprendre à composer avec leur attachement affectif, au lieu de vouloir l'effacer », ce qui signifie prendre en compte leur proximité affective plutôt que de la supprimer. « Exiger une neutralité rigoureuse » est ce qu'il a compris qu'il ne pouvait pas faire (« je ne devais pas exiger une froide neutralité »). « Maintenir la distance professionnelle habituelle » était son ancienne habitude urbaine à Montréal, qui ne convenait pas au contexte nordique. « Négocier de nouveaux financements » n'est jamais mentionné dans le témoignage.",
@@ -3847,6 +3850,7 @@ window.TCF.FR = {
 "You have an unfinished exam:": "Tu as un examen en cours :",
 "You have an unfinished mock:": "Tu as un examen blanc en cours :",
 "You have unsaved changes: ⌘↵ saves them, Cancel throws them away.": "Modifications non enregistrées : ⌘↵ les enregistre, Annuler les supprime.",
+"You missed this one. Choose the correction.": "Tu n’avais pas repéré cette erreur. Choisis la correction.",
 "You reached the drill target. Try using this rule in your next text.": "Tu as atteint l’objectif en exercice. Essaie maintenant d’appliquer cette règle dans ton prochain texte.",
 "You understood nearly everything.": "Tu as presque tout compris.",
 "You wrote:": "Tu as écrit :",
@@ -4118,6 +4122,7 @@ window.TCF.FR = {
 "nouvelle": "nouvelle",
 "nouvelle · new card": "nouvelle · carte neuve",
 "now": "maintenant",
+"now practise it": "entraîne-toi maintenant",
 "objectif 90 %": "objectif 90 %",
 "of 20 reviews": "sur 20 révisions",
 "of 3 in a row so far": "sur 3 d'affilée pour l'instant",
@@ -5729,8 +5734,8 @@ window.TCF.FR = {
 "{0} : retirées"
 ],
 [
-"{0}. Now correct the ones you found. The ones you missed are in red; their corrections come after.",
-"{0}. Corrige maintenant celles que tu as trouvées. Celles manquées sont en rouge ; leurs corrections viennent après."
+"{0}. Now correct the ones you found. After that, each missed mistake becomes a multiple-choice practice question.",
+"{0}. Corrige maintenant celles que tu as repérées. Ensuite, chaque faute manquée fera l’objet d’une question à choix multiples."
 ],
 [
 "{0}. On the real test, a task outside its range can be marked « A1 non atteint », and a blank one counts 0.",
@@ -7331,6 +7336,10 @@ window.TCF.FR = {
 [
 "The coach suggests {0} and {1}.",
 "Claude suggère {0} et {1}."
+],
+[
+"The correction is: {0}",
+"La correction est : {0}"
 ],
 [
 "There's no built-in {0} set on {1} yet{2}, so here's another set.",

@@ -2219,8 +2219,9 @@
     loose.forEach((m) => cards.push({ k: -1, mk: m.wrong, wrong: (m.use && m.use.yours) || m.wrong, q: m.q || "___", options: mineOptions(m, 4), why: (m.use && m.use.why) || m.why, cat: m.cat }));
     return cards.map((c) => Object.assign(c, { order: shuffle(c.options.map((_, i) => i)) }));
   }
-  // The cards on screen: one for each mistake you found, and the « Hors texte » ones.
-  const mhShown = (h) => (h.found ? h.cards.map((_, ci) => ci).filter((ci) => h.cards[ci].k < 0 || h.found[h.cards[ci].k]) : []);
+  // The cards on screen: every mistake in the text, plus « Hors texte » items.
+  // The follow-up choices cover every mistake in the text, including ones the learner did not spot.
+  const mhShown = (h) => (h.found ? h.cards.map((_, ci) => ci) : []);
   let mhScroll = ""; // where to bring the page after the next redraw: the cards after Check, the next card after a pick
   function mhStart() {
     const all = mineAll(), pr = mineNextText(all);
@@ -2268,7 +2269,7 @@
     if (!h || h.saved) return;
     const items = h.cards.map((c, ci) => {
       const found = c.k < 0 || !!h.found[c.k], p = h.pick[ci];
-      return { kind: "choice", mk: c.mk, q: c.q, options: c.options, a: [c.options[0]], why: str(c.why), given: found && p != null ? c.options[p] : "", ok: found && p === 0, found, k: c.k, wrong: c.wrong, cat: c.cat || "" };
+      return { kind: "choice", mk: c.mk, q: c.q, options: c.options, a: [c.options[0]], why: str(c.why), given: p != null ? c.options[p] : "", ok: found && p === 0, found, k: c.k, wrong: c.wrong, cat: c.cat || "" };
     });
     const id = uid();
     h.saved = id;
@@ -2304,7 +2305,7 @@
     const cats = new Map(mineAll().map((m) => [m.key, m.cat]));
     const cards = items.map((it, ci) => ({ k: ks[ci], mk: it.mk, wrong: ks[ci] >= 0 ? pr.mistakes[ks[ci]][0] : it.wrong || it.mk, q: it.q, options: arr(it.options), why: it.why, cat: it.cat || cats.get(norm(it.mk)) || "", found: !!it.found, order: arr(it.options).map((_, i) => i) }));
     const pick = {};
-    items.forEach((it, ci) => { const p = arr(it.options).indexOf(it.given); if (it.found && it.given && p >= 0) pick[ci] = p; });
+    items.forEach((it, ci) => { const p = arr(it.options).indexOf(it.given); if (it.given && p >= 0) pick[ci] = p; });
     const found = pr.mistakes.map((_, k) => { const ci = ks.indexOf(k); return ci >= 0 && !!items[ci].found; });
     return { pr, cards, picks: arr(d.picks).slice(), found, extra: d.extra || 0, pick, saved: d.id, done: true, at: d.ts || 0, secs: d.secs || 0, lastT: Date.now(), review: { date: d.date, score: d.score, total: d.total } };
   }
@@ -6273,10 +6274,10 @@
       ${card}
       ${prep}
       <div class="row">${start}${retryBtn("mine", "errors")}${style}${retryBtn("mine", "style")}</div>
-      ${fold("how-mine", "Comment ça marche · How it works", `<p class="small muted">A round is one of your corrected texts with every mistake Claude found in it put back, exactly as you wrote it; the rest is the corrected version. Tap the words that look wrong and check, then pick the right version of each mistake you found, from four. A mistake is caught when it's found and fixed, and fixed once you've caught it twice in a row. Your EE drafts come first, the one with the most mistakes not fixed yet. Mistakes that aren't in a text (from your error log) come as « Hors texte » cards, and style tips, where what you wrote was already correct, are practised apart.</p>`)}
+      ${fold("how-mine", "Comment ça marche · How it works", `<p class="small muted">A round is one of your corrected texts with every mistake Claude found in it put back, exactly as you wrote it; the rest is the corrected version. Tap the words that look wrong and check, then pick the right version of every mistake, including the ones you missed. A mistake is caught when it's found and fixed, and fixed once you've caught it twice in a row. Your EE drafts come first, the one with the most mistakes not fixed yet. Mistakes that aren't in a text (from your error log) come as « Hors texte » cards, and style tips, where what you wrote was already correct, are practised apart.</p>`)}
     </section>`;
   }
-  // A round: the text to proofread, then a card for each mistake found, then the results.
+  // A round: the text to proofread, then a card for every mistake (found or missed), then the results.
   function mineBox(h, all) {
     const pr = h.pr, key = hk((pr ? pr.ref : "loose") + "|" + h.at), n = pr ? pr.mistakes.length : 0;
     const head = `<div class="drill-head"><span class="eyebrow">Mes erreurs · ${pr ? esc(pr.title) : "Hors texte"}</span>${pr ? `<span class="small muted num">${n} faute${n > 1 ? "s" : ""}</span>` : ""}</div>${pr && pr.sujet ? `<p class="mh-sujet"><b>Sujet :</b> ${typo(clip(pr.sujet, 220))}</p>` : ""}`;
@@ -6292,7 +6293,7 @@
     if (!h.done) {
       const picked = shown.filter((ci) => h.pick[ci] != null).length, w = shown.length ? (picked / shown.length) * 100 : 100;
       const cur = shown.find((ci) => h.pick[ci] == null);
-      const said = pr ? `<p>You found <b>${found} of ${n}</b>${extra ? `, and ${extra}` : ""}.${found ? " Now pick the right version of each one." : ""}${found < n ? " The ones you missed are underlined in red; their corrections come with the results." : ""}</p>` : `<p>Mistakes that aren't in one of your texts. Pick the right version of each.</p>`;
+      const said = pr ? `<p>You found <b>${found} of ${n}</b>${extra ? `, and ${extra}` : ""}.${found ? " Now pick the right version of each one." : ""}${found < n ? " The ones you missed are underlined in red; you'll answer a practice question for each one too." : ""}</p>` : `<p>Mistakes that aren't in one of your texts. Pick the right version of each.</p>`;
       return `<section class="panel drill mh" id="drill-area">${head}
         ${said}
         ${pr ? mhText(pr, h, key) : ""}
@@ -6362,7 +6363,7 @@
   function mhCard(h, ci, key, cur) {
     const c = h.cards[ci], p = h.pick[ci], done = p != null;
     const head = c.k >= 0
-      ? `<span class="pr-n">${c.k + 1}</span><span class="mh-was">« ${typo(c.wrong)} »</span>`
+      ? `${h.found && !h.found[c.k] ? `<span class="pill bad">Not spotted · now practise it</span>` : ""}<span class="pr-n">${c.k + 1}</span><span class="mh-was">« ${typo(c.wrong)} »</span>`
       : `<span class="pill">Hors texte</span>${c.q && c.q !== "___" ? `<span class="mh-q">${typo(c.q).replace("___", "<b>_____</b>")}</span>` : ""}`;
     const opts = c.order.map((oi, pos) => {
       const st = done ? (oi === 0 ? "ok" : oi === p ? "bad" : "dim") : "";
@@ -6482,6 +6483,33 @@
     h.extra = h.picks.filter((i) => toks[i] && toks[i].k < 0).length;
     if (h.found.some(Boolean)) render(true); else huntFinish();
   }
+  // Missed proofreading errors become a short choice question after the learner finishes their own corrections.
+  // Distractors reuse error forms from the same grammar category, with the planted error as a concrete option.
+  function huntPractice(pr, k) {
+    const [wrong, accepted, cat] = pr.mistakes[k], good = arr(accepted).map((x) => str(x).trim()).filter(Boolean).slice(0, 1);
+    const key = (x) => norm(x);
+    const seen = new Set(good.map(key));
+    const bad = [];
+    const add = (x) => { x = str(x).trim(); const n = key(x); if (!x || !n || seen.has(n)) return; seen.add(n); bad.push(x); };
+    add(wrong);
+    const source = PR.flatMap((p) => p.mistakes.map((m) => ({ wrong: m[0], cat: m[2] })));
+    source.filter((m) => m.cat === cat).forEach((m) => add(m.wrong));
+    source.forEach((m) => add(m.wrong));
+    const options = shuffle(good.concat(bad.slice(0, 4 - good.length)));
+    return { options, accepted: good };
+  }
+  function huntQuizPick(k, oi) {
+    const h = ui.hunt, p = h && h.practice && h.practice[k];
+    if (!h || !p || p.given != null || !Number.isInteger(oi) || !p.options[oi]) return;
+    p.given = p.options[oi];
+    const id = h.saved || (h.review && h.review.id), d = id && S.drills.get(id);
+    if (d && d.items && d.items[k] && d.items[k].practice) {
+      d.items[k].practice.given = p.given;
+      d.items[k].practice.ok = p.accepted.some((x) => norm(x) === norm(p.given));
+      put("drills", id, d, false);
+    }
+    render(true);
+  }
   // Scores each mistake (caught = found and corrected) and saves the text as a finished round in drills.
   function huntFinish() {
     const h = ui.hunt, pr = h && PR.find((x) => x.id === h.id);
@@ -6490,8 +6518,11 @@
     if (h.found.some((f, k) => f && !str(h.fixes[k]).trim())) { toast("Type a correction for each mistake you found."); return; }
     h.verdicts = pr.mistakes.map(([, a], k) => (h.found[k] ? checkAnswer({ a }, str(h.fixes[k])) : "missed"));
     activeTick(h, 300);
-    const items = pr.mistakes.map(([wrong, a, , why], k) => ({ kind: "type", src: `« ${wrong} »`, q: prSentence(pr, k), a, why: (h.found[k] ? "" : "Not spotted. ") + why, given: h.found[k] ? str(h.fixes[k]) : "", ok: h.verdicts[k] === "ok" }));
-    put("drills", uid(), { topic: "hunt", set: "main", name: pr.title, text: pr.id, level: pr.level, date: todayStr(), ts: Date.now(), score: items.filter((x) => x.ok).length, total: items.length, found: h.found.filter(Boolean).length, extra: h.extra, src: "bank", secs: Math.round(h.secs || 0), items, picks: h.picks.slice() });
+    const items = pr.mistakes.map(([wrong, a, , why], k) => ({ kind: "type", src: `« ${wrong} »`, q: prSentence(pr, k), a, why: (h.found[k] ? "" : "Not spotted. ") + why, given: h.found[k] ? str(h.fixes[k]) : "", ok: h.verdicts[k] === "ok", ...(!h.found[k] ? { practice: huntPractice(pr, k) } : {}) }));
+    const id = uid();
+    h.saved = id;
+    h.practice = Object.fromEntries(items.flatMap((it, k) => it.practice ? [[k, Object.assign({}, it.practice)]] : []));
+    put("drills", id, { topic: "hunt", set: "main", name: pr.title, text: pr.id, level: pr.level, date: todayStr(), ts: Date.now(), score: items.filter((x) => x.ok).length, total: items.length, found: h.found.filter(Boolean).length, extra: h.extra, src: "bank", secs: Math.round(h.secs || 0), items, picks: h.picks.slice() });
     autoTick("grammar.hunt", { min: (h.secs || 0) / 60 });
     render(true);
   }
@@ -6503,7 +6534,7 @@
     const fixes = {};
     const found = items.map((it, k) => { const f = !!str(it.given).trim(); if (f) fixes[k] = str(it.given); return f; });
     const verdicts = items.map((it, k) => { if (!found[k]) return "missed"; if (it.ok) return "ok"; const v = checkAnswer({ a: pr.mistakes[k][1] }, fixes[k]); return v === "ok" ? "bad" : v; });
-    return { id: pr.id, picks: arr(d.picks).slice(), found, extra: d.extra || 0, fixes, verdicts, secs: d.secs || 0, lastT: Date.now(), review: { id: d.id, date: d.date, score: d.score, total: d.total } };
+    return { id: pr.id, picks: arr(d.picks).slice(), found, extra: d.extra || 0, fixes, verdicts, practice: Object.fromEntries(items.flatMap((it, k) => it.practice ? [[k, Object.assign({}, it.practice)]] : [])), saved: d.id, secs: d.secs || 0, lastT: Date.now(), review: { id: d.id, date: d.date, score: d.score, total: d.total } };
   }
   function grammarHunt() {
     const lvl = huntLevel(), h = ui.hunt, pr = h && PR.find((x) => x.id === h.id);
@@ -6532,7 +6563,7 @@
     const extra = h.extra ? `${h.extra} word${h.extra > 1 ? "s" : ""} marked that ${h.extra > 1 ? "were" : "was"} fine` : "";
     if (!h.verdicts) {
       return `<section class="panel drill" id="drill-area">${head}
-        <p>You found <b>${fk.length} of ${n}</b>${extra ? `, and ${extra}` : ""}. Now correct the ones you found. The ones you missed are in red; their corrections come after.</p>
+        <p>You found <b>${fk.length} of ${n}</b>${extra ? `, and ${extra}` : ""}. Now correct the ones you found. After that, each missed mistake becomes a multiple-choice practice question.</p>
         ${prText(pr, h)}
         <ol class="pr-fixes">${fk.map((k) => `<li><span class="pr-n">${k + 1}</span><span class="src">« ${typo(pr.mistakes[k][0])} »</span><input class="blank" type="text" data-input="pr-fix" data-k="${k}" value="${esc(str(h.fixes[k]))}" size="${Math.max(10, Math.min(34, pr.mistakes[k][0].length + 6))}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" lang="fr" aria-label="Correction for mistake ${k + 1}"></li>`).join("")}</ol>
         ${accentBar()}
@@ -6554,11 +6585,20 @@
         ${h.found[k] && h.verdicts[k] !== "ok" ? `<p class="small">You wrote: ${esc(str(h.fixes[k]))}</p>` : ""}
         ${a.length > 1 ? `<p class="small muted">Also accepted: ${a.slice(1).map(esc).join(" · ")}</p>` : ""}
         <p class="small muted">${typo(why)}</p>
+        ${h.practice && h.practice[k] ? huntQuizCard(h, k, prSentence(pr, k)) : ""}
       </li>`).join("")}</ul>
       ${caught === n && !h.extra ? `<p class="pen-ok" data-m="burst" data-k="hunt-${rk}">Sans faute !</p>` : ""}
       <details class="fold"><summary>The corrected text</summary>${prCorrected(pr)}</details>
       <div class="row">${rv ? `<button class="btn primary" data-act="pr-again" data-id="${esc(pr.id)}">Try this text again</button><button class="btn" data-act="pr-start">Next text</button>` : `<button class="btn primary" data-act="pr-start">Next text</button>`}<button class="btn ghost" data-act="pr-close">Close</button></div>
     </section>`;
+  }
+  function huntQuizCard(h, k, question) {
+    const p = h.practice[k], given = p.given;
+    return `<div class="mh-card${given == null ? "" : p.accepted.some((x) => norm(x) === norm(given)) ? " ok" : " bad"}">
+      <p class="h3">You missed this one. Choose the correction.</p><p class="mh-q">${typo(question).replace("___", "<b>_____</b>")}</p>
+      <div class="choices">${p.options.map((option, oi) => { const chosen = given === option, right = p.accepted.some((x) => norm(x) === norm(option)); const cls = given == null ? "" : right ? "ok" : chosen ? "bad" : "dim"; return `<button type="button" data-act="pr-quiz" data-k="${k}" data-o="${oi}"${given != null ? " disabled" : ""}${cls ? ` class="${cls}"` : ""}><span class="kbd">${oi + 1}</span><span>${typo(option)}</span></button>`; }).join("")}</div>
+      ${given != null ? `<div class="mh-after"><p class="${p.accepted.some((x) => norm(x) === norm(given)) ? "pen-ok" : "small"}">${p.accepted.some((x) => norm(x) === norm(given)) ? "Correct — nice recovery." : `The correction is: ${typo(p.accepted[0])}`}</p></div>` : ""}
+    </div>`;
   }
 
   /* =============== fiches =============== */
@@ -9636,6 +9676,7 @@
     "pr-tok": (el) => huntTap(Number(el.dataset.i)),
     "pr-check": huntCheck,
     "pr-finish": huntFinish,
+    "pr-quiz": (el) => huntQuizPick(Number(el.dataset.k), Number(el.dataset.o)),
     "pr-level": (el) => { ui.huntLevel = el.dataset.l; render(true); },
     "pr-close": () => { ui.hunt = null; render(true); },
     "drill-dispute": (el) => drillDispute(Number(el.dataset.k)),

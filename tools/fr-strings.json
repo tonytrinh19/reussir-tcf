@@ -182,12 +182,12 @@
   ]
  },
  {
-  "id": "6397a07cc851",
-  "text": ". Now correct the ones you found. The ones you missed are in red; their corrections come after.",
+  "id": "ebec3abb9d4d",
+  "text": ". Now correct the ones you found. After that, each missed mistake becomes a multiple-choice practice question.",
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "… <p>You found <b>… of …</b>…. Now correct the ones you found. The ones you missed are in red; their corrections come after.</p> … … … <button>Check my corrections</button>"
+   "… <p>You found <b>… of …</b>…. Now correct the ones you found. After that, each missed mistake becomes a multiple-choice practice question.</p> … … … <button>Check my corrections</button>"
   ]
  },
  {
@@ -5368,12 +5368,12 @@
   ]
  },
  {
-  "id": "2c56c7f79104",
-  "text": "{0}. Now correct the ones you found. The ones you missed are in red; their corrections come after.",
+  "id": "aeb1e64ad2c9",
+  "text": "{0}. Now correct the ones you found. After that, each missed mistake becomes a multiple-choice practice question.",
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "… <p>You found <b>… of …</b>…. Now correct the ones you found. The ones you missed are in red; their corrections come after.</p> … … … <button>Check my corrections</button>"
+   "… <p>You found <b>… of …</b>…. Now correct the ones you found. After that, each missed mistake becomes a multiple-choice practice question.</p> … … … <button>Check my corrections</button>"
   ]
  },
  {
@@ -8055,12 +8055,12 @@
   "ctx": []
  },
  {
-  "id": "e524b6e4c626",
-  "text": "A round is one of your corrected texts with every mistake Claude found in it put back, exactly as you wrote it; the rest is the corrected version. Tap the words that look wrong and check, then pick the right version of each mistake you found, from four. A mistake is caught when it's found and fixed, and fixed once you've caught it twice in a row. Your EE drafts come first, the one with the most mistakes not fixed yet. Mistakes that aren't in a text (from your error log) come as « Hors texte » cards, and style tips, where what you wrote was already correct, are practised apart.",
+  "id": "d2b4db51dd97",
+  "text": "A round is one of your corrected texts with every mistake Claude found in it put back, exactly as you wrote it; the rest is the corrected version. Tap the words that look wrong and check, then pick the right version of every mistake, including the ones you missed. A mistake is caught when it's found and fixed, and fixed once you've caught it twice in a row. Your EE drafts come first, the one with the most mistakes not fixed yet. Mistakes that aren't in a text (from your error log) come as « Hors texte » cards, and style tips, where what you wrote was already correct, are practised apart.",
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<p>A round is one of your corrected texts with every mistake Claude found in it put back, exactly as you wrote it; the rest is the corrected version. Tap the words that look wrong and check, then pick the right version of each mistake you found, from four. A m"
+   "<p>A round is one of your corrected texts with every mistake Claude found in it put back, exactly as you wrote it; the rest is the corrected version. Tap the words that look wrong and check, then pick the right version of every mistake, including the ones you "
   ]
  },
  {
@@ -12723,7 +12723,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "… <p>You found <b>… of …</b>…. Now correct the ones you found. The ones you missed are in red; their corrections come after.</p> … … … <button>Check my corrections</button>"
+   "… <p>You found <b>… of …</b>…. Now correct the ones you found. After that, each missed mistake becomes a multiple-choice practice question.</p> … … … <button>Check my corrections</button>"
   ]
  },
  {
@@ -14048,6 +14048,15 @@
   "ctx": [
    "Level Correct Points …",
    "Correct"
+  ]
+ },
+ {
+  "id": "090bb2cb016f",
+  "text": "Correct — nice recovery.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Correct — nice recovery."
   ]
  },
  {
@@ -25415,7 +25424,17 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "Not spotted"
+   "Not spotted",
+   "<span>Not spotted · now practise it</span>"
+  ]
+ },
+ {
+  "id": "fa2ab787dfbc",
+  "text": "Not spotted · now practise it",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<span>Not spotted · now practise it</span>"
   ]
  },
  {
@@ -25864,6 +25883,15 @@
   "where": "app",
   "ctx": [
    "Now pick the right version of each one."
+  ]
+ },
+ {
+  "id": "fa705a75121b",
+  "text": "now practise it",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<span>Not spotted · now practise it</span>"
   ]
  },
  {
@@ -36260,6 +36288,24 @@
   ]
  },
  {
+  "id": "b1c959cac40c",
+  "text": "The correction is:",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "The correction is: …"
+  ]
+ },
+ {
+  "id": "b1536dc58238",
+  "text": "The correction is: {0}",
+  "kind": "pattern",
+  "where": "app",
+  "ctx": [
+   "The correction is: …"
+  ]
+ },
+ {
   "id": "b6c6ee2928f5",
   "text": "the correction, written as it should be in a sentence",
   "kind": "exact",
@@ -37091,12 +37137,12 @@
   ]
  },
  {
-  "id": "350409909a5a",
-  "text": "The ones you missed are underlined in red; their corrections come with the results.",
+  "id": "096fe7add3f5",
+  "text": "The ones you missed are underlined in red; you'll answer a practice question for each one too.",
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "The ones you missed are underlined in red; their corrections come with the results."
+   "The ones you missed are underlined in red; you'll answer a practice question for each one too."
   ]
  },
  {
@@ -42741,7 +42787,7 @@
   "where": "app",
   "ctx": [
    "<p>You found <b>… of …</b>….……</p>",
-   "… <p>You found <b>… of …</b>…. Now correct the ones you found. The ones you missed are in red; their corrections come after.</p> … … … <button>Check my corrections</button>"
+   "… <p>You found <b>… of …</b>…. Now correct the ones you found. After that, each missed mistake becomes a multiple-choice practice question.</p> … … … <button>Check my corrections</button>"
   ]
  },
  {
@@ -42779,6 +42825,15 @@
   "where": "app",
   "ctx": [
    "You have unsaved changes: ⌘↵ saves them, Cancel throws them away."
+  ]
+ },
+ {
+  "id": "23671ecae8ae",
+  "text": "You missed this one. Choose the correction.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<p>You missed this one. Choose the correction.</p><p>…</p> … …"
   ]
  },
  {
