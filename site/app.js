@@ -4890,6 +4890,33 @@
     return `<p>Réponse à l’examen : ${original == null ? "sans réponse" : label(original)}</p>
       <p>Deuxième réponse : ${label(second)}</p><p>Bonne réponse : ${label(correct)}</p>`;
   }
+  function reviewAudio(src) {
+    return `<div class="review-transport" data-review-transport><audio preload="none" src="${esc(src)}" data-review-audio></audio><div class="row">
+      <button class="btn sm skip" data-act="review-audio-back" aria-label="5 seconds back">${ICON_BACK}−5 s</button><button class="btn sm primary" data-act="review-audio-play"><span data-review-icon>${ICON_PLAY}</span><span data-review-label>Play</span></button><button class="btn sm skip" data-act="review-audio-forward" aria-label="5 seconds forward">${ICON_FWD}+5 s</button><button class="btn sm" data-act="review-audio-stop">${ICON_STOP}Stop</button>
+      </div><div class="review-seek"><input type="range" min="0" max="0" step="0.1" value="0" data-review-seek aria-label="Position in the recording" disabled><span class="num small" data-review-time>0:00 / –:––</span></div></div>`;
+  }
+  function reviewAudioAction(el, action) {
+    const box = el.closest("[data-review-transport]"), a = box && box.querySelector("audio");
+    if (!a) return;
+    if (action === "play") { if (a.ended) a.currentTime = 0; if (a.paused) a.play().catch(() => {}); else a.pause(); }
+    else if (action === "stop") { a.pause(); a.currentTime = 0; }
+    else if (action === "seek") { if (isFinite(a.duration)) a.currentTime = Math.max(0, Math.min(a.duration, Number(el.value) || 0)); }
+    else if (isFinite(a.duration)) a.currentTime = Math.max(0, Math.min(a.duration, a.currentTime + (action === "back" ? -5 : 5)));
+    paintReviewAudio(a);
+  }
+  function paintReviewAudio(a) {
+    const box = a.closest("[data-review-transport]"), dur = isFinite(a.duration) ? a.duration : 0, cur = a.currentTime || 0;
+    if (!box) return;
+    box.closest(".retry-player")?.classList.toggle("playing", !a.paused && !a.ended);
+    const range = box.querySelector("[data-review-seek]"), time = box.querySelector("[data-review-time]"), play = box.querySelector('[data-act="review-audio-play"]');
+    if (range) { range.max = dur.toFixed(1); range.value = cur.toFixed(1); range.disabled = !dur; }
+    if (time) time.textContent = `${fmtClock(cur)} / ${dur ? fmtClock(dur) : "–:––"}`;
+    if (play) {
+      const icon = play.querySelector("[data-review-icon]"), label = play.querySelector("[data-review-label]");
+      if (icon) icon.innerHTML = a.ended ? ICON_REPLAY : a.paused ? ICON_PLAY : ICON_PAUSE;
+      if (label) label.textContent = a.ended ? "Replay" : a.paused ? "Play" : "Pause";
+    }
+  }
   function examReviewBody(cx, j, hid) {
     const it = cx.exam.items[j], a = cx.ans[j];
     const second = S.comp.get(cx.attemptId)?.missReview?.picks?.[j];
@@ -4909,7 +4936,7 @@
       <div class="opts">${opts}</div>
       ${retry}
       ${it.why ? `<p class="small" ${answerDetail(hid)}>${typo(it.why)}</p>` : ""}
-      ${it.audio ? `<audio class="cox-audio" controls preload="none" src="${esc(it.audio)}"></audio>` : ""}`;
+      ${it.audio ? reviewAudio(it.audio) : ""}`;
   }
   function examReviewItem(cx, j, hid, recap = false) {
     const it = cx.exam.items[j], a = cx.ans[j], skill = skillOf(cx);
@@ -5065,9 +5092,11 @@
       ${pending.length > 1 ? `<details class="fold"><summary>Autres examens (${pending.length - 1})</summary><div class="stack">${pending.slice(1).map(row).join("")}</div></details>` : ""}</section>`;
   }
   function retryTrack(misses, reviewed, current) {
-    // The adjacent question counter carries the same information for screen readers.
-    return `<div class="retry-track" aria-hidden="true">${misses.map(i =>
-      `<i class="${reviewed.includes(i) ? "finished" : i === current ? "current" : ""}"></i>`).join("")}</div>`;
+    return `<nav class="retry-track" aria-label="Questions à revoir">${misses.map((i, pos) => {
+      const state = reviewed.includes(i) ? "finished" : i === current ? "current" : "";
+      const label = reviewed.includes(i) ? `Question ${pos + 1}, answered` : `Question ${pos + 1}`;
+      return `<button type="button" class="${state}" data-act="retry-goto" data-j="${i}" aria-label="${label}"${i === current ? ' aria-current="step"' : ""}></button>`;
+    }).join("")}</nav>`;
   }
   function checkedRetryQuestions(cx, misses, progress) {
     return misses.filter(j => {
@@ -5096,22 +5125,23 @@
     const skill = skillOf(cx), reading = skill === "ce";
     const doc = S.comp.get(cx.attemptId), progress = doc?.missReview || {};
     const misses = examMisses(cx), reviewed = arr(progress.reviewed);
-    const j = misses.find(i => !reviewed.includes(i));
+    const j = misses.includes(progress.current) ? progress.current : misses.find(i => !reviewed.includes(i)) ?? misses.at(-1);
     const back = '<button class="btn ghost sm" data-act="retry-exit">Retour au résultat</button>';
     if (doc?.reviewedOn || progress.completed || j == null || !doc) return examRetryRecap(cx, misses, progress, back);
+    const pos = misses.indexOf(j), prev = misses[pos - 1], next = misses[pos + 1];
     const it = cx.exam.items[j], second = progress.picks?.[j], revealed = Number.isInteger(second);
     const lettered = !reading && it.kind !== "doc";
     const order = lettered ? [0, 1, 2, 3] : it.order;
     const label = k => reading ? readingOption(cx.exam, it, k) : lettered ? "ABCD"[k] : typo(it.options[k]);
     const choices = order.map(k => `<label class="opt ${revealed && k === it.answer ? "ok" : revealed && k === second ? "bad" : ""}"><input type="radio" name="retry-choice" value="${k}" ${revealed ? "disabled" : ""} ${k === second ? "checked" : ""}><span>${label(k)}</span></label>`).join("");
     return `<section class="panel stack retry-card" data-skill="${skill}" data-retry-question="${j}">
-      <div class="row between"><h2 class="h2">Revoir mes erreurs</h2>${back}</div>
-      <p class="eyebrow">${esc(doc.title)} · Question ${j + 1} · Erreur ${reviewed.length + 1} / ${misses.length}</p>
+      <div class="row between"><div class="row retry-arrows"><button class="btn ghost sm retry-arrow" data-act="retry-goto" data-j="${prev ?? j}" aria-label="Précédente"${prev == null ? " disabled" : ""}>←</button><h2 class="h2" tabindex="-1">Revoir mes erreurs</h2><button class="btn ghost sm retry-arrow" data-act="retry-goto" data-j="${next ?? j}" aria-label="Next"${next == null ? " disabled" : ""}>→</button></div>${back}</div>
+      <p class="eyebrow">${esc(doc.title)} · Question ${j + 1} · Erreur ${pos + 1} / ${misses.length}</p>
       ${retryTrack(misses, reviewed, j)}
       ${reading ? `<article class="sheet retry-passage" lang="fr"><p class="eyebrow">${esc(it.type || "Document")}</p>${it.title ? `<h3>${typo(it.title)}</h3>` : ""}<p class="fr">${typo(it.text)}</p></article>` : ""}
       ${it.kind === "pic" ? `<figure class="pic-card seyes">${coxPicture(it, revealed ? it.alt : "")}</figure>` : ""}
       ${it.situation ? `<p class="fr">${typo(it.situation)}</p>` : ""}
-      ${it.audio ? `<div class="retry-player"><span class="retry-cassette" aria-hidden="true"><i></i><i></i></span><audio class="cox-audio" controls preload="none" src="${esc(it.audio)}"></audio></div>` : ""}
+      ${it.audio ? `<div class="retry-player"><span class="retry-cassette" aria-hidden="true"><i></i><i></i></span>${reviewAudio(it.audio)}</div>` : ""}
       <p class="fr"><b>${typo(it.q || COX_CONSIGNE[it.kind])}</b></p>
       <div class="opts" role="radiogroup" aria-label="Deuxième réponse">${choices}</div>
       ${revealed ? `<div class="sheet stack retry-feedback" data-m="rise" data-k="retry-feedback-${esc(cx.attemptId)}-${j}"><p><b>${second === it.answer ? "Bonne réponse" : "À retenir"}</b></p>
@@ -5127,11 +5157,13 @@
     const doc = S.comp.get(cx.attemptId);
     if (!doc || doc.missReview?.completed) return;
     const progress = clone(doc.missReview || { picks: {}, reviewed: [] });
-    const misses = examMisses(cx), j = misses.find(i => !progress.reviewed.includes(i));
-    if (j == null || j !== Number(panel.dataset.retryQuestion)) return;
+    const misses = examMisses(cx), j = Number(panel.dataset.retryQuestion);
+    if (!misses.includes(j)) return;
     if (advance) {
       if (!Number.isInteger(progress.picks[j])) return;
-      progress.reviewed.push(j);
+      if (!progress.reviewed.includes(j)) progress.reviewed.push(j);
+      const pos = misses.indexOf(j);
+      progress.current = misses.slice(pos + 1).find(i => !progress.reviewed.includes(i)) ?? misses.find(i => !progress.reviewed.includes(i)) ?? j;
       if (progress.reviewed.length === misses.length) progress.completed = todayStr();
     } else {
       if (Number.isInteger(progress.picks[j])) return;
@@ -5140,11 +5172,19 @@
       const k = Number(choice.value);
       if (!Number.isInteger(k) || k < 0 || k >= 4) return;
       progress.picks[j] = k;
+      progress.current = j;
     }
     put("comp", cx.attemptId, { ...doc, missReview: progress }, false);
     render(true);
     const nextFocus = !advance ? "[data-act=retry-next]" : progress.completed ? "#retry-summary-heading" : "[data-retry-question] input";
     viewEl.querySelector(nextFocus)?.focus({ preventScroll: !progress.completed });
+  }
+  function examRetryNavigate(el) {
+    const cx = ui.cx, doc = cx && S.comp.get(cx.attemptId), misses = cx && examMisses(cx), j = Number(el.dataset.j);
+    if (!cx?.done || !cx.retryMisses || !doc || !misses?.includes(j) || doc.missReview?.completed) return;
+    put("comp", cx.attemptId, { ...doc, missReview: { ...(doc.missReview || { picks: {}, reviewed: [] }), current: j } }, false);
+    render(true);
+    viewEl.querySelector("[data-retry-question] h2")?.focus({ preventScroll: true });
   }
 
   // The exam page: Claude writing an exam, an exam in progress, a result (or a past attempt), or the start screen.
@@ -9874,6 +9914,10 @@
     "c-resume": coResume,
     "c-stop": () => { stopAudio(); render(true); },
     "c-skip": (el) => { if (audioEl) { coSeek((audioEl.currentTime || 0) + Number(el.dataset.d)); coSeekDone(); } },
+    "review-audio-play": (el) => reviewAudioAction(el, "play"),
+    "review-audio-stop": (el) => reviewAudioAction(el, "stop"),
+    "review-audio-back": (el) => reviewAudioAction(el, "back"),
+    "review-audio-forward": (el) => reviewAudioAction(el, "forward"),
     "c-script": () => { ui.c.script = !ui.c.script; paintCompTranscript(); },
     "c-gap": (el) => compGap(ui.c.skill, el.dataset.i, el.dataset.k),
     "c-log": (el) => {
@@ -9924,6 +9968,7 @@
     "retry-open": (el) => examReview(el.dataset.id, true),
     "retry-check": (el) => updateExamRetry(el, false),
     "retry-next": (el) => updateExamRetry(el, true),
+    "retry-goto": (el) => examRetryNavigate(el),
     "retry-recap": () => {
       if (!ui.cx?.done) return;
       ui.cx.retryMisses = true;
@@ -10041,6 +10086,7 @@
     "h-query": (el) => { ui.hist.query = el.value; ui.hist.limit = 30; ui.hist.open = null; updateHistoryList(); },
     "card-draft": updateCardDraft,
     "c-seek": (el) => coSeek(Number(el.value) || 0),
+    "review-seek": (el) => reviewAudioAction(el, "seek"),
     drill: (el) => { if (ui.drill) ui.drill.given = el.value; },
     "pr-fix": (el) => { if (ui.hunt) ui.hunt.fixes[el.dataset.k] = el.value; },
     "w-text": onWText,
@@ -10089,6 +10135,9 @@
     const fn = el.dataset && CHANGES[el.dataset.change];
     if (fn) fn(el, e);
     tabSoon();
+  });
+  ["loadedmetadata", "durationchange", "timeupdate", "play", "pause", "ended", "emptied"].forEach((type) => {
+    document.addEventListener(type, (e) => { if (e.target?.matches?.("[data-review-audio]")) paintReviewAudio(e.target); }, true);
   });
   document.addEventListener("input", (e) => {
     const el = e.target;
@@ -10155,11 +10204,28 @@
       }
       if (e.key === " " && !(t && t.closest && t.closest("button, a, label"))) { e.preventDefault(); if (p.paused) { tone("start"); coxResume(); } else { tone("pause"); coxPause(); } return; }
     }
+    if (!isTyping(t) && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      const pos = /^[1-4]$/.test(e.key) ? Number(e.key) - 1 : "abcd".indexOf(e.key.toLowerCase());
+      if (pos >= 0 && route.view === "comp" && route.args[1] === "exam" && ui.cx?.done && ui.cx.retryMisses) {
+        const options = [...document.querySelectorAll('[data-retry-question] input[name="retry-choice"]')];
+        const option = options[pos];
+        if (option && !option.disabled) { e.preventDefault(); option.checked = true; option.dispatchEvent(new Event("change", { bubbles: true })); return; }
+      }
+      if (pos >= 0 && route.view === "grammar" && route.args[0] === "mine" && ui.mh && ui.mh.found && !ui.mh.done && !(ui.drill && ui.drill.topic === "mine")) {
+        const h = ui.mh, cur = mhShown(h).find((ci) => h.pick[ci] == null), c = cur == null ? null : h.cards[cur];
+        if (c && pos < c.order.length) { e.preventDefault(); mhPick(cur, c.order[pos]); return; }
+      }
+      if (pos >= 0 && route.view === "grammar" && route.args[0] === "hunt" && ui.hunt?.verdicts) {
+        const h = ui.hunt, k = Object.keys(h.practice || {}).map(Number).find((i) => h.practice[i]?.given == null), p = k == null ? null : h.practice[k];
+        const button = p && document.querySelector(`[data-act="pr-quiz"][data-k="${k}"][data-o="${pos}"]`);
+        if (button && !button.disabled) { e.preventDefault(); huntQuizPick(k, pos); return; }
+      }
+    }
     if (t && t.closest && t.closest("input, textarea, select, button, a, [contenteditable]")) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (route.view === "grammar" && route.args[0] === "mine" && ui.mh && ui.mh.found && !ui.mh.done && !(ui.drill && ui.drill.topic === "mine")) {
       const h = ui.mh, cur = mhShown(h).find((ci) => h.pick[ci] == null);
-      if (cur != null && /^[1-9]$/.test(e.key)) { const pos = Number(e.key) - 1, c = h.cards[cur]; if (pos < c.order.length) { e.preventDefault(); mhPick(cur, c.order[pos]); } return; }
+      if (cur != null && /^[1-4]$/.test(e.key)) { const pos = Number(e.key) - 1, c = h.cards[cur]; if (pos < c.order.length) { e.preventDefault(); mhPick(cur, c.order[pos]); } return; }
       if (cur == null && e.key === "Enter" && h.saved) { e.preventDefault(); ACTS["mh-results"](); return; }
     }
     if (route.view === "grammar" && ui.drill && !ui.drill.done) {
