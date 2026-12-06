@@ -4893,7 +4893,7 @@
   function reviewAudio(src) {
     return `<div class="review-transport" data-review-transport><audio preload="none" src="${esc(src)}" data-review-audio></audio><div class="row">
       <button class="btn sm skip" data-act="review-audio-back" aria-label="5 seconds back">${ICON_BACK}−5 s</button><button class="btn sm primary" data-act="review-audio-play"><span data-review-icon>${ICON_PLAY}</span><span data-review-label>Play</span></button><button class="btn sm skip" data-act="review-audio-forward" aria-label="5 seconds forward">${ICON_FWD}+5 s</button><button class="btn sm" data-act="review-audio-stop">${ICON_STOP}Stop</button>
-      </div><div class="review-seek"><input type="range" min="0" max="0" step="0.1" value="0" data-review-seek aria-label="Position in the recording" disabled><span class="num small" data-review-time>0:00 / –:––</span></div></div>`;
+      </div><div class="review-seek"><input type="range" min="0" max="0" step="0.1" value="0" data-review-seek data-input="review-seek-preview" data-change="review-seek" aria-label="Position in the recording" disabled><span class="num small" data-review-time>0:00 / –:––</span></div></div>`;
   }
   function reviewAudioAction(el, action) {
     const box = el.closest("[data-review-transport]"), a = box && box.querySelector("audio");
@@ -4909,7 +4909,11 @@
     if (!box) return;
     box.closest(".retry-player")?.classList.toggle("playing", !a.paused && !a.ended);
     const range = box.querySelector("[data-review-seek]"), time = box.querySelector("[data-review-time]"), play = box.querySelector('[data-act="review-audio-play"]');
-    if (range) { range.max = dur.toFixed(1); range.value = cur.toFixed(1); range.disabled = !dur; }
+    if (range) {
+      range.max = dur.toFixed(1);
+      if (!(pointerDown && document.activeElement === range)) range.value = cur.toFixed(1);
+      range.disabled = !dur;
+    }
     if (time) time.textContent = `${fmtClock(cur)} / ${dur ? fmtClock(dur) : "–:––"}`;
     if (play) {
       const icon = play.querySelector("[data-review-icon]"), label = play.querySelector("[data-review-label]");
@@ -10035,6 +10039,7 @@
     "library-theme": selectLibraryTheme,
     "card-draft": updateCardDraft,
     "c-seek": (el) => { coSeek(Number(el.value) || 0); coSeekDone(); },
+    "review-seek": (el) => reviewAudioAction(el, "seek"),
     "fx-for": (el) => { if (ui.fx.edit) ui.fx.edit.for = el.value; },
     tick: (el) => {
       const d = el.dataset.date, was = dayComplete(d);
@@ -10089,7 +10094,10 @@
       const a = audioEl, time = el.closest(".seek")?.querySelector("[data-player-time]"), dur = a && isFinite(a.duration) ? a.duration : 0;
       if (time) time.textContent = `${fmtClock(Number(el.value) || 0)} / ${dur ? fmtClock(dur) : "–:––"}`;
     },
-    "review-seek": (el) => reviewAudioAction(el, "seek"),
+    "review-seek-preview": (el) => {
+      const box = el.closest("[data-review-transport]"), a = box && box.querySelector("audio"), time = box?.querySelector("[data-review-time]"), dur = a && isFinite(a.duration) ? a.duration : 0;
+      if (time) time.textContent = `${fmtClock(Number(el.value) || 0)} / ${dur ? fmtClock(dur) : "–:––"}`;
+    },
     drill: (el) => { if (ui.drill) ui.drill.given = el.value; },
     "pr-fix": (el) => { if (ui.hunt) ui.hunt.fixes[el.dataset.k] = el.value; },
     "w-text": onWText,
@@ -10203,6 +10211,19 @@
         if (ui.c.player === "playing") { tone("pause"); coPause(); }
         else if (ui.c.player === "paused") { tone("start"); coResume(); }
         else coPlay();
+        return;
+      }
+    }
+    if (route.view === "comp" && route.args[1] === "exam" && ui.cx?.done && ui.cx.retryMisses && skillOf(ui.cx) === "co" && !isTyping(t) && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      const transport = t?.closest?.("[data-review-transport]") || document.querySelector("[data-retry-question] [data-review-transport]");
+      if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !t?.matches?.("[data-review-seek]") && transport) {
+        e.preventDefault();
+        reviewAudioAction(transport.querySelector('[data-act="review-audio-play"]'), e.key === "ArrowLeft" ? "back" : "forward");
+        return;
+      }
+      if (e.key === " " && transport && (!t?.closest?.("button, a") || t?.closest?.("[data-review-transport]"))) {
+        e.preventDefault();
+        reviewAudioAction(transport.querySelector('[data-act="review-audio-play"]'), "play");
         return;
       }
     }

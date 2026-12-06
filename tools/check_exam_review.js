@@ -8,10 +8,34 @@ const items = Array.from({ length: 39 }, (_, j) => ({ level: "B1", kind: "doc", 
 const cx = { done: true, skill: "co", attemptId: "attempt-1", exam: { id: "test-exam", items }, ans: { 4: 1, 7: 0 } };
 const ui = { cx, c: { open: {} } }, viewEl = { nodes: [], querySelectorAll() { return this.nodes; } };
 let highlights = 0, hidden = true;
-const ctx = { ui, viewEl, ico: () => "", ICON_BACK: "<svg></svg>", ICON_FWD: "<svg></svg>", ICON_PLAY: "<svg></svg>", ICON_PAUSE: "<svg></svg>", ICON_REPLAY: "<svg></svg>", ICON_STOP: "<svg></svg>", fmtClock: (n) => "0:" + String(Math.round(n)).padStart(2, "0"), S: { comp: new Map() }, arr: (v) => Array.isArray(v) ? v : [], esc, typo: esc, skillOf: (c) => c.skill, ansHidden: () => hidden, readingOption: (_, it, k) => esc(it.options[k]), coxPicture: () => "", paintMarks: () => highlights++ };
+const ctx = { ui, viewEl, document: { activeElement: null }, pointerDown: false, ico: () => "", ICON_BACK: "<svg></svg>", ICON_FWD: "<svg></svg>", ICON_PLAY: "<svg></svg>", ICON_PAUSE: "<svg></svg>", ICON_REPLAY: "<svg></svg>", ICON_STOP: "<svg></svg>", fmtClock: (n) => "0:" + String(Math.round(n)).padStart(2, "0"), S: { comp: new Map() }, arr: (v) => Array.isArray(v) ? v : [], esc, typo: esc, skillOf: (c) => c.skill, ansHidden: () => hidden, readingOption: (_, it, k) => esc(it.options[k]), coxPicture: () => "", paintMarks: () => highlights++ };
 vm.createContext(ctx);
-vm.runInContext(helpers + review + "\nthis.reviewTest = {examReviewKey, examReviewNode, rememberExamReview, examReviewItem, mountExamReviewQuestion};", ctx);
-const { examReviewKey, examReviewNode, rememberExamReview, examReviewItem, mountExamReviewQuestion } = ctx.reviewTest;
+vm.runInContext(helpers + review + "\nthis.reviewTest = {examReviewKey, examReviewNode, rememberExamReview, examReviewItem, mountExamReviewQuestion, reviewAudio, reviewAudioAction};", ctx);
+const { examReviewKey, examReviewNode, rememberExamReview, examReviewItem, mountExamReviewQuestion, reviewAudio, reviewAudioAction } = ctx.reviewTest;
+const audioMarkup = reviewAudio("mock-audio.mp3");
+assert.match(audioMarkup, /data-input="review-seek-preview" data-change="review-seek"/);
+let audioBox, audioRange = { value: "0", max: "0", disabled: false, closest: () => audioBox }, audioTime = { textContent: "" }, audioIcon = { innerHTML: "" }, audioLabel = { textContent: "" };
+const audio = { currentTime: 12, duration: 60, paused: true, ended: false,
+  play() { this.paused = false; this.ended = false; return Promise.resolve(); }, pause() { this.paused = true; },
+  closest: () => audioBox };
+audioBox = { closest: () => null, querySelector: (s) => s === "audio" ? audio : s === "[data-review-seek]" ? audioRange : s === "[data-review-time]" ? audioTime : s === '[data-act="review-audio-play"]' ? { querySelector: (k) => k === "[data-review-icon]" ? audioIcon : audioLabel } : null };
+const audioControl = { closest: () => audioBox };
+reviewAudioAction(audioControl, "back");
+assert.equal(audio.currentTime, 7, "left seek moves back five seconds");
+reviewAudioAction(audioControl, "forward");
+assert.equal(audio.currentTime, 12, "right seek moves forward five seconds");
+audioRange.value = "27";
+reviewAudioAction(audioRange, "seek");
+assert.equal(audio.currentTime, 27, "drag seek commits its selected position");
+reviewAudioAction(audioControl, "play");
+assert.equal(audio.paused, false, "play starts the recording");
+audio.paused = true; audio.ended = true; audio.currentTime = 60;
+reviewAudioAction(audioControl, "play");
+assert.equal(audio.currentTime, 0, "play after completion replays from the start");
+assert.equal(audio.paused, false, "replay starts the recording");
+reviewAudioAction(audioControl, "stop");
+assert.equal(audio.currentTime, 0, "stop resets the recording");
+assert.equal(audio.paused, true, "stop pauses the recording");
 const draw = (exam = cx) => exam.exam.items.map((_, j) => examReviewItem(exam, j, hidden)).join("");
 const questionKey = examReviewNode(cx, 4), transcriptKey = examReviewNode(cx, 4, true);
 let html = draw();
