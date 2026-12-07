@@ -4914,6 +4914,12 @@
     el.dataset.seekCommitted = String(target);
     el.dataset.seekCommittedAt = String(Date.now());
   }
+  function reviewAudioPreview(el) {
+    const box = el.closest("[data-review-transport]"), a = box && box.querySelector("audio"), time = box && box.querySelector("[data-review-time]"), dur = a && isFinite(a.duration) ? a.duration : 0;
+    // Seek as the range moves so the thumb, displayed time and audio stay together during a drag.
+    reviewAudioSeek(el);
+    if (time) time.textContent = `${fmtClock(Number(el.value) || 0)} / ${dur ? fmtClock(dur) : "–:––"}`;
+  }
   function paintReviewAudio(a) {
     const box = a.closest("[data-review-transport]"), dur = isFinite(a.duration) ? a.duration : 0, cur = a.currentTime || 0;
     if (!box) return;
@@ -10107,10 +10113,7 @@
       if (time) time.textContent = `${fmtClock(Number(el.value) || 0)} / ${dur ? fmtClock(dur) : "–:––"}`;
     },
     "review-seek-preview": (el) => {
-      const box = el.closest("[data-review-transport]"), a = box && box.querySelector("audio"), time = box?.querySelector("[data-review-time]"), dur = a && isFinite(a.duration) ? a.duration : 0;
-      delete el.dataset.seekCommitted;
-      delete el.dataset.seekCommittedAt;
-      if (time) time.textContent = `${fmtClock(Number(el.value) || 0)} / ${dur ? fmtClock(dur) : "–:––"}`;
+      reviewAudioPreview(el);
     },
     drill: (el) => { if (ui.drill) ui.drill.given = el.value; },
     "pr-fix": (el) => { if (ui.hunt) ui.hunt.fixes[el.dataset.k] = el.value; },
@@ -10176,10 +10179,16 @@
   });
   document.addEventListener("pointerdown", () => { pointerDown = true; }, true);
   document.addEventListener("pointerup", (e) => {
-    const seek = e.target?.closest?.("[data-review-seek]");
-    if (seek) reviewAudioSeek(seek);
-    pointerDown = false;
+    const seek = e.target?.closest?.("[data-review-seek]") || (document.activeElement?.matches?.("[data-review-seek]") ? document.activeElement : null);
+    if (seek) {
+      // Let Safari finish applying the range's pointer position before reading its final value.
+      setTimeout(() => {
+        if (seek.isConnected) reviewAudioSeek(seek);
+        pointerDown = false;
+      }, 0);
+    } else pointerDown = false;
   }, true);
+  document.addEventListener("pointercancel", () => { pointerDown = false; }, true);
   document.addEventListener("focusout", () => {
     if (!pendingRender) return;
     const retry = () => {
