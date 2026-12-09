@@ -7293,6 +7293,7 @@
   function vocabCountButtons() {
     return VOCAB_COUNTS.map((n) => `<button data-act="v-count" data-n="${n}" aria-pressed="${ui.vCount === n}">${n}</button>`).join("");
   }
+  const vocabEstimateMinutes = (left, count, pace) => Math.ceil(Math.min(left, count) * pace / 60);
 
   function vocabHome(args) {
     const s = settings();
@@ -7310,6 +7311,8 @@
         return `<option value="${th.id}" ${th.id === theme ? "selected" : ""}>${esc(immersion() && I18N ? I18N.tr(label) : label)}</option>`;
       }).join("");
     const left = themeCards(theme, cards).filter(isNew).length;
+    const newCount = Math.min(left, ui.vCount);
+    const newEstimate = vocabEstimateMinutes(left, ui.vCount, myPace().nc);
     const deckFan = `<span class="deck-fan" aria-hidden="true"><i></i><i></i><i><svg viewBox="0 0 24 26"><use href="#leaf" width="24" height="26"/></svg></i></span>`;
     const review = `<section class="deck-launch${due.length ? " featured" : ""}" aria-labelledby="review-title">
       <div class="deck-launch-head"><h2 id="review-title">Review</h2>${due.length ? deckFan : ico("vocab", "deck-mode-icon")}</div>
@@ -7324,7 +7327,8 @@
       <div class="deck-launch-head"><h2 id="new-title">New cards</h2>${due.length ? ico("fiches", "deck-mode-icon") : deckFan}</div>
       <label class="field">Theme<select id="v-theme" data-change="v-theme">${opts}</select></label>
       <div class="deck-actions"><div class="seg" role="group" aria-label="How many">${vocabCountButtons()}</div>
-        <button class="btn primary" data-act="v-start" data-mode="new" ${left ? "" : "disabled"}>Learn ${Math.min(left, ui.vCount)} new</button>
+        <button class="btn primary" data-act="v-start" data-mode="new" ${left ? "" : "disabled"}>Learn ${newCount} new</button>
+        ${left ? `<span class="deck-estimate small muted num">≈ ${hm(newEstimate)}</span>` : ""}
       </div>
       ${left ? "" : `<p class="small muted">No new cards left in this theme. ${claudeBtn("build-" + theme, "v-build", "Build 20 more with Claude", `data-theme="${theme}"`, "btn ghost sm")}</p>`}
     </section>`;

@@ -125,13 +125,17 @@ console.log("Vocabulary maker: French and English examples preview as separate, 
 /* ---------- vocabulary learning amounts ---------- */
 const countCode = app.slice(app.indexOf("  const VOCAB_COUNTS ="), app.indexOf("  function vocabHome(args)"));
 const countContext = vm.createContext({ ui: { vCount: 10 } });
-vm.runInContext(countCode + "\nthis.countButtons = vocabCountButtons;", countContext);
+vm.runInContext(countCode + "\nthis.countButtons = vocabCountButtons; this.estimateMinutes = vocabEstimateMinutes;", countContext);
 assert.match(countContext.countButtons(), /data-n="5" aria-pressed="false">5<\/button>/, "Five new cards are available as a choice");
 assert.match(countContext.countButtons(), /data-n="10" aria-pressed="true">10<\/button>/, "Ten remains the default");
 assert.match(countContext.countButtons(), /data-n="15" aria-pressed="false">15<\/button>/, "Fifteen remains available");
 countContext.ui.vCount = 5;
 assert.match(countContext.countButtons(), /data-n="5" aria-pressed="true">5<\/button>/, "The five-card selection is reflected accessibly");
+assert.equal(countContext.estimateMinutes(20, 5, 30), 3, "Five cards show an estimate based on recent pace");
+assert.equal(countContext.estimateMinutes(20, 10, 30), 5, "Choosing ten updates the workload estimate");
+assert.equal(countContext.estimateMinutes(2, 10, 30), 1, "The estimate respects the number of cards left in the theme");
 assert.match(app, /role="group" aria-label="How many">\$\{vocabCountButtons\(\)\}/);
+assert.match(app, /class="deck-estimate small muted num">≈ \$\{hm\(newEstimate\)\}/, "The estimated duration appears next to the selected new-card amount");
 console.log("Vocabulary amounts: 5, 10 and 15 options render with the selected value pressed.");
 console.log("Card IDs: source cards, local overrides, unique entries, existing IDs and review schedules preserved.");
 
