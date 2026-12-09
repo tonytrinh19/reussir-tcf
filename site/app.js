@@ -926,7 +926,7 @@
     const cards = allCards(), due = dueIds(cards).length, pace = myPace(), w = wentOf(date, key), did = didOf(w);
     const planned = b[5].split(".")[2] || "";
     const hasNew = (th) => THEME[th] && themeCards(th, cards).some(isNew);
-    let theme = "", why = "";
+    let theme = "", why = "", newLimit = 5;
     if (planned) {
       const since = addDays(date, -14), gapTh = new Map();
       list("comp").forEach((c) => { if ((c.date || "") >= since && c.theme) Object.values(c.gaps || {}).forEach((g) => { if (g === "vocab") gapTh.set(c.theme, (gapTh.get(c.theme) || 0) + 1); }); });
@@ -936,12 +936,12 @@
       const piegesWeek = [...S.srs.entries()].some(([id, st]) => st && st.learned >= mon && id.startsWith("pieges--"));
       if (gap) { theme = gap[0]; why = `You tagged ${gap[1]} ${THEME[theme].label} miss${gap[1] > 1 ? "es" : ""} as vocabulary gaps.`; }
       else if ((top2.includes("lexique") || top2.includes("micro")) && hasNew("pieges") && !piegesWeek) { theme = "pieges"; why = `Pièges this week: ${top2.includes("lexique") ? "word choice" : "micro-errors"} lead your last texts' mistakes.`; }
-      else if (hasNew(planned)) theme = planned;
+      else if (hasNew(planned)) { theme = planned; newLimit = ui.vCount; }
       else { theme = defaultTheme(); if (theme !== planned) why = `${(THEME[planned] || {}).label || planned} has no new cards left, so ${THEME[theme].label}.`; }
-    }
+    } else theme = defaultTheme();
     const backlog = due >= BACKLOG;
-    const newOn = !!planned && !backlog && hasNew(theme);
-    const nNew = newOn ? Math.min(ui.vCount, themeCards(theme, cards).filter(isNew).length) : 0;
+    const newOn = !backlog && hasNew(theme);
+    const nNew = newOn ? Math.min(newLimit, themeCards(theme, cards).filter(isNew).length) : 0;
     const parts = [];
     if (due > 0 || did.review) parts.push({ kind: "review", tok: planned ? "vocab.review" : "vocab", exact: !!planned, done: !!did.review, min: typeof did.review === "number" ? did.review : Math.min(due, 100) * pace.rc / 60 });
     if (newOn || did.new) parts.push({ kind: "new", tok: "vocab.new", exact: true, done: !!did.new, min: typeof did.new === "number" ? did.new : nNew * pace.nc / 60 });
@@ -949,9 +949,9 @@
     const cur = parts.find((p) => !p.done);
     const lbl = THEME[theme] ? THEME[theme].label : "";
     const line1 = !parts.length ? "Nothing due today: tick it off." : !cur ? "Done." : cur.kind === "new" ? `${nNew} new · ${lbl}.` : newOn ? `${due} due, then ${nNew} new · ${lbl}.` : `${due} due card${due === 1 ? "" : "s"}${planned && !backlog ? " · no new ones left to learn" : ""}.`;
-    const adapted = backlog && planned ? `${due} cards due: new cards wait until fewer than ${BACKLOG} are due.` : why;
+    const adapted = backlog ? `${due} cards due: new cards wait until fewer than ${BACKLOG} are due.` : why;
     return {
-      go: "vocab", title: backlog && planned ? "Cards: review only today" : newOn && theme !== planned ? `Cards + ${nNew} new: ${lbl}` : null, adapted, line1, line2: cur && cur.kind === "new" ? "Each new card comes back twice in the session, to check you can recall it." : "Recall each card before you flip it. A miss comes back until you get it.",
+      go: "vocab", title: backlog && due ? "Cards: review only today" : newOn && theme !== planned ? `Cards + ${nNew} new: ${lbl}` : null, adapted, line1, line2: cur && cur.kind === "new" ? "Each new card comes back twice in the session, to check you can recall it." : "Recall each card before you flip it. A miss comes back until you get it.",
       chips: [due ? chip(`${due} due`) : null, nNew ? chip(`${nNew} new`) : null].filter(Boolean), parts, min: parts.length ? min : 1, empty: !parts.length,
       launch: () => {
         if (ui.vocab && !ui.vocab.finished) { goTo("#vocab"); return; }
@@ -7289,6 +7289,11 @@
     paintLibrarySearch();
   }
 
+  const VOCAB_COUNTS = [5, 10, 15];
+  function vocabCountButtons() {
+    return VOCAB_COUNTS.map((n) => `<button data-act="v-count" data-n="${n}" aria-pressed="${ui.vCount === n}">${n}</button>`).join("");
+  }
+
   function vocabHome(args) {
     const s = settings();
     const cards = allCards();
@@ -7318,7 +7323,7 @@
     const fresh = `<section class="deck-launch${due.length ? "" : " featured"}" aria-labelledby="new-title">
       <div class="deck-launch-head"><h2 id="new-title">New cards</h2>${due.length ? ico("fiches", "deck-mode-icon") : deckFan}</div>
       <label class="field">Theme<select id="v-theme" data-change="v-theme">${opts}</select></label>
-      <div class="deck-actions"><div class="seg" role="group" aria-label="How many">${[10, 15].map((n) => `<button data-act="v-count" data-n="${n}" aria-pressed="${ui.vCount === n}">${n}</button>`).join("")}</div>
+      <div class="deck-actions"><div class="seg" role="group" aria-label="How many">${vocabCountButtons()}</div>
         <button class="btn primary" data-act="v-start" data-mode="new" ${left ? "" : "disabled"}>Learn ${Math.min(left, ui.vCount)} new</button>
       </div>
       ${left ? "" : `<p class="small muted">No new cards left in this theme. ${claudeBtn("build-" + theme, "v-build", "Build 20 more with Claude", `data-theme="${theme}"`, "btn ghost sm")}</p>`}

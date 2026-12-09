@@ -121,6 +121,18 @@ updateCardDraft({ id: "card-ex", value: "Bonjour, madame - Hello, madam", requir
 assert.equal(draftPreview.innerHTML, expectedPreview, "typing an example updates the live card preview");
 assert.match(app, /id="preview-card-ex"[^>]*>\$\{makerExampleHTML\(ex\)\}<\/p>/, "saved draft examples render with the same split preview on initial load");
 console.log("Vocabulary maker: French and English examples preview as separate, safely rendered lines.");
+
+/* ---------- vocabulary learning amounts ---------- */
+const countCode = app.slice(app.indexOf("  const VOCAB_COUNTS ="), app.indexOf("  function vocabHome(args)"));
+const countContext = vm.createContext({ ui: { vCount: 10 } });
+vm.runInContext(countCode + "\nthis.countButtons = vocabCountButtons;", countContext);
+assert.match(countContext.countButtons(), /data-n="5" aria-pressed="false">5<\/button>/, "Five new cards are available as a choice");
+assert.match(countContext.countButtons(), /data-n="10" aria-pressed="true">10<\/button>/, "Ten remains the default");
+assert.match(countContext.countButtons(), /data-n="15" aria-pressed="false">15<\/button>/, "Fifteen remains available");
+countContext.ui.vCount = 5;
+assert.match(countContext.countButtons(), /data-n="5" aria-pressed="true">5<\/button>/, "The five-card selection is reflected accessibly");
+assert.match(app, /role="group" aria-label="How many">\$\{vocabCountButtons\(\)\}/);
+console.log("Vocabulary amounts: 5, 10 and 15 options render with the selected value pressed.");
 console.log("Card IDs: source cards, local overrides, unique entries, existing IDs and review schedules preserved.");
 
 // The recap uses first checks for new cards and deduplicates repeated review misses.

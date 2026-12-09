@@ -41,6 +41,34 @@ context.went={at:1};assert.equal(context.compTest('ce',[],'p3b2','2026-11-17').p
 context.attempts=[{skill:'co',date:'2026-11-17',ts:100,total:6,score:6,level:'B1'}];context.went={at:1,singleSet:true};step=context.compTest('co',[],'p3b2','2026-11-17');assert.equal(step.parts.length,1);assert(step.parts.every(p=>p.done));
 console.log('Coach: two-week rotation, one fewer block, preserved free practice/mocks, stable IDs, frozen history, completed days and single-set sessions pass.');
 
+// Daily vocabulary review adds a small, five-word learning part when the coach has no theme planned; on
+// explicitly themed new-card days it follows the selected 5/10/15 amount. A due backlog of 60 still blocks new cards.
+const vocabCards = new Map(Array.from({length:20},(_,i)=>['new-'+i,{id:'new-'+i,theme:'daily',en:'meaning'}]));
+let vocabDue = 12;
+const vocabContext = vm.createContext({
+  ui:{vCount:10,vocab:null}, S:{srs:new Map()}, THEME:{daily:{label:'Daily life'}}, BACKLOG:60, SWITCH_MIN:2,
+  allCards:()=>vocabCards, dueIds:()=>Array.from({length:vocabDue},(_,i)=>'due-'+i), myPace:()=>({rc:30,nc:30}),
+  wentOf:()=>null, didOf:()=>({}), defaultTheme:()=> 'daily', themeCards:(th,cards)=>[...cards.values()].filter(c=>c.theme===th),
+  isNew:()=>true, addDays:()=>'', list:()=>[], recentCats:()=>({top:[]}), mondayOf:()=> '2026-12-07', chip:t=>t,
+});
+vm.runInContext(source.slice(source.indexOf('  function vocabStep('),source.indexOf('  function writingStep('))+'\nthis.vocabTest=vocabStep;',vocabContext);
+const vocabTask=vocabContext.vocabTest;
+let voc=vocabTask(['voc',10,'Review only','','','vocab.review'],'p3b0','2026-12-08');
+assert.deepEqual(Array.from(voc.parts,p=>p.kind),['review','new'],'A review-only plan adds a small new-card part when there are new cards');
+assert.match(voc.line1,/12 due, then 5 new/,'The extra daily learning part is limited to five words');
+assert.equal(voc.parts[1].min,2.5,'Daily workload estimates include the five new words at the learner pace');
+vocabContext.ui.vCount=5;
+voc=vocabTask(['voc',10,'New words','','','vocab.new.daily'],'p3b1','2026-12-08');
+assert.match(voc.line1,/12 due, then 5 new/,'A chosen five-word amount applies to the themed daily task');
+vocabContext.ui.vCount=15;
+voc=vocabTask(['voc',10,'New words','','','vocab.new.daily'],'p3b1','2026-12-08');
+assert.match(voc.line1,/12 due, then 15 new/,'Larger chosen amounts remain available on planned new-card days');
+vocabDue=60;
+voc=vocabTask(['voc',10,'Review only','','','vocab.review'],'p3b0','2026-12-08');
+assert.deepEqual(Array.from(voc.parts,p=>p.kind),['review'],'A 60-card backlog keeps the day review-only');
+assert.match(voc.adapted,/new cards wait until fewer than 60/);
+console.log('Daily vocabulary: five extra words on review days, chosen counts on themed days and the 60-card backlog guard pass.');
+
 // Run the profile against the site's own first-attempt filters, curricula and saved-record shapes.
 const day = '2026-12-03';
 const db = {
