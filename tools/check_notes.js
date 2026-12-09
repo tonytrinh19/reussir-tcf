@@ -98,6 +98,29 @@ for (const { c, id } of promoted) {
 }
 assert.deepEqual(Array.from(dueIds()).sort(), promoted.map((c) => c.id).sort());
 assert.equal(JSON.stringify([Array.from(S.cards), Array.from(S.srs)]), stored);
+
+/* ---------- vocabulary maker preview ---------- */
+const exampleCode = app.slice(app.indexOf("  const exLines ="), app.indexOf("  // Cards saved without a meaning"));
+const makerPreviewCode = app.slice(app.indexOf("  function makerExampleHTML(text)"), app.indexOf("  function updateCardDraft(el)"));
+const updateDraftCode = app.slice(app.indexOf("  function updateCardDraft(el)"), app.indexOf("  function saveCardDraft(form)"));
+const htmlEscape = (value) => String(value == null ? "" : value).replace(/[&<>\"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+const draftPreview = { innerHTML: "", parentElement: { classList: { toggle() {} } } };
+const previewContext = {
+  str: (value) => String(value == null ? "" : value), grabClean: () => "", markPat: () => "",
+  typo: htmlEscape, esc: htmlEscape, foldAttr: () => "", ui: { form: {} },
+  document: { getElementById: (id) => id === "preview-card-ex" ? draftPreview : null },
+};
+vm.createContext(previewContext);
+vm.runInContext(exampleCode + makerPreviewCode + updateDraftCode + "\nthis.previewTest = { makerExampleHTML, updateCardDraft };", previewContext);
+const { makerExampleHTML, updateCardDraft } = previewContext.previewTest;
+const expectedPreview = '<span class="ex-l" translate="no"><span class="ex-fr" lang="fr" translate="no">Bonjour, madame</span><span class="ex-en" lang="en" translate="no">Hello, madam</span></span>';
+assert.equal(makerExampleHTML("Bonjour, madame - Hello, madam"), expectedPreview, "new examples show French and English as distinct parts");
+assert.equal(makerExampleHTML("J'ai pris un rendez-vous - I made an appointment").includes("rendez-vous"), true, "French hyphenated words remain intact");
+assert(!makerExampleHTML("<img src=x onerror=alert(1)> - <script>alert(1)</script>").includes("<script>"), "preview content is safely escaped");
+updateCardDraft({ id: "card-ex", value: "Bonjour, madame - Hello, madam", required: false });
+assert.equal(draftPreview.innerHTML, expectedPreview, "typing an example updates the live card preview");
+assert.match(app, /id="preview-card-ex"[^>]*>\$\{makerExampleHTML\(ex\)\}<\/p>/, "saved draft examples render with the same split preview on initial load");
+console.log("Vocabulary maker: French and English examples preview as separate, safely rendered lines.");
 console.log("Card IDs: source cards, local overrides, unique entries, existing IDs and review schedules preserved.");
 
 // The recap uses first checks for new cards and deduplicates repeated review misses.

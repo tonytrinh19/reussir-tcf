@@ -7163,18 +7163,24 @@
           <div class="maker-card"><span class="maker-deck" id="preview-card-th" lang="fr" translate="no">${esc(deck.label)}</span>
             <p class="maker-front${fr ? "" : " is-placeholder"}"><span class="maker-hint">French side</span><span id="preview-card-fr" lang="fr" translate="no">${esc(fr)}</span></p>
             <p class="maker-back${en ? "" : " is-placeholder"}"><span class="maker-hint">English side</span><span id="preview-card-en" lang="en" translate="no">${esc(en)}</span></p>
-            <p class="maker-example" id="preview-card-ex" lang="fr" translate="no">${esc(ex)}</p>
+            <p class="maker-example" id="preview-card-ex" lang="fr" translate="no">${makerExampleHTML(ex)}</p>
           </div>
         </aside>
       </div>
     </details>`;
   }
 
+  function makerExampleHTML(text) {
+    // Use the same parser and safe markup as saved cards so the draft preview matches the finished card.
+    return exHTML({ ex: text, seen: [] });
+  }
+
   function updateCardDraft(el) {
     ui.form[el.id] = el.value;
     const text = el.value.trim();
     const preview = document.getElementById("preview-" + el.id);
-    preview.textContent = el.id === "card-th" ? THEME[el.value].label : text;
+    if (el.id === "card-ex") preview.innerHTML = makerExampleHTML(text);
+    else preview.textContent = el.id === "card-th" ? THEME[el.value].label : text;
     if (el.required) {
       preview.parentElement.classList.toggle("is-placeholder", !text);
       if (text) {
