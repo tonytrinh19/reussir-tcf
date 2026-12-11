@@ -10,8 +10,8 @@ const ui = { cx, c: { open: {} } }, viewEl = { nodes: [], querySelectorAll() { r
 let highlights = 0, hidden = true;
 const ctx = { ui, viewEl, document: { activeElement: null }, pointerDown: false, ico: () => "", ICON_BACK: "<svg></svg>", ICON_FWD: "<svg></svg>", ICON_PLAY: "<svg></svg>", ICON_PAUSE: "<svg></svg>", ICON_REPLAY: "<svg></svg>", ICON_STOP: "<svg></svg>", fmtClock: (n) => "0:" + String(Math.round(n)).padStart(2, "0"), S: { comp: new Map() }, arr: (v) => Array.isArray(v) ? v : [], esc, typo: esc, skillOf: (c) => c.skill, ansHidden: () => hidden, readingOption: (_, it, k) => esc(it.options[k]), coxPicture: () => "", paintMarks: () => highlights++ };
 vm.createContext(ctx);
-vm.runInContext(helpers + review + "\nthis.reviewTest = {examReviewKey, examReviewNode, rememberExamReview, examReviewItem, mountExamReviewQuestion, reviewAudio, reviewAudioAction, reviewAudioSeek};", ctx);
-const { examReviewKey, examReviewNode, rememberExamReview, examReviewItem, mountExamReviewQuestion, reviewAudio, reviewAudioAction, reviewAudioSeek } = ctx.reviewTest;
+vm.runInContext(helpers + review + "\nthis.reviewTest = {examReviewKey, examReviewNode, rememberExamReview, examReviewItem, mountExamReviewQuestion, reviewAudio, reviewAudioAction, reviewAudioSeek, reviewAudioPreview};", ctx);
+const { examReviewKey, examReviewNode, rememberExamReview, examReviewItem, mountExamReviewQuestion, reviewAudio, reviewAudioAction, reviewAudioSeek, reviewAudioPreview } = ctx.reviewTest;
 const audioMarkup = reviewAudio("mock-audio.mp3");
 assert.match(audioMarkup, /data-input="review-seek-preview" data-change="review-seek"/);
 let audioBox, audioRange = { value: "0", max: "0", disabled: false, dataset: {}, closest: () => audioBox }, audioTime = { textContent: "" }, audioIcon = { innerHTML: "" }, audioLabel = { textContent: "" };
@@ -32,6 +32,13 @@ reviewAudioSeek(audioRange);
 assert.equal(audio.currentTime, 39, "a single pointer release commits the scrubbed position");
 reviewAudioSeek(audioRange);
 assert.equal(audio.currentTime, 39, "a trailing change event does not trigger an extra seek");
+// Safari can deliver pointerup before applying its final native range value. The later input preview must win.
+audioRange.value = "12";
+reviewAudioSeek(audioRange);
+audioRange.value = "43";
+reviewAudioPreview(audioRange);
+assert.equal(audio.currentTime, 43, "a range update after pointerup seeks to the newly selected position");
+assert.equal(audioTime.textContent, "0:43 / 0:60", "the time display follows the live range position");
 reviewAudioAction(audioControl, "play");
 assert.equal(audio.paused, false, "play starts the recording");
 audio.paused = true; audio.ended = true; audio.currentTime = 60;
