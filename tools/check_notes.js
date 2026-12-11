@@ -134,8 +134,10 @@ assert.match(countContext.countButtons(), /data-n="5" aria-pressed="true">5<\/bu
 assert.equal(countContext.estimateMinutes(20, 5, 30), 3, "Five cards show an estimate based on recent pace");
 assert.equal(countContext.estimateMinutes(20, 10, 30), 5, "Choosing ten updates the workload estimate");
 assert.equal(countContext.estimateMinutes(2, 10, 30), 1, "The estimate respects the number of cards left in the theme");
+assert.equal(countContext.estimateMinutes(120, 100, 30), 50, "Review estimates respect the 100-card session limit");
 assert.match(app, /role="group" aria-label="How many">\$\{vocabCountButtons\(\)\}/);
 assert.match(app, /class="deck-estimate small muted num">≈ \$\{hm\(newEstimate\)\}/, "The estimated duration appears next to the selected new-card amount");
+assert.match(app, /class="deck-estimate small muted num">≈ \$\{hm\(reviewEstimate\)\}/, "The estimated duration appears beside the review action too");
 console.log("Vocabulary amounts: 5, 10 and 15 options render with the selected value pressed.");
 console.log("Card IDs: source cards, local overrides, unique entries, existing IDs and review schedules preserved.");
 

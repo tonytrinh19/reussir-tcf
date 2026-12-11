@@ -7313,6 +7313,7 @@
     const left = themeCards(theme, cards).filter(isNew).length;
     const newCount = Math.min(left, ui.vCount);
     const newEstimate = vocabEstimateMinutes(left, ui.vCount, myPace().nc);
+    const reviewEstimate = vocabEstimateMinutes(due.length, 100, myPace().rc);
     const deckFan = `<span class="deck-fan" aria-hidden="true"><i></i><i></i><i><svg viewBox="0 0 24 26"><use href="#leaf" width="24" height="26"/></svg></i></span>`;
     const review = `<section class="deck-launch${due.length ? " featured" : ""}" aria-labelledby="review-title">
       <div class="deck-launch-head"><h2 id="review-title">Review</h2>${due.length ? deckFan : ico("vocab", "deck-mode-icon")}</div>
@@ -7321,6 +7322,7 @@
       <div class="deck-actions">
         <button class="btn primary" data-act="v-start" data-mode="review" ${due.length ? "" : "disabled"}>Start review${due.length ? ` (${due.length})` : ""}</button>
         ${learned ? `<button class="btn ghost" data-act="v-start" data-mode="practice">Practise French → English</button>` : ""}
+        ${due.length ? `<span class="deck-estimate small muted num">≈ ${hm(reviewEstimate)}</span>` : ""}
       </div>
     </section>`;
     const fresh = `<section class="deck-launch${due.length ? "" : " featured"}" aria-labelledby="new-title">
