@@ -3905,6 +3905,15 @@
   ]
  },
  {
+  "id": "c72efb35ac3c",
+  "text": "{0} cards due: new cards wait until fewer than {1} are due. Review up to {2} per session; {3} will remain due.",
+  "kind": "pattern",
+  "where": "app",
+  "ctx": [
+   "… cards due: new cards wait until fewer than … are due. Review up to … per session; … will remain due."
+  ]
+ },
+ {
   "id": "a7e387867454",
   "text": "{0} cards learned",
   "kind": "pattern",
@@ -4047,7 +4056,7 @@
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "<h2>Review</h2>… <span>… due…</span> … <button>Start review…</button> …"
+   "<h2>Review</h2>… <span>… due…</span> … <button>Start review…</button> … …"
   ]
  },
  {
@@ -12255,6 +12264,15 @@
   ]
  },
  {
+  "id": "6ec16ed8e375",
+  "text": "cards due: new cards wait until fewer than {0} are due. Review up to {1} per session; {2} will remain due.",
+  "kind": "pattern",
+  "where": "app",
+  "ctx": [
+   "… cards due: new cards wait until fewer than … are due. Review up to … per session; … will remain due."
+  ]
+ },
+ {
   "id": "a964f3020385",
   "text": "cards learned",
   "kind": "exact",
@@ -15503,7 +15521,7 @@
   "where": "app",
   "ctx": [
    "… due",
-   "<h2>Review</h2>… <span>… due…</span> … <button>Start review…</button> …"
+   "<h2>Review</h2>… <span>… due…</span> … <button>Start review…</button> … …"
   ]
  },
  {
@@ -19334,7 +19352,7 @@
   "kind": "exact",
   "where": "attr:aria-label",
   "ctx": [
-   "<h2>New cards</h2>… Theme … … <button>Learn … new</button> …"
+   "<h2>New cards</h2>… Theme … … <button>Learn … new</button> … …"
   ]
  },
  {
@@ -21326,7 +21344,7 @@
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "<h2>New cards</h2>… Theme … … <button>Learn … new</button> …"
+   "<h2>New cards</h2>… Theme … … <button>Learn … new</button> … …"
   ]
  },
  {
@@ -24345,7 +24363,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<h2>New cards</h2>… Theme … … <button>Learn … new</button> …"
+   "<h2>New cards</h2>… Theme … … <button>Learn … new</button> … …"
   ]
  },
  {
@@ -31339,6 +31357,15 @@
   ]
  },
  {
+  "id": "d8d2a6358ef9",
+  "text": "Review {0} of {1} due cards this session.",
+  "kind": "pattern",
+  "where": "app",
+  "ctx": [
+   "Review … of … due cards this session."
+  ]
+ },
+ {
   "id": "551d4e0c7432",
   "text": "Review + 10–15 new words",
   "kind": "exact",
@@ -31420,6 +31447,15 @@
   "where": "app",
   "ctx": [
    "Review saved · no score"
+  ]
+ },
+ {
+  "id": "eadcdf262dcb",
+  "text": "Review sessions cover up to {0} cards; {1} will stay due for later.",
+  "kind": "pattern",
+  "where": "app",
+  "ctx": [
+   "<p>Review sessions cover up to … cards; … will stay due for later.</p>"
   ]
  },
  {
@@ -34289,7 +34325,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<h2>Review</h2>… <span>… due…</span> … <button>Start review…</button> …"
+   "<h2>Review</h2>… <span>… due…</span> … <button>Start review…</button> … …"
   ]
  },
  {
@@ -34298,7 +34334,7 @@
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "<h2>Review</h2>… <span>… due…</span> … <button>Start review…</button> …"
+   "<h2>Review</h2>… <span>… due…</span> … <button>Start review…</button> … …"
   ]
  },
  {
@@ -38591,7 +38627,7 @@
   "ctx": [
    "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) <span>French - English</span> … Theme … <button>Add card</but",
    "<summary><span>Deck by theme</span><span><i></i><i></i><i>…</i></span><span></span></summary> Search all themes <button>Clear search</button> <p></p> <button>Show more cards</button> <p>Themes <span>…</span></p> … Theme … <h3>…</h3><p>…</p> … Cards … Learned …",
-   "<h2>New cards</h2>… Theme … … <button>Learn … new</button> …"
+   "<h2>New cards</h2>… Theme … … <button>Learn … new</button> … …"
   ]
  },
  {

@@ -5095,6 +5095,10 @@ window.TCF.FR = {
 "{0} cartes à revoir : les nouvelles cartes attendent qu'il y en ait moins de {1} à revoir."
 ],
 [
+"{0} cards due: new cards wait until fewer than {1} are due. Review up to {2} per session; {3} will remain due.",
+"{0} cartes à réviser : les nouvelles cartes attendent qu’il en reste moins de {1} à réviser. Révise jusqu’à {2} cartes par séance ; {3} resteront à réviser."
+],
+[
 "{0} cards learned",
 "{0} cartes apprises"
 ],
@@ -6171,6 +6175,10 @@ window.TCF.FR = {
 "cartes à revoir : les nouvelles cartes attendent qu'il en reste moins de {0} à revoir."
 ],
 [
+"cards due: new cards wait until fewer than {0} are due. Review up to {1} per session; {2} will remain due.",
+"cartes à réviser : les nouvelles cartes attendent qu’il en reste moins de {0} à réviser. Révise jusqu’à {1} cartes par séance ; {2} resteront à réviser."
+],
+[
 "cards learned · {0} in the deck",
 "cartes apprises · {0} dans le thème"
 ],
@@ -7095,8 +7103,16 @@ window.TCF.FR = {
 "reussir-tcf-{0}-{1}.json"
 ],
 [
+"Review {0} of {1} due cards this session.",
+"Révise {0} des {1} cartes à réviser pendant cette séance."
+],
+[
 "Review attempt {0}",
 "Revoir la tentative {0}"
+],
+[
+"Review sessions cover up to {0} cards; {1} will stay due for later.",
+"Chaque séance de révision couvre jusqu’à {0} cartes ; {1} resteront à réviser plus tard."
 ],
 [
 "Reviews ask English → French and move the schedule. French → English practice takes {0} card{1}, starting with those you've never practised in that direction, then those practised longest ago, and leaves their schedule as it is.",
