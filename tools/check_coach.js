@@ -44,12 +44,13 @@ console.log('Coach: two-week rotation, one fewer block, preserved free practice/
 // Daily vocabulary review adds a small, five-word learning part when the coach has no theme planned; on
 // explicitly themed new-card days it follows the selected 5/10/15 amount. A due backlog of 60 still blocks new cards.
 const vocabCards = new Map(Array.from({length:20},(_,i)=>['new-'+i,{id:'new-'+i,theme:'daily',en:'meaning'}]));
-let vocabDue = 12;
+let vocabDue = 12, vocabWent = null, vocabLaunch = null;
 const vocabContext = vm.createContext({
   ui:{vCount:10,vocab:null}, S:{srs:new Map()}, THEME:{daily:{label:'Daily life'}}, BACKLOG:60, SWITCH_MIN:2,
   allCards:()=>vocabCards, dueIds:()=>Array.from({length:vocabDue},(_,i)=>'due-'+i), myPace:()=>({rc:30,nc:30}),
-  wentOf:()=>null, didOf:()=>({}), defaultTheme:()=> 'daily', themeCards:(th,cards)=>[...cards.values()].filter(c=>c.theme===th),
+  wentOf:()=>vocabWent, didOf:(w)=>w||{}, defaultTheme:()=> 'daily', themeCards:(th,cards)=>[...cards.values()].filter(c=>c.theme===th),
   isNew:()=>true, addDays:()=>'', list:()=>[], recentCats:()=>({top:[]}), mondayOf:()=> '2026-12-07', chip:t=>t,
+  vocabStart:(mode,count)=>{vocabLaunch=[mode,count];}, goTo:()=>{},
 });
 vm.runInContext(source.slice(source.indexOf('  function vocabStep('),source.indexOf('  function writingStep('))+'\nthis.vocabTest=vocabStep;',vocabContext);
 const vocabTask=vocabContext.vocabTest;
@@ -67,6 +68,10 @@ vocabDue=60;
 voc=vocabTask(['voc',10,'Review only','','','vocab.review'],'p3b0','2026-12-08');
 assert.deepEqual(Array.from(voc.parts,p=>p.kind),['review'],'A 60-card backlog keeps the day review-only');
 assert.match(voc.adapted,/new cards wait until fewer than 60/);
+vocabDue=12; vocabWent={review:true}; vocabContext.ui.vCount=15; vocabLaunch=null;
+voc=vocabTask(['voc',10,'Review only','','','vocab.review'],'p3b0','2026-12-08');
+voc.launch();
+assert.deepEqual(vocabLaunch,['new',5],'The daily add-on starts only five new cards even when a larger deck amount is selected');
 console.log('Daily vocabulary: five extra words on review days, chosen counts on themed days and the 60-card backlog guard pass.');
 
 // Run the profile against the site's own first-attempt filters, curricula and saved-record shapes.

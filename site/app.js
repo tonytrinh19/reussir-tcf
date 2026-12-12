@@ -956,7 +956,7 @@
       launch: () => {
         if (ui.vocab && !ui.vocab.finished) { goTo("#vocab"); return; }
         const p = cur || parts[0];
-        if (p && p.kind === "new") { ui.vTheme = theme; vocabStart("new"); } else if (p) vocabStart("review");
+        if (p && p.kind === "new") { ui.vTheme = theme; vocabStart("new", nNew); } else if (p) vocabStart("review");
         goTo("#vocab");
       },
     };
@@ -2756,7 +2756,7 @@
       .sort((a, b) => str(a[1].rec).localeCompare(str(b[1].rec)) || str(a[1].last).localeCompare(str(b[1].last)))
       .map(([id]) => id);
   }
-  function vocabStart(mode) {
+  function vocabStart(mode, countOverride) {
     const cards = allCards();
     let ids;
     if (mode === "review") {
@@ -2770,7 +2770,8 @@
     } else {
       mode = "new";
       const th = ui.vTheme || defaultTheme();
-      ids = themeCards(th, cards).filter(isNew).slice(0, ui.vCount).map((c) => c.id);
+      const count = Number.isFinite(countOverride) ? countOverride : ui.vCount;
+      ids = themeCards(th, cards).filter(isNew).slice(0, count).map((c) => c.id);
       if (!ids.length) { toast("No new cards left in this theme. Build more with Claude, or pick another theme."); return; }
     }
     const k = mode === "new" ? "show" : mode === "practice" ? "prac" : "rev";
