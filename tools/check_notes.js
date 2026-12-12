@@ -138,6 +138,18 @@ assert.equal(countContext.estimateMinutes(120, 100, 30), 50, "Review estimates r
 assert.match(app, /role="group" aria-label="How many">\$\{vocabCountButtons\(\)\}/);
 assert.match(app, /class="deck-estimate small muted num">≈ \$\{hm\(newEstimate\)\}/, "The estimated duration appears next to the selected new-card amount");
 assert.match(app, /class="deck-estimate small muted num">≈ \$\{hm\(reviewEstimate\)\}/, "The estimated duration appears beside the review action too");
+const startCode = app.slice(app.indexOf("  function vocabStart(mode"), app.indexOf("  function vocabAdvance()"));
+const newDeck = new Map(Array.from({length:20},(_,i)=>[`daily-${i}`,{id:`daily-${i}`,theme:"daily",en:"meaning"}]));
+const startContext = vm.createContext({
+  ui:{vTheme:"daily",vCount:15}, S:{srs:new Map()}, VOCAB_V:2, allCards:()=>newDeck,
+  dueIds:()=>[], themeCards:(theme,cards)=>[...cards.values()].filter(c=>c.theme===theme), isNew:()=>true,
+  defaultTheme:()=>"daily", toast:()=>{}, render:()=>{}, window:{scrollTo:()=>{}}, lastGrade:0,
+});
+vm.runInContext(startCode+"\nthis.startVocab=vocabStart;",startContext);
+startContext.startVocab("new",5);
+assert.equal(startContext.ui.vocab.total,5,"A daily task override starts exactly five new cards");
+startContext.startVocab("new");
+assert.equal(startContext.ui.vocab.total,15,"The deck page keeps using the learner's selected amount");
 console.log("Vocabulary amounts: 5, 10 and 15 options render with the selected value pressed.");
 console.log("Card IDs: source cards, local overrides, unique entries, existing IDs and review schedules preserved.");
 
