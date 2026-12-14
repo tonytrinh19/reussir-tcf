@@ -44,12 +44,14 @@ console.log('Coach: two-week rotation, one fewer block, preserved free practice/
 // Daily vocabulary review adds a small, five-word learning part when the coach has no theme planned; on
 // explicitly themed new-card days it follows the selected 5/10/15 amount. A due backlog of 60 still blocks new cards.
 const vocabCards = new Map(Array.from({length:20},(_,i)=>['new-'+i,{id:'new-'+i,theme:'daily',en:'meaning'}]));
+for(let i=0;i<20;i++)vocabCards.set('gap-'+i,{id:'gap-'+i,theme:'gap',en:'meaning'});
 let vocabDue = 12;
+let vocabMisses = [];
 const vocabContext = vm.createContext({
-  ui:{vCount:10,vocab:null}, S:{srs:new Map()}, THEME:{daily:{label:'Daily life'}}, BACKLOG:60, SWITCH_MIN:2,
+  ui:{vCount:10,vocab:null}, S:{srs:new Map()}, THEME:{daily:{label:'Daily life'},gap:{label:'Gap words'},empty:{label:'Empty theme'}}, BACKLOG:60, SWITCH_MIN:2,
   allCards:()=>vocabCards, dueIds:()=>Array.from({length:vocabDue},(_,i)=>'due-'+i), myPace:()=>({rc:30,nc:30}),
   wentOf:()=>null, didOf:()=>({}), defaultTheme:()=> 'daily', themeCards:(th,cards)=>[...cards.values()].filter(c=>c.theme===th),
-  isNew:()=>true, addDays:()=>'', list:()=>[], recentCats:()=>({top:[]}), mondayOf:()=> '2026-12-07', chip:t=>t,
+  isNew:()=>true, addDays:()=>'', list:()=>vocabMisses, recentCats:()=>({top:[]}), mondayOf:()=> '2026-12-07', chip:t=>t,
 });
 vm.runInContext(source.slice(source.indexOf('  function vocabStep('),source.indexOf('  function writingStep('))+'\nthis.vocabTest=vocabStep;',vocabContext);
 const vocabTask=vocabContext.vocabTest;
@@ -63,11 +65,17 @@ assert.match(voc.line1,/12 due, then 5 new/,'A chosen five-word amount applies t
 vocabContext.ui.vCount=15;
 voc=vocabTask(['voc',10,'New words','','','vocab.new.daily'],'p3b1','2026-12-08');
 assert.match(voc.line1,/12 due, then 15 new/,'Larger chosen amounts remain available on planned new-card days');
+vocabMisses=[{date:'2026-12-01',theme:'gap',gaps:{question:'vocab'}}];
+voc=vocabTask(['voc',10,'New words','','','vocab.new.daily'],'p3b1','2026-12-08');
+assert.match(voc.line1,/12 due, then 15 new/,'The chosen amount applies when the daily task adapts to vocabulary gaps');
+vocabMisses=[];
+voc=vocabTask(['voc',10,'New words','','','vocab.new.empty'],'p3b1','2026-12-08');
+assert.match(voc.line1,/12 due, then 15 new/,'The chosen amount applies when the daily task falls back from an exhausted theme');
 vocabDue=60;
 voc=vocabTask(['voc',10,'Review only','','','vocab.review'],'p3b0','2026-12-08');
 assert.deepEqual(Array.from(voc.parts,p=>p.kind),['review'],'A 60-card backlog keeps the day review-only');
 assert.match(voc.adapted,/new cards wait until fewer than 60/);
-console.log('Daily vocabulary: five extra words on review days, chosen counts on themed days and the 60-card backlog guard pass.');
+console.log('Daily vocabulary: five extra words on review days, chosen counts on planned, gap-adapted and fallback themes, and the 60-card backlog guard pass.');
 
 // Run the profile against the site's own first-attempt filters, curricula and saved-record shapes.
 const day = '2026-12-03';
