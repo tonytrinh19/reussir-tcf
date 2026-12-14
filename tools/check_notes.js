@@ -138,6 +138,16 @@ assert.equal(countContext.estimateMinutes(120, 100, 30), 50, "Review estimates r
 assert.match(app, /role="group" aria-label="How many">\$\{vocabCountButtons\(\)\}/);
 assert.match(app, /class="deck-estimate small muted num">≈ \$\{hm\(newEstimate\)\}/, "The estimated duration appears next to the selected new-card amount");
 assert.match(app, /class="deck-estimate small muted num">≈ \$\{hm\(reviewEstimate\)\}/, "The estimated duration appears beside the review action too");
+const doneCode = app.slice(app.indexOf("  function vocabDone()"), app.indexOf("  /* =============== view: writing =============== */"));
+const doneContext = vm.createContext({
+  ui:{vocab:{mode:"review",queue:[],ok:2,miss:0,total:2}}, dueIds:()=>[], hk:String,
+  backWhen:()=>"soon", greet:()=>"", missedVocabWords:()=>"", ico:()=>"",
+});
+vm.runInContext(doneCode+"\nthis.vocabDone=vocabDone;",doneContext);
+assert.match(doneContext.vocabDone(), /data-act="v-today"/, "Review recaps offer a direct return to the daily plan");
+doneContext.ui.vocab={mode:"new",queue:[],ok:2,miss:0,total:2};
+assert.doesNotMatch(doneContext.vocabDone(), /data-act="v-today"/, "The daily-plan shortcut is specific to review recaps");
+assert(app.includes('"v-today": () => { ui.vocab = null; goTo("#today"); }'), "Returning to today closes the finished review session");
 console.log("Vocabulary amounts: 5, 10 and 15 options render with the selected value pressed.");
 console.log("Card IDs: source cards, local overrides, unique entries, existing IDs and review schedules preserved.");
 
