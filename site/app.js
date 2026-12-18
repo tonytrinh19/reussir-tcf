@@ -926,7 +926,7 @@
     const cards = allCards(), due = dueIds(cards).length, pace = myPace(), w = wentOf(date, key), did = didOf(w);
     const planned = b[5].split(".")[2] || "";
     const hasNew = (th) => THEME[th] && themeCards(th, cards).some(isNew);
-    let theme = "", why = "", newLimit = 5;
+    let theme = "", why = "", newLimit = planned ? ui.vCount : 5;
     if (planned) {
       const since = addDays(date, -14), gapTh = new Map();
       list("comp").forEach((c) => { if ((c.date || "") >= since && c.theme) Object.values(c.gaps || {}).forEach((g) => { if (g === "vocab") gapTh.set(c.theme, (gapTh.get(c.theme) || 0) + 1); }); });
@@ -936,7 +936,7 @@
       const piegesWeek = [...S.srs.entries()].some(([id, st]) => st && st.learned >= mon && id.startsWith("pieges--"));
       if (gap) { theme = gap[0]; why = `You tagged ${gap[1]} ${THEME[theme].label} miss${gap[1] > 1 ? "es" : ""} as vocabulary gaps.`; }
       else if ((top2.includes("lexique") || top2.includes("micro")) && hasNew("pieges") && !piegesWeek) { theme = "pieges"; why = `Pièges this week: ${top2.includes("lexique") ? "word choice" : "micro-errors"} lead your last texts' mistakes.`; }
-      else if (hasNew(planned)) { theme = planned; newLimit = ui.vCount; }
+      else if (hasNew(planned)) theme = planned;
       else { theme = defaultTheme(); if (theme !== planned) why = `${(THEME[planned] || {}).label || planned} has no new cards left, so ${THEME[theme].label}.`; }
     } else theme = defaultTheme();
     const backlog = due >= BACKLOG;
