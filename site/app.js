@@ -942,14 +942,18 @@
     const backlog = due >= BACKLOG;
     const newOn = !backlog && hasNew(theme);
     const nNew = newOn ? Math.min(newLimit, themeCards(theme, cards).filter(isNew).length) : 0;
+    const nReview = Math.min(due, VOCAB_REVIEW_LIMIT);
     const parts = [];
-    if (due > 0 || did.review) parts.push({ kind: "review", tok: planned ? "vocab.review" : "vocab", exact: !!planned, done: !!did.review, min: typeof did.review === "number" ? did.review : Math.min(due, 100) * pace.rc / 60 });
+    if (due > 0 || did.review) parts.push({ kind: "review", tok: planned ? "vocab.review" : "vocab", exact: !!planned, done: !!did.review, min: typeof did.review === "number" ? did.review : nReview * pace.rc / 60 });
     if (newOn || did.new) parts.push({ kind: "new", tok: "vocab.new", exact: true, done: !!did.new, min: typeof did.new === "number" ? did.new : nNew * pace.nc / 60 });
     const min = parts.reduce((a, p) => a + p.min, 0) + (parts.length > 1 ? SWITCH_MIN : 0);
     const cur = parts.find((p) => !p.done);
     const lbl = THEME[theme] ? THEME[theme].label : "";
-    const line1 = !parts.length ? "Nothing due today: tick it off." : !cur ? "Done." : cur.kind === "new" ? `${nNew} new · ${lbl}.` : newOn ? `${due} due, then ${nNew} new · ${lbl}.` : `${due} due card${due === 1 ? "" : "s"}${planned && !backlog ? " · no new ones left to learn" : ""}.`;
-    const adapted = backlog ? `${due} cards due: new cards wait until fewer than ${BACKLOG} are due.` : why;
+    const line1 = !parts.length ? "Nothing due today: tick it off." : !cur ? "Done." : cur.kind === "new" ? `${nNew} new · ${lbl}.` : due > VOCAB_REVIEW_LIMIT ? `Review ${nReview} of ${due} due cards this session.` : newOn ? `${due} due, then ${nNew} new · ${lbl}.` : `${due} due card${due === 1 ? "" : "s"}${planned && !backlog ? " · no new ones left to learn" : ""}.`;
+    const adapted = backlog ? due > VOCAB_REVIEW_LIMIT
+      ? `${due} cards due: new cards wait until fewer than ${BACKLOG} are due. Review up to ${VOCAB_REVIEW_LIMIT} per session; ${due - VOCAB_REVIEW_LIMIT} will remain due.`
+      : `${due} cards due: new cards wait until fewer than ${BACKLOG} are due.`
+      : why;
     return {
       go: "vocab", title: backlog && due ? "Cards: review only today" : newOn && theme !== planned ? `Cards + ${nNew} new: ${lbl}` : null, adapted, line1, line2: cur && cur.kind === "new" ? "Each new card comes back twice in the session, to check you can recall it." : "Recall each card before you flip it. A miss comes back until you get it.",
       chips: [due ? chip(`${due} due`) : null, nNew ? chip(`${nNew} new`) : null].filter(Boolean), parts, min: parts.length ? min : 1, empty: !parts.length,
@@ -2746,6 +2750,7 @@
   // - prac: French → English practice, which never moves the schedule. Again comes back the same way.
   const VOCAB_V = 2; // the session's shape: one saved in the tab before it changed is dropped
   const GAP = { soon: 3, again: 4, later: 6 };
+  const VOCAB_REVIEW_LIMIT = 100;
   const PRACTICE_N = 20;
   // Puts a step back in the queue, gap steps after the current one (or at the end).
   const vocabAgain = (v, e, gap) => v.queue.splice(Math.min(v.i + 1 + gap, v.queue.length), 0, e);
@@ -2762,7 +2767,7 @@
     if (mode === "review") {
       ids = shuffle(dueIds(cards));
       const pri = ids.filter((id) => S.srs.get(id).pri);
-      ids = pri.concat(ids.filter((id) => !S.srs.get(id).pri)).slice(0, 100);
+      ids = pri.concat(ids.filter((id) => !S.srs.get(id).pri)).slice(0, VOCAB_REVIEW_LIMIT);
       if (!ids.length) { toast("Nothing is due today."); return; }
     } else if (mode === "practice") {
       ids = shuffle(practiceIds(cards).slice(0, PRACTICE_N));
@@ -7305,6 +7310,7 @@
     const s = settings();
     const cards = allCards();
     const due = dueIds(cards);
+    const reviewCount = Math.min(due.length, VOCAB_REVIEW_LIMIT);
     const pri = due.filter((id) => S.srs.get(id).pri).length;
     const learned = [...S.srs.keys()].filter((id) => cards.has(id)).length;
     const srs = learnedCards(cards), week = dueChart(srs, "v-due", 58);
@@ -7319,14 +7325,14 @@
     const left = themeCards(theme, cards).filter(isNew).length;
     const newCount = Math.min(left, ui.vCount);
     const newEstimate = vocabEstimateMinutes(left, ui.vCount, myPace().nc);
-    const reviewEstimate = vocabEstimateMinutes(due.length, 100, myPace().rc);
+    const reviewEstimate = vocabEstimateMinutes(due.length, VOCAB_REVIEW_LIMIT, myPace().rc);
     const deckFan = `<span class="deck-fan" aria-hidden="true"><i></i><i></i><i><svg viewBox="0 0 24 26"><use href="#leaf" width="24" height="26"/></svg></i></span>`;
     const review = `<section class="deck-launch${due.length ? " featured" : ""}" aria-labelledby="review-title">
       <div class="deck-launch-head"><h2 id="review-title">Review</h2>${due.length ? deckFan : ico("vocab", "deck-mode-icon")}</div>
       <span class="deck-due">${due.length} due${pri ? ` · ${pri} priority` : ""}</span>
-      ${due.length ? `<p class="deck-instruction">Recall each card cold before you flip it. No peeking.</p>` : greet("cafe", "Rien à réviser pour l'instant. À demain !", "Nothing due right now. Come back tomorrow.", "sm")}
+      ${due.length > VOCAB_REVIEW_LIMIT ? `<p class="deck-instruction">Review sessions cover up to ${VOCAB_REVIEW_LIMIT} cards; ${due.length - VOCAB_REVIEW_LIMIT} will stay due for later.</p>` : due.length ? `<p class="deck-instruction">Recall each card cold before you flip it. No peeking.</p>` : greet("cafe", "Rien à réviser pour l'instant. À demain !", "Nothing due right now. Come back tomorrow.", "sm")}
       <div class="deck-actions">
-        <button class="btn primary" data-act="v-start" data-mode="review" ${due.length ? "" : "disabled"}>Start review${due.length ? ` (${due.length})` : ""}</button>
+        <button class="btn primary" data-act="v-start" data-mode="review" ${due.length ? "" : "disabled"}>Start review${due.length ? ` (${reviewCount})` : ""}</button>
         ${learned ? `<button class="btn ghost" data-act="v-start" data-mode="practice">Practise French → English</button>` : ""}
         ${due.length ? `<span class="deck-estimate small muted num">≈ ${hm(reviewEstimate)}</span>` : ""}
       </div>
