@@ -116,6 +116,24 @@ const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, "http://localhost");
     const pathname = decodeURIComponent(url.pathname);
+    if (pathname === "/api/openai/status" && req.method === "GET") return json(res, 200, { available: !!process.env.OPENAI_API_KEY });
+    if (pathname === "/api/openai/complete" && req.method === "POST") {
+      if (!process.env.OPENAI_API_KEY) return json(res, 503, { error: "not_configured" });
+      let input;
+      try { input = JSON.parse(await readBody(req, 100000)).prompt; } catch (_) { return json(res, 400, { error: "bad_request" }); }
+      if (typeof input !== "string" || !input.trim()) return json(res, 400, { error: "bad_request" });
+      try {
+        const response = await fetch("https://api.openai.com/v1/responses", {
+          method: "POST", headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ model: process.env.OPENAI_MODEL || "gpt-4.1-mini", input, store: false }),
+          signal: AbortSignal.timeout(90000),
+        });
+        if (!response.ok) return json(res, 502, { error: "openai_request_failed" });
+        const data = await response.json();
+        const text = (data.output || []).flatMap(item => item.content || []).filter(c => c.type === "output_text").map(c => c.text).join("\n");
+        return text ? json(res, 200, { text }) : json(res, 502, { error: "empty_response" });
+      } catch (_) { return json(res, 502, { error: "openai_request_failed" }); }
+    }
     if (pathname === "/api/data" || pathname.startsWith("/api/data/")) {
       const parts = pathname.slice("/api/data".length).split("/").filter(Boolean);
       return await api(req, res, parts);
