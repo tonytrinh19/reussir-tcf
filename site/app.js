@@ -8500,6 +8500,18 @@
   function resultReturn() {
     return ui.hist.backHash ? `<div><button class="btn ghost sm" data-act="h-return">← Retour aux résultats</button></div>` : "";
   }
+  function resultMeter(x) {
+    const d = x.doc || x;
+    let value, total;
+    if (x.kind === "exam") { value = d.score; total = d.total; }
+    else if (x.kind === "eemock") { value = d.score; total = 20; }
+    else if (x.kind === "writing") { value = d.fb?.score20; total = 20; }
+    else if (["drill", "comp"].includes(x.kind)) { value = d.score; total = d.total; }
+    if (value == null || !Number.isFinite(Number(value)) || !Number.isFinite(Number(total)) || Number(total) <= 0) return "";
+    value = Number(value); total = Number(total);
+    const percent = Math.round(Math.max(0, Math.min(1, value / total)) * 100);
+    return `<div class="result-meter" role="progressbar" aria-label="Score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}" aria-valuetext="${value} / ${total} (${percent}%)"><span class="result-meter-track" aria-hidden="true"><span style="--result-progress:${percent}%"></span></span><b aria-hidden="true">${percent}%</b></div>`;
+  }
   function resultCard(x, retakes) {
     const d = x.doc, skill = resultSkill(x), exam = resultType(x) === "exam";
     const icon = skill === "grammar" ? "grammar" : skill === "co" ? "listen" : skill === "ce" ? "read" : "writing";
@@ -8515,7 +8527,7 @@
     return `<article class="result-card" data-skill="${esc(skill)}" id="h-${esc(x.id)}" tabindex="-1">
       <div class="result-symbol" aria-hidden="true">${ico(icon)}</div>
       <div class="result-copy"><div class="result-meta"><span>${esc(label)}</span><span>${exam ? "Examen blanc" : "Exercice"}</span></div>
-        <h3>${esc(x.title)}</h3>${x.kind === "exam" && retakes.has(x.id) ? `<p class="small muted">Nouvelle tentative · hors estimation NCLC</p>` : ""}${detail ? `<p class="small muted">${esc(detail)}</p>` : ""}
+        <h3>${esc(x.title)}</h3>${x.kind === "exam" && retakes.has(x.id) ? `<p class="small muted">Nouvelle tentative · hors estimation NCLC</p>` : ""}${detail ? `<p class="small muted">${esc(detail)}</p>` : ""}${resultMeter(x)}
         ${x.kind === "eemock" ? `<div class="result-tasks">${EE_TASKS.map((t, i) => `<span>${esc(T.WRITING[t].name)} <b>${!d.tasks[t] ? "Non rendue" : d.scores[i] == null ? arr(d.tasks[t].aiReviews).length ? "Avis enregistré" : "À corriger" : d.scores[i] + "/20"}</b></span>`).join("")}</div>` : ""}
       </div>
       <div class="result-outcome"><strong class="${waiting ? "result-pending" : ""}">${esc(summary)}</strong>${score != null && exam ? nclcTag(score, x.kind === "eemock" ? "ee" : skill) : ""}
