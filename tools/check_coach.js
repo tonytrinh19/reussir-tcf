@@ -48,7 +48,7 @@ for(let i=0;i<20;i++)vocabCards.set('gap-'+i,{id:'gap-'+i,theme:'gap',en:'meanin
 let vocabDue = 12;
 let vocabMisses = [];
 const vocabContext = vm.createContext({
-  ui:{vCount:10,vocab:null}, S:{srs:new Map()}, THEME:{daily:{label:'Daily life'},gap:{label:'Gap words'},empty:{label:'Empty theme'}}, BACKLOG:60, SWITCH_MIN:2,
+  ui:{vCount:10,vocab:null}, S:{srs:new Map()}, THEME:{daily:{label:'Daily life'},gap:{label:'Gap words'},empty:{label:'Empty theme'}}, BACKLOG:60, VOCAB_REVIEW_LIMIT:100, SWITCH_MIN:2,
   allCards:()=>vocabCards, dueIds:()=>Array.from({length:vocabDue},(_,i)=>'due-'+i), myPace:()=>({rc:30,nc:30}),
   wentOf:()=>null, didOf:()=>({}), defaultTheme:()=> 'daily', themeCards:(th,cards)=>[...cards.values()].filter(c=>c.theme===th),
   isNew:()=>true, addDays:()=>'', list:()=>vocabMisses, recentCats:()=>({top:[]}), mondayOf:()=> '2026-12-07', chip:t=>t,
@@ -75,7 +75,12 @@ vocabDue=60;
 voc=vocabTask(['voc',10,'Review only','','','vocab.review'],'p3b0','2026-12-08');
 assert.deepEqual(Array.from(voc.parts,p=>p.kind),['review'],'A 60-card backlog keeps the day review-only');
 assert.match(voc.adapted,/new cards wait until fewer than 60/);
-console.log('Daily vocabulary: five extra words on review days, chosen counts on planned, gap-adapted and fallback themes, and the 60-card backlog guard pass.');
+vocabDue=120;
+voc=vocabTask(['voc',10,'Review only','','','vocab.review'],'p3b0','2026-12-08');
+assert.match(voc.line1,/Review 100 of 120 due cards this session/,'The daily task distinguishes the session size from the total due backlog');
+assert.match(voc.adapted,/20 will remain due/,'The daily task explains what remains for a later session');
+assert.equal(voc.parts[0].min,50,'The daily estimate matches the review-session cap');
+console.log('Daily vocabulary: five extra words on review days, chosen counts on themed days and the 60-card backlog guard pass.');
 
 // Run the profile against the site's own first-attempt filters, curricula and saved-record shapes.
 const day = '2026-12-03';
