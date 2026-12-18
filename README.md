@@ -14,12 +14,6 @@ npm start
 
 Then open http://localhost:4173.
 
-## Automatic OpenAI reviews and examples
-
-For automatic writing reviews and missing vocabulary examples, start the local server with an OpenAI API key set in `OPENAI_API_KEY`. The server uses `gpt-4.1-mini` by default; set `OPENAI_MODEL` to choose another Responses API model. API usage is billed separately from a ChatGPT subscription. Restart the server after changing these variables.
-
-Saving a writing task sends its prompt and text for evaluation and attaches the response to the saved entry. New vocabulary cards with fewer than two examples request the missing French and English lines. Your existing copy and manual review options remain available. Without a key, saving still works and automatic requests are skipped.
-
 Your progress is saved in `data/tcf.sqlite`, separately from the claude.ai version of the site. To bring your claude.ai progress here, download a backup in Progrès → Sauvegarde on claude.ai, then import it in the same place here.
 
 ## Reading exam papers

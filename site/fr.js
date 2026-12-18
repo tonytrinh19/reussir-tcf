@@ -760,8 +760,6 @@ window.TCF.FR = {
 "Chaque matin marks a habit: imparfait.": "Chaque matin marque une habitude : imparfait.",
 "Chaque texte": "Chaque texte",
 "Chaque texte · every text": "Chaque texte",
-"ChatGPT review failed. Your writing is saved; use Copy for another AI to review it.": "La correction ChatGPT a échoué. Ton texte est enregistré ; utilise Copier pour une autre IA pour le faire corriger.",
-"ChatGPT review saved with your writing.": "Correction ChatGPT enregistrée avec ton texte.",
 "ChatGPT, Claude, Gemini…": "ChatGPT, Claude, Gemini…",
 "Check": "Vérifier",
 "Check my answers": "Vérifier mes réponses",
@@ -1161,7 +1159,6 @@ window.TCF.FR = {
 "Examens blancs · practice exams": "Examens blancs",
 "Example": "Exemple",
 "Example (optional)": "Exemple (facultatif)",
-"Example generation failed. Your card is saved; you can add examples manually.": "La génération d’exemples a échoué. Ta carte est enregistrée ; tu peux ajouter des exemples manuellement.",
 "Example item:": "Exemple d'élément :",
 "Examples": "Exemples",
 "Examples saved.": "Exemples enregistrés.",
@@ -2117,7 +2114,6 @@ window.TCF.FR = {
 "Open the details": "Ouvrir les détails",
 "Open the study calendar": "Ouvrir le calendrier d’étude",
 "Open this to choose them.": "Ouvre ici pour les choisir.",
-"OpenAI could not complete the request.": "OpenAI n’a pas pu terminer la demande.",
 "Opening the paper…": "Ouverture du sujet…",
 "Opinion after comparison": "Avis après comparaison",
 "Opinion before or instead of comparison": "Avis avant ou à la place d'une comparaison",
@@ -2949,7 +2945,6 @@ window.TCF.FR = {
 "Subjonctif présent correctly formed (regular + top irregulars) in isolation": "Subjonctif présent correctement formé (réguliers + principaux irréguliers) de façon isolée",
 "Subjonctif vs conditionnel": "Subjonctif ou conditionnel",
 "Subjonctif, indicatif or conditionnel?": "Subjonctif, indicatif ou conditionnel ?",
-"Submission no longer exists": "Le texte remis n’existe plus",
 "Submit your best piece": "Soumets ta meilleure production",
 "Submit your best piece from the week for full correction.": "Soumets ta meilleure production de la semaine pour une correction complète.",
 "Subscription ended": "Abonnement terminé",
@@ -7478,10 +7473,6 @@ window.TCF.FR = {
 [
 "words, outside {0}–",
 "mots, hors de l'intervalle {0}–"
-],
-[
-"Write {0} distinct natural B1–B2 French example sentences for the word {1} meaning {2}. Avoid these examples {3}. Each line must be French - English translation. Return only the lines.",
-"Rédige {0} exemples naturels et distincts en français B1–B2 pour le mot {1} qui signifie {2}. Évite ces exemples {3}. Chaque ligne doit contenir le français - la traduction anglaise. Retourne uniquement les lignes."
 ],
 [
 "Write {0} NEW practice items for a French grammar drill.",

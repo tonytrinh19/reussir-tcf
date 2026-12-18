@@ -11172,7 +11172,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<span>…</span> <p>…</p> <p>…</p> … … <p>……</p> … <button>Back to the deck</button>………"
+   "<span>…</span> <p>…</p> <p>…</p> … … <p>……</p> … <button>Back to the deck</button>……"
   ]
  },
  {
@@ -12706,24 +12706,6 @@
   "where": "app",
   "ctx": [
    "Chaque texte · every text"
-  ]
- },
- {
-  "id": "83f470508be9",
-  "text": "ChatGPT review failed. Your writing is saved; use Copy for another AI to review it.",
-  "kind": "exact",
-  "where": "app",
-  "ctx": [
-   "ChatGPT review failed. Your writing is saved; use Copy for another AI to review it."
-  ]
- },
- {
-  "id": "41d6da21651f",
-  "text": "ChatGPT review saved with your writing.",
-  "kind": "exact",
-  "where": "app",
-  "ctx": [
-   "ChatGPT review saved with your writing."
   ]
  },
  {
@@ -17037,15 +17019,6 @@
   "where": "app",
   "ctx": [
    "<summary><span>…</span><span>Add a card</span><span></span></summary> French word or phrase <p>Enter a French word or phrase.</p> English meaning <p>Enter the English meaning.</p> Example (optional) <span>French - English</span> … Theme … <button>Add card</but"
-  ]
- },
- {
-  "id": "9d94b6b7d33e",
-  "text": "Example generation failed. Your card is saved; you can add examples manually.",
-  "kind": "exact",
-  "where": "app",
-  "ctx": [
-   "Example generation failed. Your card is saved; you can add examples manually."
   ]
  },
  {
@@ -26849,15 +26822,6 @@
   ]
  },
  {
-  "id": "aefa35e75dc1",
-  "text": "OpenAI could not complete the request.",
-  "kind": "exact",
-  "where": "app",
-  "ctx": [
-   "OpenAI could not complete the request."
-  ]
- },
- {
   "id": "bf9d37d6449f",
   "text": "Opening the paper…",
   "kind": "exact",
@@ -32466,7 +32430,7 @@
   "ctx": [
    "Date … Score …",
    "<p>…</p> <p>… Log your scores here to keep them with the rest.</p> … <p>Log a score from elsewhere</p> Score Out of Source <button>Log … score at …</button>",
-   "<span><span></span></span><b>…%</b>"
+   "Score"
   ]
  },
  {
@@ -34789,15 +34753,6 @@
   "kind": "exact",
   "where": "drill",
   "ctx": []
- },
- {
-  "id": "834db32ca9e3",
-  "text": "Submission no longer exists",
-  "kind": "exact",
-  "where": "app",
-  "ctx": [
-   "Submission no longer exists"
-  ]
  },
  {
   "id": "a7e86e1d9aa3",
@@ -42474,15 +42429,6 @@
   "kind": "exact",
   "where": "content:comp",
   "ctx": []
- },
- {
-  "id": "18b4e0e58d0c",
-  "text": "Write {0} distinct natural B1–B2 French example sentences for the word {1} meaning {2}. Avoid these examples {3}. Each line must be French - English translation. Return only the lines.",
-  "kind": "pattern",
-  "where": "app",
-  "ctx": [
-   "Write … distinct natural B1–B2 French example sentences for the word … meaning …. Avoid these examples …. Each line must be French - English translation. Return only the lines."
-  ]
  },
  {
   "id": "2049264eb1b4",

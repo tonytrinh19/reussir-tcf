@@ -158,9 +158,7 @@
   }
   function put(coll, id, data, redraw = true) {
     if (importing) return Promise.resolve();
-    const newCard = coll === "cards" && !S.cards.has(id);
     S[coll].set(id, data);
-    if (newCard) queueMicrotask(() => fillCardWithOpenAI(id));
     dataRev++;
     if (redraw) scheduleRender();
     const op = ["set", coll, id, data];
@@ -389,42 +387,6 @@
   /* =============== Claude (sample capability) =============== */
   let sample = null;
   let claudeState = "pending"; // pending | ready | none | off
-  let openAIStatus;
-  async function openAI(prompt) {
-    if (!openAIStatus) openAIStatus = fetch("/api/openai/status").then(r => r.json()).then(s => !!s.available).catch(() => false);
-    if (!await openAIStatus) return null;
-    const r = await fetch("/api/openai/complete", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt }) });
-    if (!r.ok) throw new Error("OpenAI could not complete the request.");
-    return (await r.json()).text;
-  }
-  async function fillCardWithOpenAI(id) {
-    const card = S.cards.get(id);
-    if (!card?.fr || !card.en || exLines(card.ex).length >= 2) return;
-    try {
-      const have = exLines(card.ex);
-      const answer = await openAI(`Write ${2 - have.length} distinct natural B1–B2 French example sentences for the word ${JSON.stringify(card.fr)} meaning ${JSON.stringify(card.en)}. Avoid these examples ${JSON.stringify(have)}. Each line must be French - English translation. Return only the lines.`);
-      if (!answer) return;
-      const current = S.cards.get(id);
-      if (!current || current.ex !== card.ex || current.fr !== card.fr) return;
-      for (const line of exLines(answer)) {
-        const [fr, en] = exSplit(line);
-        if (fr && en && !have.some(h => norm(exSplit(h)[0]) === norm(fr))) have.push(`${fr} - ${en}`);
-        if (have.length >= 2) break;
-      }
-      if (have.length > exLines(card.ex).length) await put("cards", id, { ...current, ex: have.join("\n"), edited: todayStr() });
-    } catch (_) { toast("Example generation failed. Your card is saved; you can add examples manually."); }
-  }
-  async function reviewWithOpenAI(id, prompt) {
-    try {
-      const text = await openAI(prompt);
-      if (!text) return;
-      await writingReviewStore("writing", id, doc => {
-        if (!doc) throw new Error("Submission no longer exists");
-        return writingWithReview(doc, { id: uid(), ts: Date.now(), text, source: "ChatGPT", scope: "task" });
-      });
-      toast("ChatGPT review saved with your writing.");
-    } catch (_) { toast("ChatGPT review failed. Your writing is saved; use Copy for another AI to review it."); }
-  }
   const busy = {};
   const SAMPLE_COPY = {
     not_granted: "Claude isn't allowed on this page. Reload the page and choose Allow to use it.",
@@ -3673,7 +3635,6 @@
     ipDrop("writing--" + task);
     ui.w.viewing = id;
     autoTick("writing." + task, { min: timerElapsedMin("writing." + task) || 0 });
-    reviewWithOpenAI(id, wCorrectPrompt(task, p, text));
     toast(`Finished. It's in your writing history.${stopped ? ` The clock stopped at ${timerTaken()} min.` : ""}`);
     render(true);
     document.getElementById("w-fb")?.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -7726,9 +7687,7 @@
       const text = str(e.texts[t]);
       if (!text.trim()) return;
       const p = e.prompts[t];
-      const id = uid();
-      put("writing", id, { task: t, date: todayStr(), ts: ts + k, prompt: p.q, docs: p.docs || null, text, words: countWords(text), minutes: Math.max(1, Math.round((e.spent[t] || 0) / 60)), fb: null, source: p.source || null, mock: { id: e.id, min, up, paperTitle: e.paperTitle || "" } });
-      reviewWithOpenAI(id, wCorrectPrompt(t, p, text)).then(() => eeSyncReviewScore(e.id)).catch(() => {});
+      put("writing", uid(), { task: t, date: todayStr(), ts: ts + k, prompt: p.q, docs: p.docs || null, text, words: countWords(text), minutes: Math.max(1, Math.round((e.spent[t] || 0) / 60)), fb: null, source: p.source || null, mock: { id: e.id, min, up, paperTitle: e.paperTitle || "" } });
     });
     ipDrop(EE_IP);
     Object.assign(e, { done: true, confirm: false, view: null });
