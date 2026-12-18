@@ -16,10 +16,11 @@ const before = JSON.stringify({writing,attempts});
 const context = {list:()=>writing,EE_TASKS:['t1','t2','t3'],finishedAttempts:()=>attempts,str:v=>v==null?'':String(v),shortDate:v=>v==='2026-11-10'?'10 nov.':v,SECTION:{writing:'Écrit',eemock:'Écrit',exam:'Compréhension',comp:'Compréhension',drill:'Grammaire'},sectionOf:kind=>['drill','prod'].includes(kind)?'grammar':kind==='exam'?'comp':kind==='eemock'?'writing':kind};
 const mocks = source.slice(source.indexOf('  function eeMocks()'), source.indexOf('  // Claude corrects the mock',source.indexOf('  function eeMocks()')));
 const model = source.slice(source.indexOf('  function resultEntries()'),source.indexOf('  function resultsLink('));
+const meter = source.slice(source.indexOf('  function resultMeter('),source.indexOf('  function resultCard('));
 const dates = source.slice(source.indexOf("  const pad ="), source.indexOf("  const dow ="));
 const skills = source.slice(source.indexOf("  const skillOf ="), source.indexOf("  const examRunning ="));
-vm.createContext(context); vm.runInContext(skills+dates+mocks+model+'\nthis.results = {resultEntries,resultMatches,resultType,resultSkill};',context);
-const {resultEntries,resultMatches,resultType} = context.results;
+vm.createContext(context); vm.runInContext(skills+dates+mocks+meter+model+'\nthis.results = {resultEntries,resultMatches,resultType,resultSkill,resultMeter};',context);
+const {resultEntries,resultMatches,resultType,resultMeter} = context.results;
 const entries = resultEntries();
 assert.deepEqual(Array.from(entries,x=>x.id),['co1','w4','eemock-mock1','eemock-mock0','ce1']);
 assert.equal(entries.find(x=>x.id==='eemock-mock1').doc.score,null,'Uncorrected writing must not look like a zero score');
@@ -42,7 +43,13 @@ for (const [date, expected] of [['2026-11-08',true],['2026-11-14',true],['2026-1
 assert(inWeek({kind:'exam',skill:'co',updated:new Date(2026,10,10,12).getTime()}),'Unfinished exams use their last editing day');
 assert(!inWeek({kind:'exam',skill:'co'}),'Undated exams only appear in all dates');
 assert.equal(JSON.stringify({writing,attempts}),before,'Browsing results must not mutate any stored attempt');
-console.log('Results: grouped writing mocks, incomplete corrections, zero scores, accent-insensitive search, skill/type filters and immutable records pass.');
+assert.match(resultMeter({kind:'exam',doc:{score:25,total:39,est:458}}),/aria-valuenow="64"/,'Mock exams show correct answers, not their separate estimated NCLC score');
+assert.match(resultMeter({kind:'comp',doc:{score:0,total:39}}),/aria-valuenow="0"/,'A real zero remains a visible empty bar');
+assert.match(resultMeter({kind:'eemock',doc:{score:15}}),/aria-valuenow="75"/,'Writing mock scores use their existing 20-point scale');
+assert.match(resultMeter({kind:'drill',doc:{score:3,total:2}}),/aria-valuenow="100"/,'Bars stay within their visual range even with legacy over-max scores');
+assert.equal(resultMeter({kind:'writing',doc:{fb:null}}),'','Unscored writing does not display a misleading bar');
+assert.equal(resultMeter({kind:'comp',doc:{score:3,total:0}}),'','Invalid totals do not render a bar');
+console.log('Results: grouped writing mocks, incomplete corrections, zero scores, accessible score bars, accent-insensitive search, skill/type filters and immutable records pass.');
 
 // Render the actual mock history with both pending and graded results. A pending score
 // belongs to the whole mock, even when only one of its three tasks has received feedback.

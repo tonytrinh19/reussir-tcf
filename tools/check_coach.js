@@ -47,11 +47,13 @@ const vocabCards = new Map(Array.from({length:20},(_,i)=>['new-'+i,{id:'new-'+i,
 for(let i=0;i<20;i++)vocabCards.set('gap-'+i,{id:'gap-'+i,theme:'gap',en:'meaning'});
 let vocabDue = 12;
 let vocabMisses = [];
+let vocabWent = null, vocabLaunch = null;
 const vocabContext = vm.createContext({
   ui:{vCount:10,vocab:null}, S:{srs:new Map()}, THEME:{daily:{label:'Daily life'},gap:{label:'Gap words'},empty:{label:'Empty theme'}}, BACKLOG:60, VOCAB_REVIEW_LIMIT:100, SWITCH_MIN:2,
   allCards:()=>vocabCards, dueIds:()=>Array.from({length:vocabDue},(_,i)=>'due-'+i), myPace:()=>({rc:30,nc:30}),
-  wentOf:()=>null, didOf:()=>({}), defaultTheme:()=> 'daily', themeCards:(th,cards)=>[...cards.values()].filter(c=>c.theme===th),
-  isNew:()=>true, addDays:()=>'', list:()=>vocabMisses, recentCats:()=>({top:[]}), mondayOf:()=> '2026-12-07', chip:t=>t,
+  wentOf:()=>vocabWent, didOf:(w)=>w||{}, defaultTheme:()=> 'daily', themeCards:(th,cards)=>[...cards.values()].filter(c=>c.theme===th),
+  isNew:()=>true, addDays:()=> '', list:()=>vocabMisses, recentCats:()=>({top:[]}), mondayOf:()=> '2026-12-07', chip:t=>t,
+  vocabStart:(mode,count)=>{vocabLaunch=[mode,count];}, goTo:()=>{},
 });
 vm.runInContext(source.slice(source.indexOf('  function vocabStep('),source.indexOf('  function writingStep('))+'\nthis.vocabTest=vocabStep;',vocabContext);
 const vocabTask=vocabContext.vocabTest;
@@ -75,7 +77,11 @@ vocabDue=60;
 voc=vocabTask(['voc',10,'Review only','','','vocab.review'],'p3b0','2026-12-08');
 assert.deepEqual(Array.from(voc.parts,p=>p.kind),['review'],'A 60-card backlog keeps the day review-only');
 assert.match(voc.adapted,/new cards wait until fewer than 60/);
-vocabDue=120;
+vocabDue=12; vocabWent={review:true}; vocabContext.ui.vCount=15; vocabLaunch=null;
+voc=vocabTask(['voc',10,'Review only','','','vocab.review'],'p3b0','2026-12-08');
+voc.launch();
+assert.deepEqual(vocabLaunch,['new',5],'The daily add-on starts only five new cards even when a larger deck amount is selected');
+vocabDue=120; vocabWent=null;
 voc=vocabTask(['voc',10,'Review only','','','vocab.review'],'p3b0','2026-12-08');
 assert.match(voc.line1,/Review 100 of 120 due cards this session/,'The daily task distinguishes the session size from the total due backlog');
 assert.match(voc.adapted,/20 will remain due/,'The daily task explains what remains for a later session');

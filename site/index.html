@@ -3061,6 +3061,10 @@ button.bt-h:hover .bt-x, .btile.open .bt-x { background: var(--accent); color: v
 .result-copy h3,.resume-card h3 { font-size:17px; line-height:1.4; margin:7px 0 5px; overflow-wrap:anywhere; }
 .result-meta { display:flex; flex-wrap:wrap; gap:4px 10px; font-size:12px; color:var(--ink-3); }
 .result-meta span:first-child { font-weight:800; color:var(--ink-2); }
+.result-meter { display:flex; align-items:center; gap:8px; width:min(180px,100%); margin-top:10px; color:var(--result-ink,var(--accent)); }
+.result-meter-track { flex:1; min-width:54px; height:7px; overflow:hidden; border-radius:99px; background:var(--sunk); }
+.result-meter-track > span { display:block; width:var(--result-progress); height:100%; border-radius:inherit; background:currentColor; }
+.result-meter > b { color:var(--ink-2); font-size:11px; font-variant-numeric:tabular-nums; }
 .result-outcome { display:flex; flex-direction:column; align-items:flex-end; gap:8px; min-width:130px; max-width:220px; text-align:right; }
 .result-outcome strong { font-size:20px; line-height:1.3; color:var(--accent); font-variant-numeric:tabular-nums; }
 .result-outcome strong.result-pending { font-size:14px; padding:5px 10px; border-radius:99px; color:var(--amber); background:var(--amber-soft); }
