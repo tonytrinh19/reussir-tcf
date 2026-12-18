@@ -7541,7 +7541,7 @@
       ${greet(rm[0], rm[1], rm[2], "sm")}
       <p class="lede">${lede}${due ? ` ${due} card${due > 1 ? "s are" : " is"} still due.` : ""}</p>
       ${missedVocabWords(v)}
-      <div class="row"><button class="btn primary" data-act="v-close">Back to the deck</button>${due ? `<button class="btn" data-act="v-start" data-mode="review">Review the rest</button>` : ""}${v.mode === "practice" ? `<button class="btn" data-act="v-start" data-mode="practice">Practise more</button>` : ""}</div>
+      <div class="row"><button class="btn primary" data-act="v-close">Back to the deck</button>${v.mode === "review" ? `<button class="btn ghost" data-act="v-today">Back to today</button>` : ""}${due ? `<button class="btn" data-act="v-start" data-mode="review">Review the rest</button>` : ""}${v.mode === "practice" ? `<button class="btn" data-act="v-start" data-mode="practice">Practise more</button>` : ""}</div>
     </section></div>`;
   }
 
@@ -9799,6 +9799,7 @@
       render(true);
     },
     "v-close": () => { ui.vocab = null; render(true); },
+    "v-today": () => { ui.vocab = null; goTo("#today"); },
     "library-theme": selectLibraryTheme,
     "library-find": () => {
       const input = document.getElementById("library-query");
