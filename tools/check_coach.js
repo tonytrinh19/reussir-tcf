@@ -46,7 +46,7 @@ console.log('Coach: two-week rotation, one fewer block, preserved free practice/
 const vocabCards = new Map(Array.from({length:20},(_,i)=>['new-'+i,{id:'new-'+i,theme:'daily',en:'meaning'}]));
 let vocabDue = 12, vocabWent = null, vocabLaunch = null;
 const vocabContext = vm.createContext({
-  ui:{vCount:10,vocab:null}, S:{srs:new Map()}, THEME:{daily:{label:'Daily life'}}, BACKLOG:60, SWITCH_MIN:2,
+  ui:{vCount:10,vocab:null}, S:{srs:new Map()}, THEME:{daily:{label:'Daily life'}}, BACKLOG:60, VOCAB_REVIEW_LIMIT:100, SWITCH_MIN:2,
   allCards:()=>vocabCards, dueIds:()=>Array.from({length:vocabDue},(_,i)=>'due-'+i), myPace:()=>({rc:30,nc:30}),
   wentOf:()=>vocabWent, didOf:(w)=>w||{}, defaultTheme:()=> 'daily', themeCards:(th,cards)=>[...cards.values()].filter(c=>c.theme===th),
   isNew:()=>true, addDays:()=>'', list:()=>[], recentCats:()=>({top:[]}), mondayOf:()=> '2026-12-07', chip:t=>t,
@@ -72,6 +72,11 @@ vocabDue=12; vocabWent={review:true}; vocabContext.ui.vCount=15; vocabLaunch=nul
 voc=vocabTask(['voc',10,'Review only','','','vocab.review'],'p3b0','2026-12-08');
 voc.launch();
 assert.deepEqual(vocabLaunch,['new',5],'The daily add-on starts only five new cards even when a larger deck amount is selected');
+vocabDue=120; vocabWent=null;
+voc=vocabTask(['voc',10,'Review only','','','vocab.review'],'p3b0','2026-12-08');
+assert.match(voc.line1,/Review 100 of 120 due cards this session/,'The daily task distinguishes the session size from the total due backlog');
+assert.match(voc.adapted,/20 will remain due/,'The daily task explains what remains for a later session');
+assert.equal(voc.parts[0].min,50,'The daily estimate matches the review-session cap');
 console.log('Daily vocabulary: five extra words on review days, chosen counts on themed days and the 60-card backlog guard pass.');
 
 // Run the profile against the site's own first-attempt filters, curricula and saved-record shapes.

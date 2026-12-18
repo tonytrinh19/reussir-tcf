@@ -150,6 +150,8 @@ startContext.startVocab("new",5);
 assert.equal(startContext.ui.vocab.total,5,"A daily task override starts exactly five new cards");
 startContext.startVocab("new");
 assert.equal(startContext.ui.vocab.total,15,"The deck page keeps using the learner's selected amount");
+assert(app.includes('Start review${due.length ? ` (${reviewCount})` : ""}'), "The review button shows the number of cards this session will include");
+assert(app.includes("Review sessions cover up to ${VOCAB_REVIEW_LIMIT} cards"), "The review page explains when a due backlog exceeds one session");
 console.log("Vocabulary amounts: 5, 10 and 15 options render with the selected value pressed.");
 console.log("Card IDs: source cards, local overrides, unique entries, existing IDs and review schedules preserved.");
 
