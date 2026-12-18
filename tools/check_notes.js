@@ -148,6 +148,18 @@ assert.match(doneContext.vocabDone(), /data-act="v-today"/, "Review recaps offer
 doneContext.ui.vocab={mode:"new",queue:[],ok:2,miss:0,total:2};
 assert.doesNotMatch(doneContext.vocabDone(), /data-act="v-today"/, "The daily-plan shortcut is specific to review recaps");
 assert(app.includes('"v-today": () => { ui.vocab = null; goTo("#today"); }'), "Returning to today closes the finished review session");
+const startCode = app.slice(app.indexOf("  function vocabStart(mode"), app.indexOf("  function vocabAdvance()"));
+const newDeck = new Map(Array.from({length:20},(_,i)=>[`daily-${i}`,{id:`daily-${i}`,theme:"daily",en:"meaning"}]));
+const startContext = vm.createContext({
+  ui:{vTheme:"daily",vCount:15}, S:{srs:new Map()}, VOCAB_V:2, allCards:()=>newDeck,
+  dueIds:()=>[], themeCards:(theme,cards)=>[...cards.values()].filter(c=>c.theme===theme), isNew:()=>true,
+  defaultTheme:()=>"daily", toast:()=>{}, render:()=>{}, window:{scrollTo:()=>{}}, lastGrade:0,
+});
+vm.runInContext(startCode+"\nthis.startVocab=vocabStart;",startContext);
+startContext.startVocab("new",5);
+assert.equal(startContext.ui.vocab.total,5,"A daily task override starts exactly five new cards");
+startContext.startVocab("new");
+assert.equal(startContext.ui.vocab.total,15,"The deck page keeps using the learner's selected amount");
 assert(app.includes('Start review${due.length ? ` (${reviewCount})` : ""}'), "The review button shows the number of cards this session will include");
 assert(app.includes("Review sessions cover up to ${VOCAB_REVIEW_LIMIT} cards"), "The review page explains when a due backlog exceeds one session");
 console.log("Vocabulary amounts: 5, 10 and 15 options render with the selected value pressed.");

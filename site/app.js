@@ -960,7 +960,7 @@
       launch: () => {
         if (ui.vocab && !ui.vocab.finished) { goTo("#vocab"); return; }
         const p = cur || parts[0];
-        if (p && p.kind === "new") { ui.vTheme = theme; vocabStart("new"); } else if (p) vocabStart("review");
+        if (p && p.kind === "new") { ui.vTheme = theme; vocabStart("new", nNew); } else if (p) vocabStart("review");
         goTo("#vocab");
       },
     };
@@ -2761,7 +2761,7 @@
       .sort((a, b) => str(a[1].rec).localeCompare(str(b[1].rec)) || str(a[1].last).localeCompare(str(b[1].last)))
       .map(([id]) => id);
   }
-  function vocabStart(mode) {
+  function vocabStart(mode, countOverride) {
     const cards = allCards();
     let ids;
     if (mode === "review") {
@@ -2775,7 +2775,8 @@
     } else {
       mode = "new";
       const th = ui.vTheme || defaultTheme();
-      ids = themeCards(th, cards).filter(isNew).slice(0, ui.vCount).map((c) => c.id);
+      const count = Number.isFinite(countOverride) ? countOverride : ui.vCount;
+      ids = themeCards(th, cards).filter(isNew).slice(0, count).map((c) => c.id);
       if (!ids.length) { toast("No new cards left in this theme. Build more with Claude, or pick another theme."); return; }
     }
     const k = mode === "new" ? "show" : mode === "practice" ? "prac" : "rev";
@@ -8500,6 +8501,18 @@
   function resultReturn() {
     return ui.hist.backHash ? `<div><button class="btn ghost sm" data-act="h-return">← Retour aux résultats</button></div>` : "";
   }
+  function resultMeter(x) {
+    const d = x.doc || x;
+    let value, total;
+    if (x.kind === "exam") { value = d.score; total = d.total; }
+    else if (x.kind === "eemock") { value = d.score; total = 20; }
+    else if (x.kind === "writing") { value = d.fb?.score20; total = 20; }
+    else if (["drill", "comp"].includes(x.kind)) { value = d.score; total = d.total; }
+    if (value == null || !Number.isFinite(Number(value)) || !Number.isFinite(Number(total)) || Number(total) <= 0) return "";
+    value = Number(value); total = Number(total);
+    const percent = Math.round(Math.max(0, Math.min(1, value / total)) * 100);
+    return `<div class="result-meter" role="progressbar" aria-label="Score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}" aria-valuetext="${value} / ${total} (${percent}%)"><span class="result-meter-track" aria-hidden="true"><span style="--result-progress:${percent}%"></span></span><b aria-hidden="true">${percent}%</b></div>`;
+  }
   function resultCard(x, retakes) {
     const d = x.doc, skill = resultSkill(x), exam = resultType(x) === "exam";
     const icon = skill === "grammar" ? "grammar" : skill === "co" ? "listen" : skill === "ce" ? "read" : "writing";
@@ -8515,7 +8528,7 @@
     return `<article class="result-card" data-skill="${esc(skill)}" id="h-${esc(x.id)}" tabindex="-1">
       <div class="result-symbol" aria-hidden="true">${ico(icon)}</div>
       <div class="result-copy"><div class="result-meta"><span>${esc(label)}</span><span>${exam ? "Examen blanc" : "Exercice"}</span></div>
-        <h3>${esc(x.title)}</h3>${x.kind === "exam" && retakes.has(x.id) ? `<p class="small muted">Nouvelle tentative · hors estimation NCLC</p>` : ""}${detail ? `<p class="small muted">${esc(detail)}</p>` : ""}
+        <h3>${esc(x.title)}</h3>${x.kind === "exam" && retakes.has(x.id) ? `<p class="small muted">Nouvelle tentative · hors estimation NCLC</p>` : ""}${detail ? `<p class="small muted">${esc(detail)}</p>` : ""}${resultMeter(x)}
         ${x.kind === "eemock" ? `<div class="result-tasks">${EE_TASKS.map((t, i) => `<span>${esc(T.WRITING[t].name)} <b>${!d.tasks[t] ? "Non rendue" : d.scores[i] == null ? arr(d.tasks[t].aiReviews).length ? "Avis enregistré" : "À corriger" : d.scores[i] + "/20"}</b></span>`).join("")}</div>` : ""}
       </div>
       <div class="result-outcome"><strong class="${waiting ? "result-pending" : ""}">${esc(summary)}</strong>${score != null && exam ? nclcTag(score, x.kind === "eemock" ? "ee" : skill) : ""}
@@ -10368,5 +10381,17 @@
     c.use("sample").then((s) => { sample = s || null; claudeState = s ? "ready" : "none"; render(false); }, () => { claudeState = "none"; render(false); });
     c.use("db").then((db) => { if (db) useDb(db); else useLocal(); }, () => useLocal());
   }
+  // Keep the daily plan current across midnight and after a suspended tab wakes.
+  let displayedDay = todayStr();
+  function checkLocalDay() {
+    const day = todayStr();
+    if (day === displayedDay) return;
+    if (ui.day === displayedDay) ui.day = null;
+    displayedDay = day;
+    if (route.view === "today") render(false);
+  }
+  setInterval(checkLocalDay, 30000);
+  window.addEventListener("focus", checkLocalDay);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) checkLocalDay(); });
   boot();
 })();
