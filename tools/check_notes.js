@@ -138,6 +138,8 @@ assert.equal(countContext.estimateMinutes(120, 100, 30), 50, "Review estimates r
 assert.match(app, /role="group" aria-label="How many">\$\{vocabCountButtons\(\)\}/);
 assert.match(app, /class="deck-estimate small muted num">≈ \$\{hm\(newEstimate\)\}/, "The estimated duration appears next to the selected new-card amount");
 assert.match(app, /class="deck-estimate small muted num">≈ \$\{hm\(reviewEstimate\)\}/, "The estimated duration appears beside the review action too");
+assert(app.includes('Start review${due.length ? ` (${reviewCount})` : ""}'), "The review button shows the number of cards this session will include");
+assert(app.includes("Review sessions cover up to ${VOCAB_REVIEW_LIMIT} cards"), "The review page explains when a due backlog exceeds one session");
 console.log("Vocabulary amounts: 5, 10 and 15 options render with the selected value pressed.");
 console.log("Card IDs: source cards, local overrides, unique entries, existing IDs and review schedules preserved.");
 
