@@ -148,6 +148,8 @@ assert.match(doneContext.vocabDone(), /data-act="v-today"/, "Review recaps offer
 doneContext.ui.vocab={mode:"new",queue:[],ok:2,miss:0,total:2};
 assert.doesNotMatch(doneContext.vocabDone(), /data-act="v-today"/, "The daily-plan shortcut is specific to review recaps");
 assert(app.includes('"v-today": () => { ui.vocab = null; goTo("#today"); }'), "Returning to today closes the finished review session");
+assert(app.includes('Start review${due.length ? ` (${reviewCount})` : ""}'), "The review button shows the number of cards this session will include");
+assert(app.includes("Review sessions cover up to ${VOCAB_REVIEW_LIMIT} cards"), "The review page explains when a due backlog exceeds one session");
 console.log("Vocabulary amounts: 5, 10 and 15 options render with the selected value pressed.");
 console.log("Card IDs: source cards, local overrides, unique entries, existing IDs and review schedules preserved.");
 
