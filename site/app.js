@@ -10361,5 +10361,17 @@
     c.use("sample").then((s) => { sample = s || null; claudeState = s ? "ready" : "none"; render(false); }, () => { claudeState = "none"; render(false); });
     c.use("db").then((db) => { if (db) useDb(db); else useLocal(); }, () => useLocal());
   }
+  // Keep the daily plan current across midnight and after a suspended tab wakes.
+  let displayedDay = todayStr();
+  function checkLocalDay() {
+    const day = todayStr();
+    if (day === displayedDay) return;
+    if (ui.day === displayedDay) ui.day = null;
+    displayedDay = day;
+    if (route.view === "today") render(false);
+  }
+  setInterval(checkLocalDay, 30000);
+  window.addEventListener("focus", checkLocalDay);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) checkLocalDay(); });
   boot();
 })();
