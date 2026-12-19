@@ -3044,8 +3044,17 @@ button.bt-h:hover .bt-x, .btile.open .bt-x { background: var(--accent); color: v
 .history-heading strong { font-size:17px; }
 .history-heading strong::first-letter { text-transform:uppercase; }
 .history-heading time { color:var(--ink-2); font-size:13px; }
+.history-counts { display:flex; flex-wrap:wrap; gap:5px; order:1; }
+.history-counts > span { padding:4px 9px; border-radius:99px; background:var(--accent-soft); color:var(--ink-2); font-size:12px; white-space:nowrap; }
+.history-counts b { color:var(--accent); font-variant-numeric:tabular-nums; }
+@media (max-width:620px) {
+  .history-day > summary { flex-wrap:wrap; gap:8px 12px; }
+  .history-day > summary::after { display:none; }
+  .history-counts { order:3; flex-basis:100%; padding-inline-start:60px; }
+  .history-caret { margin-inline-start:auto; }
+}
 .history-day > summary::after { content:""; flex:1; height:1px; background:var(--rule-2); }
-.history-caret { order:1; width:9px; height:9px; margin-inline-end:6px; border:solid var(--ink-2); border-width:0 2px 2px 0; transform:rotate(-45deg); }
+.history-caret { order:2; width:9px; height:9px; margin-inline-end:6px; border:solid var(--ink-2); border-width:0 2px 2px 0; transform:rotate(-45deg); }
 .history-day[open] > summary .history-caret { transform:rotate(45deg); }
 @media (prefers-reduced-motion:no-preference) { .history-caret { transition:transform var(--dur-fast); } }
 .history-entries { display:grid; gap:10px; margin:12px 0 0 23px; padding-inline-start:22px; border-inline-start:1px solid var(--rule-2); }

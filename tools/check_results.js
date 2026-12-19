@@ -21,6 +21,14 @@ const dates = source.slice(source.indexOf("  const pad ="), source.indexOf("  co
 const skills = source.slice(source.indexOf("  const skillOf ="), source.indexOf("  const examRunning ="));
 vm.createContext(context); vm.runInContext(skills+dates+mocks+meter+model+'\nthis.results = {resultEntries,resultMatches,resultType,resultSkill,resultMeter};',context);
 const {resultEntries,resultMatches,resultType,resultMeter} = context.results;
+const daysView = source.slice(source.indexOf('  function historyDays('),source.indexOf('  const historyFormats'));
+Object.assign(context,{ui:{hist:{status:'done'}},foldAttr:()=>'',frDate:d=>d,MONTHS_SHORT:['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec']});
+vm.runInContext(daysView+'\nthis.daysView=historyDays;',context);
+let dayHTML=context.daysView([{kind:'exam',date:'2026-11-14'},{kind:'writing',date:'2026-11-14'}],'2026-11-14',()=> '');
+assert.match(dayHTML,/<b>1<\/b> Exercices/); assert.match(dayHTML,/<b>1<\/b> Examens blancs/);
+context.ui.hist.status='pending';
+dayHTML=context.daysView([{kind:'exam',date:'2026-11-14'}],'2026-11-14',()=> '');
+assert.match(dayHTML,/<b>1<\/b> À reprendre/); assert.doesNotMatch(dayHTML,/Examens blancs/);
 const entries = resultEntries();
 assert.deepEqual(Array.from(entries,x=>x.id),['co1','w4','eemock-mock1','eemock-mock0','ce1']);
 assert.equal(entries.find(x=>x.id==='eemock-mock1').doc.score,null,'Uncorrected writing must not look like a zero score');

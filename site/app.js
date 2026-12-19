@@ -8583,9 +8583,14 @@
     return [...groups].sort(([a], [b]) => b.localeCompare(a)).map(([day, items]) => {
       const date = day && parse(day);
       const caption = !day ? "Date inconnue" : day === today ? "Aujourd’hui" : day === yesterday ? "Hier" : DAYS[dow(day)];
+      const counts = ui.hist.status === "pending" ? [["À reprendre", items.length]] : [
+        ["Exercices", items.filter(x => resultType(x) === "exercise").length],
+        ["Examens blancs", items.filter(x => resultType(x) === "exam").length],
+      ];
       return `<details class="history-day" ${foldAttr("history-day-" + ui.hist.status + "-" + day, true)}>
         <summary><span class="history-stamp" aria-hidden="true">${day ? `<small>${MONTHS_SHORT[date.getMonth()]}</small><b>${date.getDate()}</b>` : ico("papers")}</span>
           <span class="history-heading"><strong>${caption}</strong>${day ? `<time datetime="${day}">${frDate(day)}</time>` : ""}</span>
+          <span class="history-counts">${counts.filter(([, n]) => n).map(([label, n]) => `<span><b>${n}</b> ${label}</span>`).join("")}</span>
           <span class="history-caret" aria-hidden="true"></span></summary>
         <div class="history-entries">${items.map(card).join("")}</div></details>`;
     }).join("");
