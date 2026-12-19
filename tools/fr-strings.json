@@ -11172,7 +11172,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<span>…</span> <p>…</p> <p>…</p> … … <p>……</p> … <button>Back to the deck</button>……"
+   "<span>…</span> <p>…</p> <p>…</p> … … <p>……</p> … <button>Back to the deck</button>………"
   ]
  },
  {
@@ -14987,6 +14987,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
+   "Discard the draft and switch",
    "A new prompt would leave your draft answering the wrong question, so the draft would be discarded. <button>Discard the draft and switch</button><button>Keep my draft</button>"
   ]
  },
@@ -31568,8 +31569,10 @@
   "id": "bc25a59c9277",
   "text": "Rewrite from memory",
   "kind": "exact",
-  "where": "plan",
-  "ctx": []
+  "where": "app",
+  "ctx": [
+   "<h2>… · …</h2><button>Close</button> <p>…</p> … <summary>Your original</summary><p>…</p> <button>Rewrite from memory</button> … …"
+  ]
  },
  {
   "id": "53550931fab4",
@@ -32430,7 +32433,7 @@
   "ctx": [
    "Date … Score …",
    "<p>…</p> <p>… Log your scores here to keep them with the rest.</p> … <p>Log a score from elsewhere</p> Score Out of Source <button>Log … score at …</button>",
-   "Score"
+   "<span><span></span></span><b>…%</b>"
   ]
  },
  {
@@ -43555,7 +43558,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "<h2>… · …</h2><button>Close</button> <p>…</p> … <summary>Your original</summary><p>…</p> … …"
+   "<h2>… · …</h2><button>Close</button> <p>…</p> … <summary>Your original</summary><p>…</p> <button>Rewrite from memory</button> … …"
   ]
  },
  {

@@ -982,7 +982,7 @@
       const best = ws.filter((x) => x.date >= mon).sort((a, b2) => (Number(b2.fb.score20) || 0) - (Number(a.fb.score20) || 0))[0] || ws[0];
       const WW = best && T.WRITING[best.task];
       return { go: "writing", line1: best ? `Your ${WW ? WW.name : "text"} of ${shortDate(best.date)}: reread the correction, close it, write it again.` : "No corrected text yet this week.", line2: "Then compare: are the corrected forms in it?", chips: [], parts: [{ kind: "write", tok: "writing", done: !!did.write, min: b[1] }], min: b[1],
-        launch: () => { if (best) { ui.w.task = best.task; ui.w.viewing = best.id; goTo("#writing." + best.task); } else goTo("#writing"); } };
+        launch: () => { if (best) writingRewrite(best.id); else goTo("#writing"); } };
     }
     const W = T.WRITING[task], own = writeMin(task);
     const est = (own || W.exam + 3) + 5;
@@ -3461,6 +3461,10 @@
   function writingRestore(task) {
     const ip = ipGet("writing--" + task);
     if (!ip) return false;
+    if (list("writing").some(w => w.task === task && w.text === ip.text && w.prompt === ip.prompt?.q)) {
+      writingNextTopic(task);
+      return true;
+    }
     ui.w.text[task] = str(ip.text);
     ui.w.checks[task] = Object.assign({}, ip.checks);
     if (Number.isFinite(ip.idx)) ui.w.idx[task] = ip.idx;
@@ -3468,6 +3472,32 @@
     // If a built-in prompt has changed since, keep the one the draft answers.
     if (!ip.gen && ip.prompt && wPrompt(task).q !== ip.prompt.q) ui.w.gen[task] = Object.assign({}, ip.prompt, { kept: true });
     return true;
+  }
+  // Start the next exercise with an unused prompt, or the least recently used one.
+  function writingNextTopic(task) {
+    const W = T.WRITING[task], lastAt = new Map();
+    list("writing").filter(x => x.task === task).forEach(x => lastAt.set(x.prompt, Math.max(lastAt.get(x.prompt) || 0, x.ts || 0)));
+    const prompts = W.prompts.map((p, i) => ({ i, q: typeof p === "string" ? p : p.q }));
+    const next = prompts.find(p => !lastAt.has(p.q)) || prompts.slice().sort((a, b) => lastAt.get(a.q) - lastAt.get(b.q))[0];
+    ipDrop("writing--" + task);
+    ui.w.text[task] = "";
+    ui.w.checks[task] = {};
+    ui.w.gen[task] = null;
+    if (next) ui.w.idx[task] = next.i;
+  }
+  function writingRewrite(id) {
+    const doc = S.writing.get(id);
+    if (!doc || !T.WRITING[doc.task]) return;
+    const task = doc.task;
+    if ((str(ui.w.text[task]).trim() || ipGet("writing--" + task)) && !window.confirm("Discard the draft and switch")) return;
+    ipDrop("writing--" + task);
+    ui.w.task = task;
+    ui.w.text[task] = "";
+    ui.w.checks[task] = {};
+    ui.w.gen[task] = { q: doc.prompt, docs: doc.docs || null, kept: true };
+    ui.w.viewing = null;
+    goTo("#writing." + task);
+    render(true);
   }
   // A new prompt would leave the draft answering the wrong question, so ask before throwing it away.
   function wDraftGuard(act) {
@@ -3579,6 +3609,7 @@
     minePrepSoon("w-" + id);
     ui.w.viewing = id;
     autoTick("writing." + task, { min: timerElapsedMin("writing." + task) || 0 });
+    if (ui.w.text[task] === text) writingNextTopic(task);
     render(true);
     const fe = document.getElementById("w-fb");
     if (fe) fe.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -3635,6 +3666,7 @@
     ipDrop("writing--" + task);
     ui.w.viewing = id;
     autoTick("writing." + task, { min: timerElapsedMin("writing." + task) || 0 });
+    writingNextTopic(task);
     toast(`Finished. It's in your writing history.${stopped ? ` The clock stopped at ${timerTaken()} min.` : ""}`);
     render(true);
     document.getElementById("w-fb")?.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -8003,6 +8035,7 @@
       <p class="small muted fr">${typo(doc.prompt || "")}</p>
       ${fb ? writingFeedbackBody(id, doc, fb, latest?.source || "", true) : `<div class="flags"><span class="pill">${doc.words} words</span><span class="pill">Not corrected</span></div>`}
       <details class="fold" ${fb ? "" : "open"}><summary>Your original</summary><p class="corrected seyes" style="margin-top:10px">${esc(doc.text)}</p></details>
+      <div><button class="btn sm" data-act="w-rewrite" data-id="${esc(id)}">Rewrite from memory</button></div>
       ${writingReviewForm(id, `data-id="${esc(id)}"`, [{ ...doc, id }])}
       ${writingReviews(doc, id)}
     </section>`;
@@ -9904,6 +9937,7 @@
     "w-review-cancel": () => { if (!ui.wReview?.saving) { ui.wReview = null; render(true); } },
     "w-clear": () => { const t = ui.w.task; ipDrop("writing--" + t); ui.w.text[t] = ""; ui.w.checks[t] = {}; ui.confirm = ""; render(true); },
     "w-open": (el) => { ui.w.viewing = el.dataset.id; render(true); const fe = document.getElementById("w-fb"); if (fe) fe.scrollIntoView({ block: "start", behavior: "smooth" }); },
+    "w-rewrite": (el) => writingRewrite(el.dataset.id),
     "w-close": () => { ui.w.viewing = null; render(true); },
     "w-del": (el) => { if (ui.w.viewing === el.dataset.id) ui.w.viewing = null; ui.confirm = ""; remove("writing", el.dataset.id); },
     // The Examen blanc EE (#writing.mock).
