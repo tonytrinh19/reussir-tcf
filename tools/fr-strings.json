@@ -13392,6 +13392,15 @@
   "ctx": []
  },
  {
+  "id": "ec898362fe95",
+  "text": "Collapse all",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<button>Expand all</button><button>Collapse all</button>"
+  ]
+ },
+ {
   "id": "e74e9e249ced",
   "text": "Collocations and connectors are worth more than isolated nouns.",
   "kind": "exact",
@@ -17157,6 +17166,15 @@
   "where": "app",
   "ctx": [
    "Exercises"
+  ]
+ },
+ {
+  "id": "2af9d498f852",
+  "text": "Expand all",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<button>Expand all</button><button>Collapse all</button>"
   ]
  },
  {

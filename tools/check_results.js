@@ -21,6 +21,14 @@ const dates = source.slice(source.indexOf("  const pad ="), source.indexOf("  co
 const skills = source.slice(source.indexOf("  const skillOf ="), source.indexOf("  const examRunning ="));
 vm.createContext(context); vm.runInContext(skills+dates+mocks+meter+model+'\nthis.results = {resultEntries,resultMatches,resultType,resultSkill,resultMeter};',context);
 const {resultEntries,resultMatches,resultType,resultMeter} = context.results;
+const folds=[{dataset:{fold:'history-day-done-1'},open:true},{dataset:{fold:'history-day-done-2'},open:false}];
+const foldContext={FOLD:{},document:{querySelectorAll:()=>folds}};
+const foldHandler=source.slice(source.indexOf('    "h-fold":'),source.indexOf('    "h-reset":'));
+vm.runInNewContext('this.actions = {'+foldHandler+'}',foldContext);
+foldContext.actions['h-fold']({dataset:{open:'false'}});
+assert(folds.every(d=>!d.open)); assert.equal(foldContext.FOLD['history-day-done-1'],false);
+foldContext.actions['h-fold']({dataset:{open:'true'}});
+assert(folds.every(d=>d.open)); assert.equal(foldContext.FOLD['history-day-done-2'],true);
 const daysView = source.slice(source.indexOf('  function historyDays('),source.indexOf('  const historyFormats'));
 Object.assign(context,{ui:{hist:{status:'done'}},foldAttr:()=>'',frDate:d=>d,MONTHS_SHORT:['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec']});
 vm.runInContext(daysView+'\nthis.daysView=historyDays;',context);

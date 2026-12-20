@@ -8621,7 +8621,8 @@
       <div class="results-status" role="group" aria-label="État des tentatives">
       <button data-act="h-status" data-status="done" aria-pressed="${!pending}">Terminés <span>${all.length}</span></button>
       <button data-act="h-status" data-status="pending" aria-pressed="${pending}">À reprendre <span>${ips.length}</span></button></div>
-      <p class="small muted" role="status" aria-live="polite">${count} résultat${count === 1 ? "" : "s"} · du plus récent au plus ancien</p>
+      <div class="row between"><p class="small muted" role="status" aria-live="polite">${count} résultat${count === 1 ? "" : "s"} · du plus récent au plus ancien</p>
+        ${count ? `<div class="row"><button class="btn ghost sm" data-act="h-fold" data-open="true">Expand all</button><button class="btn ghost sm" data-act="h-fold" data-open="false">Collapse all</button></div>` : ""}</div>
       ${count ? `<div class="results-list">${pending ? historyDays(ips, today, unfinishedCard) : historyDays(shown, today, x => resultCard(x, retakes))}</div>` : `<div class="results-empty">${ico("papers")}<h2>${filters.length ? "Aucun résultat avec ces filtres" : pending ? "Tout est à jour" : "Tes résultats commencent ici"}</h2><p>${filters.length ? "Retire un filtre pour élargir ta recherche." : pending ? "Tes exercices et examens inachevés seront disponibles ici pour les reprendre." : "Retrouve ici tes exercices, tes examens et tes corrections après chaque tentative."}</p>${filters.length ? "" : '<a class="btn primary sm" href="#comp.co">Choisir un exercice</a>'}</div>`}
       ${!pending && all.length > shown.length ? `<button class="btn" data-act="h-more">Voir plus de résultats</button>` : ""}`;
   }
@@ -9723,6 +9724,13 @@
     },
     "h-filter": (el) => { ui.hist.filter = el.dataset.f; ui.hist.limit = 30; ui.hist.open = null; document.querySelectorAll("[data-act=h-filter]").forEach(b => b.setAttribute("aria-pressed", b === el)); updateHistoryList(); },
     "h-status": (el) => { ui.hist.status = el.dataset.status; ui.hist.limit = 30; ui.hist.open = null; updateHistoryList(); document.querySelector(`[data-act=h-status][data-status="${ui.hist.status}"]`)?.focus(); },
+    "h-fold": (el) => {
+      const open = el.dataset.open === "true";
+      document.querySelectorAll(".results-list .history-day").forEach(d => {
+        if (d.dataset.fold) FOLD[d.dataset.fold] = open;
+        d.open = open;
+      });
+    },
     "h-reset": el => {
       const field = el.dataset.field;
       const defaults = { filter: "all", type: "all", period: "all", query: "" };
