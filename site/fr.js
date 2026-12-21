@@ -3023,6 +3023,7 @@ window.TCF.FR = {
 "Tes erreurs · Your mistakes": "Tes erreurs",
 "Tes examens blancs · Your mocks": "Tes examens blancs",
 "Tes notes · your scores out of 20, every task, oldest to latest": "Tes notes sur 20, pour chaque tâche, de la plus ancienne à la plus récente",
+"Tes productions écrites notées apparaîtront dans les résultats terminés.": "Tes productions écrites notées apparaîtront dans les résultats terminés.",
 "Test": "Test",
 "Texts corrected": "Textes corrigés",
 "That card was already there, so the sentence went to it.": "Cette carte existait déjà, la phrase a donc été ajoutée.",

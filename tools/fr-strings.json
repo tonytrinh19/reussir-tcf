@@ -35603,6 +35603,15 @@
   ]
  },
  {
+  "id": "89e7d49af742",
+  "text": "Tes productions écrites notées apparaîtront dans les résultats terminés.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Tes productions écrites notées apparaîtront dans les résultats terminés."
+  ]
+ },
+ {
   "id": "640ab2bae07b",
   "text": "Test",
   "kind": "exact",

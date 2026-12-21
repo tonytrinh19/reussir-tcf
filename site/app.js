@@ -8501,6 +8501,11 @@
   }
   const resultSkill = x => x.kind === "exam" ? skillOf(x.doc || x) : x.kind === "comp" ? (x.doc || x).skill : sectionOf(x.kind);
   const resultType = x => ["exam", "eemock"].includes(x.kind) ? "exam" : "exercise";
+  // Writing with a saved review but no numeric grade still needs a score.
+  function resultNeedsScore(x) {
+    const d = x.doc || x;
+    return x.kind === "writing" ? d.fb?.score20 == null : x.kind === "eemock" && d.score == null;
+  }
   const resultText = text => str(text).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   function resultDay(x) {
     const timestamp = x.updated || x.ts;
@@ -8614,17 +8619,20 @@
     const all = resultEntries().filter(matches);
     const ips = unfinished().filter(matches);
     const retakes = retakeIds();
-    const pending = ui.hist.status === "pending", shown = all.slice(0, ui.hist.limit), count = pending ? ips.length : all.length;
+    const pending = ui.hist.status === "pending", review = ui.hist.status === "review";
+    const needsScore = all.filter(resultNeedsScore), completed = review ? needsScore : all;
+    const shown = completed.slice(0, ui.hist.limit), count = pending ? ips.length : completed.length;
     const filters = activeHistoryFilters();
     const chips = filters.map(([field, text]) => `<button class="result-chip" data-act="h-reset" data-field="${field}"><span class="sr">Retirer le filtre </span><bdi>${esc(text)}</bdi><span aria-hidden="true">×</span></button>`).join("");
     return `${filters.length ? `<div class="result-filters" role="group" aria-label="Filtres actifs">${chips}${filters.length > 1 ? '<button class="result-reset" data-act="h-reset">Réinitialiser les filtres</button>' : ""}</div>` : ""}
       <div class="results-status" role="group" aria-label="État des tentatives">
-      <button data-act="h-status" data-status="done" aria-pressed="${!pending}">Terminés <span>${all.length}</span></button>
-      <button data-act="h-status" data-status="pending" aria-pressed="${pending}">À reprendre <span>${ips.length}</span></button></div>
+      <button data-act="h-status" data-status="done" aria-pressed="${!pending && !review}">Terminés <span>${all.length}</span></button>
+      <button data-act="h-status" data-status="pending" aria-pressed="${pending}">À reprendre <span>${ips.length}</span></button>
+      <button data-act="h-status" data-status="review" aria-pressed="${review}">À corriger <span>${needsScore.length}</span></button></div>
       <div class="row between"><p class="small muted" role="status" aria-live="polite">${count} résultat${count === 1 ? "" : "s"} · du plus récent au plus ancien</p>
         ${count ? `<div class="row"><button class="btn ghost sm" data-act="h-fold" data-open="true">Expand all</button><button class="btn ghost sm" data-act="h-fold" data-open="false">Collapse all</button></div>` : ""}</div>
-      ${count ? `<div class="results-list">${pending ? historyDays(ips, today, unfinishedCard) : historyDays(shown, today, x => resultCard(x, retakes))}</div>` : `<div class="results-empty">${ico("papers")}<h2>${filters.length ? "Aucun résultat avec ces filtres" : pending ? "Tout est à jour" : "Tes résultats commencent ici"}</h2><p>${filters.length ? "Retire un filtre pour élargir ta recherche." : pending ? "Tes exercices et examens inachevés seront disponibles ici pour les reprendre." : "Retrouve ici tes exercices, tes examens et tes corrections après chaque tentative."}</p>${filters.length ? "" : '<a class="btn primary sm" href="#comp.co">Choisir un exercice</a>'}</div>`}
-      ${!pending && all.length > shown.length ? `<button class="btn" data-act="h-more">Voir plus de résultats</button>` : ""}`;
+      ${count ? `<div class="results-list">${pending ? historyDays(ips, today, unfinishedCard) : historyDays(shown, today, x => resultCard(x, retakes))}</div>` : `<div class="results-empty">${ico("papers")}<h2>${filters.length ? "Aucun résultat avec ces filtres" : pending || review ? "Tout est à jour" : "Tes résultats commencent ici"}</h2><p>${filters.length ? "Retire un filtre pour élargir ta recherche." : review ? "Tes productions écrites notées apparaîtront dans les résultats terminés." : pending ? "Tes exercices et examens inachevés seront disponibles ici pour les reprendre." : "Retrouve ici tes exercices, tes examens et tes corrections après chaque tentative."}</p>${filters.length || review ? "" : '<a class="btn primary sm" href="#comp.co">Choisir un exercice</a>'}</div>`}
+      ${!pending && completed.length > shown.length ? `<button class="btn" data-act="h-more">Voir plus de résultats</button>` : ""}`;
   }
   function historyView(head, tabs) {
     return `<div class="wrap results-page">${head}${tabs}
