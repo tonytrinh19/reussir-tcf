@@ -8534,6 +8534,7 @@
       <a href="${writing ? "#writing." + ui.w.task : "#comp." + skill}"${active === "exercise" ? ' aria-current="page"' : ""}>${ico(writing ? "writing" : skill === "co" ? "listen" : "read")}Exercices</a>
       <a href="${writing ? "#writing.mock" : "#comp." + skill + ".exam"}"${active === "exam" ? ' aria-current="page"' : ""}>${ico("exam")}${paused && active !== "exam" ? "Reprendre l’examen" : "Examens blancs"}</a>
       <a href="#progress.history.${skill}.all">${ico("progress")}Mes résultats</a>
+      ${writing ? `<a href="#progress.history.writing.all.review">${ico("writing")}À corriger</a>` : ""}
     </nav>`;
   }
   function resultReturn() {
@@ -9592,7 +9593,7 @@
       if (tab === "history") {
         const key = args.join(".");
         if (ui.hist.route !== key) {
-          ui.hist = { filter: H_FILTERS.some(([k]) => k === args[1]) || args[1] === "comp" ? args[1] : "all", type: ["exam", "exercise"].includes(args[2]) ? args[2] : "all", status: args[3] === "pending" ? "pending" : "done", period: "all", query: "", limit: 30, open: null, route: key };
+          ui.hist = { filter: H_FILTERS.some(([k]) => k === args[1]) || args[1] === "comp" ? args[1] : "all", type: ["exam", "exercise"].includes(args[2]) ? args[2] : "all", status: ["pending", "review"].includes(args[3]) ? args[3] : "done", period: "all", query: "", limit: 30, open: null, route: key };
         }
         return historyView(head, tabs);
       }

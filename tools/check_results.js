@@ -176,3 +176,11 @@ assert.doesNotMatch(queueContext.historyList(),/ungraded/);
 queueContext.ui.hist.status='done';
 assert.match(queueContext.historyList(),/ungraded,zero,mock,listening/);
 console.log('Results review queue: ungraded writing, zero scores, pagination and unfinished work pass.');
+
+// Writing navigation links directly to the filtered review queue.
+const navSource=source.slice(source.indexOf('  function practiceNav('),source.indexOf('  function resultReturn('));
+const navContext={EE_IP:'writing-mock',ui:{w:{task:'t1'}},eeRunning:()=>false,ipGet:()=>null,ico:()=>'',examRunning:()=>false,XSPEC:{co:{ip:'co'}}};
+vm.runInNewContext(navSource,navContext);
+assert.match(navContext.practiceNav('writing','exercise'),/#progress\.history\.writing\.all\.review/);
+assert.doesNotMatch(navContext.practiceNav('co','exercise'),/\.review/);
+console.log('Writing navigation: direct review queue link is limited to writing practice.');
