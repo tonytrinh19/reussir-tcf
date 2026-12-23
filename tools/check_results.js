@@ -30,10 +30,13 @@ assert(folds.every(d=>!d.open)); assert.equal(foldContext.FOLD['history-day-done
 foldContext.actions['h-fold']({dataset:{open:'true'}});
 assert(folds.every(d=>d.open)); assert.equal(foldContext.FOLD['history-day-done-2'],true);
 const daysView = source.slice(source.indexOf('  function historyDays('),source.indexOf('  const historyFormats'));
+vm.runInContext(source.slice(source.indexOf('  function resultNeedsScore('),source.indexOf('  const resultText =')),context);
 Object.assign(context,{ui:{hist:{status:'done'}},foldAttr:()=>'',frDate:d=>d,MONTHS_SHORT:['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec']});
 vm.runInContext(daysView+'\nthis.daysView=historyDays;',context);
 let dayHTML=context.daysView([{kind:'exam',date:'2026-11-14'},{kind:'writing',date:'2026-11-14'}],'2026-11-14',()=> '');
 assert.match(dayHTML,/<b>1<\/b> Exercices/); assert.match(dayHTML,/<b>1<\/b> Examens blancs/);
+dayHTML=context.daysView([{kind:'writing',date:'2026-11-14',doc:{fb:null}},{kind:'writing',date:'2026-11-14',doc:{fb:{score20:0}}}],'2026-11-14',()=> '');
+assert.match(dayHTML,/<b>1<\/b> À corriger/,'Date headings show only writing awaiting a grade');
 context.ui.hist.status='pending';
 dayHTML=context.daysView([{kind:'exam',date:'2026-11-14'}],'2026-11-14',()=> '');
 assert.match(dayHTML,/<b>1<\/b> À reprendre/); assert.doesNotMatch(dayHTML,/Examens blancs/);

@@ -8592,6 +8592,7 @@
       const counts = ui.hist.status === "pending" ? [["À reprendre", items.length]] : [
         ["Exercices", items.filter(x => resultType(x) === "exercise").length],
         ["Examens blancs", items.filter(x => resultType(x) === "exam").length],
+        ...(ui.hist.status === "done" ? [["À corriger", items.filter(resultNeedsScore).length]] : []),
       ];
       return `<details class="history-day" ${foldAttr("history-day-" + ui.hist.status + "-" + day, true)}>
         <summary><span class="history-stamp" aria-hidden="true">${day ? `<small>${MONTHS_SHORT[date.getMonth()]}</small><b>${date.getDate()}</b>` : ico("papers")}</span>
