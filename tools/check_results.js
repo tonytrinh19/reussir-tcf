@@ -164,6 +164,13 @@ const queueContext = vm.createContext({
   historyDays:rows=>rows.map(x=>x.id).join(','), resultCard:()=>'', unfinishedCard:()=> '',
   esc:String, ico:()=>'', H_FILTERS:[],
 });
+const rangeSource=source.slice(source.indexOf("  function historyRange("),source.indexOf("  function activeHistoryFilters("));
+const rangeContext={addDays:(date,n)=>{const d=new Date(date+"T12:00:00Z"); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10);}};
+vm.runInNewContext(rangeSource,rangeContext);
+assert.deepEqual(Array.from(rangeContext.historyRange('today','2026-12-24')),['2026-12-24','2026-12-24']);
+assert.deepEqual(Array.from(rangeContext.historyRange('-1','2026-01-01')),['2025-12-31','2025-12-31']);
+assert.deepEqual(Array.from(rangeContext.historyRange('7','2026-12-24')),['2026-12-18','2026-12-24']);
+assert(!resultMatches({...entries[0],date:'2026-11-15',ts:0},{},'2026-11-13','2026-11-13'));
 const queueView = source.slice(source.indexOf('  const historyFormats'),source.indexOf('  function historyView('));
 vm.runInContext(queueView,queueContext);
 let queueHTML=queueContext.historyList();

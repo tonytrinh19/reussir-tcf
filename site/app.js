@@ -8603,7 +8603,12 @@
     }).join("");
   }
   const historyFormats = [["all", "Tous les formats"], ["exercise", "Exercices"], ["exam", "Examens blancs"]];
-  const historyPeriods = [["all", "Toutes les dates"], ["7", "7 derniers jours"], ["30", "30 derniers jours"]];
+  const historyPeriods = [["all", "Toutes les dates"], ["today", "Aujourd’hui"], ["-1", "Hier"], ["7", "7 derniers jours"], ["30", "30 derniers jours"]];
+  function historyRange(period, today) {
+    if (period === "today") return [today, today];
+    if (period === "-1") { const day = addDays(today, -1); return [day, day]; }
+    return [["7", "30"].includes(period) ? addDays(today, 1 - Number(period)) : "", today];
+  }
   function activeHistoryFilters() {
     const { filter, type, period, query } = ui.hist;
     const label = (options, value) => options.find(([key]) => key === value)?.[1];
@@ -8616,8 +8621,8 @@
   }
   function historyList() {
     const today = todayStr();
-    const since = ["7", "30"].includes(ui.hist.period) ? addDays(today, 1 - Number(ui.hist.period)) : "";
-    const matches = x => resultMatches(x, ui.hist, since, today);
+    const [since, until] = historyRange(ui.hist.period, today);
+    const matches = x => resultMatches(x, ui.hist, since, until);
     const all = resultEntries().filter(matches);
     const ips = unfinished().filter(matches);
     const retakes = retakeIds();

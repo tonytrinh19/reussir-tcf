@@ -5607,7 +5607,7 @@
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "<a>…Exercices</a> <a>……</a> <a>…Mes résultats</a>"
+   "<a>…Exercices</a> <a>……</a> <a>…Mes résultats</a> …"
   ]
  },
  {
@@ -17138,7 +17138,7 @@
   "where": "app",
   "ctx": [
    "Exercices",
-   "<a>…Exercices</a> <a>……</a> <a>…Mes résultats</a>"
+   "<a>…Exercices</a> <a>……</a> <a>…Mes résultats</a> …"
   ]
  },
  {
@@ -27343,7 +27343,7 @@
   "kind": "exact",
   "where": "attr:aria-label",
   "ctx": [
-   "<a>…Exercices</a> <a>……</a> <a>…Mes résultats</a>"
+   "<a>…Exercices</a> <a>……</a> <a>…Mes résultats</a> …"
   ]
  },
  {
