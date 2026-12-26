@@ -165,8 +165,11 @@ const queueContext = vm.createContext({
   esc:String, ico:()=>'', H_FILTERS:[],
 });
 const rangeSource=source.slice(source.indexOf("  function historyRange("),source.indexOf("  function activeHistoryFilters("));
-const rangeContext={addDays:(date,n)=>{const d=new Date(date+"T12:00:00Z"); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10);}};
+const rangeContext={parse:s=>new Date(s+"T12:00:00Z"),ymd:d=>Number.isFinite(d.getTime())?d.toISOString().slice(0,10):"",addDays:(date,n)=>{const d=new Date(date+"T12:00:00Z"); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10);}};
 vm.runInNewContext(rangeSource,rangeContext);
+assert.deepEqual(Array.from(rangeContext.historyRange('custom','2026-12-24','2026-05-12')),['2026-05-12','2026-05-12']);
+assert.deepEqual(Array.from(rangeContext.historyRange('custom','2026-12-24','2026-02-31')),['2026-12-24','2026-12-24']);
+assert(!rangeContext.validHistoryDate('2027-01-01','2026-12-24'));
 assert.deepEqual(Array.from(rangeContext.historyRange('today','2026-12-24')),['2026-12-24','2026-12-24']);
 assert.deepEqual(Array.from(rangeContext.historyRange('-1','2026-01-01')),['2025-12-31','2025-12-31']);
 assert.deepEqual(Array.from(rangeContext.historyRange('7','2026-12-24')),['2026-12-18','2026-12-24']);

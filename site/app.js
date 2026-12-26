@@ -8603,11 +8603,15 @@
     }).join("");
   }
   const historyFormats = [["all", "Tous les formats"], ["exercise", "Exercices"], ["exam", "Examens blancs"]];
-  const historyPeriods = [["all", "Toutes les dates"], ["today", "Aujourd’hui"], ["-1", "Hier"], ["7", "7 derniers jours"], ["30", "30 derniers jours"]];
-  function historyRange(period, today) {
+  const historyPeriods = [["all", "Toutes les dates"], ["today", "Aujourd’hui"], ["-1", "Hier"], ["custom", "Date"], ["7", "7 derniers jours"], ["30", "30 derniers jours"]];
+  function historyRange(period, today, date) {
+    if (period === "custom") { const day = validHistoryDate(date, today) ? date : today; return [day, day]; }
     if (period === "today") return [today, today];
     if (period === "-1") { const day = addDays(today, -1); return [day, day]; }
     return [["7", "30"].includes(period) ? addDays(today, 1 - Number(period)) : "", today];
+  }
+  function validHistoryDate(date, today) {
+    return /^\d{4}-\d{2}-\d{2}$/.test(date || "") && date <= today && ymd(parse(date)) === date;
   }
   function activeHistoryFilters() {
     const { filter, type, period, query } = ui.hist;
@@ -8615,13 +8619,13 @@
     return [
       ["filter", filter !== "all" && (filter === "comp" ? "Compréhension" : label(H_FILTERS, filter))],
       ["type", type !== "all" && label(historyFormats, type)],
-      ["period", period !== "all" && label(historyPeriods, period)],
+      ["period", period === "custom" ? ui.hist.date : period !== "all" && label(historyPeriods, period)],
       ["query", query.trim() && `« ${query.trim()} »`],
     ].filter(([, text]) => text);
   }
   function historyList() {
     const today = todayStr();
-    const [since, until] = historyRange(ui.hist.period, today);
+    const [since, until] = historyRange(ui.hist.period, today, ui.hist.date);
     const matches = x => resultMatches(x, ui.hist, since, until);
     const all = resultEntries().filter(matches);
     const ips = unfinished().filter(matches);
@@ -8647,7 +8651,8 @@
       <section class="results-browser" aria-label="Rechercher dans mes résultats">
         <div class="results-tools"><label class="field">Rechercher<input id="h-query" type="search" data-input="h-query" value="${esc(ui.hist.query || "")}" placeholder="Sujet, examen, date…" aria-controls="results-content"></label>
           <label class="field">Type de pratique<select id="h-type" data-change="h-type">${historyFormats.map(([value, label]) => `<option value="${value}"${(ui.hist.type || "all") === value ? " selected" : ""}>${label}</option>`).join("")}</select></label>
-          <label class="field">Période<select id="h-period" data-change="h-period">${historyPeriods.map(([value, label]) => `<option value="${value}"${ui.hist.period === value ? " selected" : ""}>${label}</option>`).join("")}</select></label></div>
+          <label class="field">Période<select id="h-period" data-change="h-period">${historyPeriods.map(([value, label]) => `<option value="${value}"${ui.hist.period === value ? " selected" : ""}>${label}</option>`).join("")}</select></label>
+          <label id="h-date-field" class="field"${ui.hist.period === "custom" ? "" : " hidden"}>Date<input id="h-date" type="date" data-change="h-date" max="${todayStr()}" value="${validHistoryDate(ui.hist.date, todayStr()) ? ui.hist.date : todayStr()}" aria-controls="results-content"></label></div>
         <div class="results-skills" role="group" aria-label="Compétence">${H_FILTERS.map(([k, l]) => `<button data-act="h-filter" data-f="${k}" aria-pressed="${ui.hist.filter === k}">${l}</button>`).join("")}</div>
         <div id="results-content" class="stack">${historyList()}</div>
       </section></div>`;
@@ -9754,6 +9759,8 @@
       ui.hist.limit = 30;
       ui.hist.open = null;
       for (const key of ["query", "type", "period"]) document.getElementById("h-" + key).value = ui.hist[key];
+      const dateField = document.getElementById("h-date-field");
+      if (dateField) dateField.hidden = ui.hist.period !== "custom";
       document.querySelectorAll("[data-act=h-filter]").forEach(b => b.setAttribute("aria-pressed", b.dataset.f === ui.hist.filter));
       updateHistoryList();
       const control = field === "filter" ? document.querySelector('[data-act=h-filter][data-f="all"]') : document.getElementById("h-" + (field || "query"));
@@ -10150,7 +10157,17 @@
       else drillMissFilters.delete(el.dataset.key);
       el.closest(".dr-round").classList.toggle("dr-misses-only", el.checked);
     },
-    "h-period": (el) => { ui.hist.period = el.value; ui.hist.limit = 30; ui.hist.open = null; updateHistoryList(); },
+    "h-period": (el) => {
+      ui.hist.period = el.value; ui.hist.limit = 30; ui.hist.open = null;
+      const field = document.getElementById("h-date-field"), date = document.getElementById("h-date");
+      if (field) field.hidden = el.value !== "custom";
+      if (el.value === "custom") ui.hist.date = date?.value || todayStr();
+      updateHistoryList();
+    },
+    "h-date": (el) => {
+      if (!validHistoryDate(el.value, todayStr())) return;
+      ui.hist.date = el.value; ui.hist.limit = 30; ui.hist.open = null; updateHistoryList();
+    },
     "h-type": (el) => { ui.hist.type = el.value; ui.hist.limit = 30; ui.hist.open = null; updateHistoryList(); },
     "ee-paper": (el) => { ui.form["ee-paper"] = el.value; render(true); document.getElementById("ee-paper")?.focus(); },
     "library-theme": selectLibraryTheme,

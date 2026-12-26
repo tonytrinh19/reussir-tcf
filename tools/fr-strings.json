@@ -30319,7 +30319,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "…… <p>Ton carnet de pratique</p><h2>Mes résultats</h2><p>Reprends un exercice, retrouve une correction et suis tes examens au même endroit.</p> <span>…</span> Rechercher Type de pratique … Période … … …"
+   "…… <p>Ton carnet de pratique</p><h2>Mes résultats</h2><p>Reprends un exercice, retrouve une correction et suis tes examens au même endroit.</p> <span>…</span> Rechercher Type de pratique … Période … Date … …"
   ]
  },
  {
@@ -34870,7 +34870,7 @@
   "kind": "exact",
   "where": "attr:placeholder",
   "ctx": [
-   "…… <p>Ton carnet de pratique</p><h2>Mes résultats</h2><p>Reprends un exercice, retrouve une correction et suis tes examens au même endroit.</p> <span>…</span> Rechercher Type de pratique … Période … … …"
+   "…… <p>Ton carnet de pratique</p><h2>Mes résultats</h2><p>Reprends un exercice, retrouve une correction et suis tes examens au même endroit.</p> <span>…</span> Rechercher Type de pratique … Période … Date … …"
   ]
  },
  {
@@ -40947,7 +40947,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "…… <p>Ton carnet de pratique</p><h2>Mes résultats</h2><p>Reprends un exercice, retrouve une correction et suis tes examens au même endroit.</p> <span>…</span> Rechercher Type de pratique … Période … … …"
+   "…… <p>Ton carnet de pratique</p><h2>Mes résultats</h2><p>Reprends un exercice, retrouve une correction et suis tes examens au même endroit.</p> <span>…</span> Rechercher Type de pratique … Période … Date … …"
   ]
  },
  {
