@@ -5607,7 +5607,7 @@
   "kind": "pattern",
   "where": "app",
   "ctx": [
-   "<a>…Exercices</a> <a>……</a> <a>…Mes résultats</a>"
+   "<a>…Exercices</a> <a>……</a> <a>…Mes résultats</a> …"
   ]
  },
  {
@@ -13392,6 +13392,15 @@
   "ctx": []
  },
  {
+  "id": "ec898362fe95",
+  "text": "Collapse all",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<button>Expand all</button><button>Collapse all</button>"
+  ]
+ },
+ {
   "id": "e74e9e249ced",
   "text": "Collocations and connectors are worth more than isolated nouns.",
   "kind": "exact",
@@ -17129,7 +17138,7 @@
   "where": "app",
   "ctx": [
    "Exercices",
-   "<a>…Exercices</a> <a>……</a> <a>…Mes résultats</a>"
+   "<a>…Exercices</a> <a>……</a> <a>…Mes résultats</a> …"
   ]
  },
  {
@@ -17157,6 +17166,15 @@
   "where": "app",
   "ctx": [
    "Exercises"
+  ]
+ },
+ {
+  "id": "2af9d498f852",
+  "text": "Expand all",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "<button>Expand all</button><button>Collapse all</button>"
   ]
  },
  {
@@ -27325,7 +27343,7 @@
   "kind": "exact",
   "where": "attr:aria-label",
   "ctx": [
-   "<a>…Exercices</a> <a>……</a> <a>…Mes résultats</a>"
+   "<a>…Exercices</a> <a>……</a> <a>…Mes résultats</a> …"
   ]
  },
  {
@@ -30301,7 +30319,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "…… <p>Ton carnet de pratique</p><h2>Mes résultats</h2><p>Reprends un exercice, retrouve une correction et suis tes examens au même endroit.</p> <span>…</span> Rechercher Type de pratique … Période … … …"
+   "…… <p>Ton carnet de pratique</p><h2>Mes résultats</h2><p>Reprends un exercice, retrouve une correction et suis tes examens au même endroit.</p> <span>…</span> Rechercher Type de pratique … Période … Date … …"
   ]
  },
  {
@@ -34852,7 +34870,7 @@
   "kind": "exact",
   "where": "attr:placeholder",
   "ctx": [
-   "…… <p>Ton carnet de pratique</p><h2>Mes résultats</h2><p>Reprends un exercice, retrouve une correction et suis tes examens au même endroit.</p> <span>…</span> Rechercher Type de pratique … Période … … …"
+   "…… <p>Ton carnet de pratique</p><h2>Mes résultats</h2><p>Reprends un exercice, retrouve une correction et suis tes examens au même endroit.</p> <span>…</span> Rechercher Type de pratique … Période … Date … …"
   ]
  },
  {
@@ -35582,6 +35600,15 @@
   "where": "app",
   "ctx": [
    "<p>Tes notes · your scores out of 20, every task, oldest to latest</p>…"
+  ]
+ },
+ {
+  "id": "89e7d49af742",
+  "text": "Tes productions écrites notées apparaîtront dans les résultats terminés.",
+  "kind": "exact",
+  "where": "app",
+  "ctx": [
+   "Tes productions écrites notées apparaîtront dans les résultats terminés."
   ]
  },
  {
@@ -40920,7 +40947,7 @@
   "kind": "exact",
   "where": "app",
   "ctx": [
-   "…… <p>Ton carnet de pratique</p><h2>Mes résultats</h2><p>Reprends un exercice, retrouve une correction et suis tes examens au même endroit.</p> <span>…</span> Rechercher Type de pratique … Période … … …"
+   "…… <p>Ton carnet de pratique</p><h2>Mes résultats</h2><p>Reprends un exercice, retrouve une correction et suis tes examens au même endroit.</p> <span>…</span> Rechercher Type de pratique … Période … Date … …"
   ]
  },
  {

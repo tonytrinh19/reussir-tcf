@@ -21,6 +21,33 @@ const dates = source.slice(source.indexOf("  const pad ="), source.indexOf("  co
 const skills = source.slice(source.indexOf("  const skillOf ="), source.indexOf("  const examRunning ="));
 vm.createContext(context); vm.runInContext(skills+dates+mocks+meter+model+'\nthis.results = {resultEntries,resultMatches,resultType,resultSkill,resultMeter};',context);
 const {resultEntries,resultMatches,resultType,resultMeter} = context.results;
+const folds=[{dataset:{fold:'history-day-done-1'},open:true},{dataset:{fold:'history-day-done-2'},open:false}];
+const foldContext={FOLD:{},document:{querySelectorAll:()=>folds}};
+const foldHandler=source.slice(source.indexOf('    "h-fold":'),source.indexOf('    "h-reset":'));
+vm.runInNewContext('this.actions = {'+foldHandler+'}',foldContext);
+foldContext.actions['h-fold']({dataset:{open:'false'}});
+assert(folds.every(d=>!d.open)); assert.equal(foldContext.FOLD['history-day-done-1'],false);
+foldContext.actions['h-fold']({dataset:{open:'true'}});
+assert(folds.every(d=>d.open)); assert.equal(foldContext.FOLD['history-day-done-2'],true);
+const daysView = source.slice(source.indexOf('  function historyDays('),source.indexOf('  const historyFormats'));
+vm.runInContext(source.slice(source.indexOf('  function resultNeedsScore('),source.indexOf('  const resultText =')),context);
+Object.assign(context,{ui:{hist:{status:'done'}},foldAttr:()=>'',frDate:d=>d,MONTHS_SHORT:['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec']});
+vm.runInContext(daysView+'\nthis.daysView=historyDays;',context);
+let dayHTML=context.daysView([{kind:'exam',date:'2026-11-14'},{kind:'writing',date:'2026-11-14'}],'2026-11-14',()=> '');
+assert.match(dayHTML,/<b>1<\/b> Exercices/); assert.match(dayHTML,/<b>1<\/b> Examens blancs/);
+dayHTML=context.daysView([{kind:'writing',date:'2026-11-14',doc:{fb:null}},{kind:'writing',date:'2026-11-14',doc:{fb:{score20:0}}}],'2026-11-14',()=> '');
+assert.match(dayHTML,/<b>1<\/b> À corriger/,'Date headings show only writing awaiting a grade');
+context.ui.hist.status='pending';
+dayHTML=context.daysView([{kind:'exam',date:'2026-11-14'}],'2026-11-14',()=> '');
+assert.match(dayHTML,/<b>1<\/b> À reprendre/); assert.doesNotMatch(dayHTML,/Examens blancs/);
+const needsScoreSource = source.slice(source.indexOf("  function resultNeedsScore("), source.indexOf("  const resultText ="));
+vm.runInContext(needsScoreSource + "\nthis.needsScore = resultNeedsScore;", context);
+assert(context.needsScore({kind:"writing",doc:{fb:null}}));
+assert(context.needsScore({kind:"writing",doc:{fb:{score20:null},aiReviews:[{}]}}));
+assert(!context.needsScore({kind:"writing",doc:{fb:{score20:0}}}), "Zero is a real score");
+assert(context.needsScore({kind:"eemock",doc:{score:null}}));
+assert(!context.needsScore({kind:"eemock",doc:{score:0}}));
+assert(!context.needsScore({kind:"exam",doc:{score:null}}), "Only writing needs a grade");
 const entries = resultEntries();
 assert.deepEqual(Array.from(entries,x=>x.id),['co1','w4','eemock-mock1','eemock-mock0','ce1']);
 assert.equal(entries.find(x=>x.id==='eemock-mock1').doc.score,null,'Uncorrected writing must not look like a zero score');
@@ -122,3 +149,51 @@ calendarContext.S.days.clear();
 calendarContext.finishedAttempts = () => [];
 assert.deepEqual(neighbors('2026-03-12'), ['', '']);
 console.log('Calendar: study days span years and include legacy reviews, retries and completed plan blocks.');
+
+// The review queue is a view of completed writing, independent of unfinished work.
+const queueRows = [
+  {kind:'writing',id:'ungraded',doc:{fb:null}},
+  {kind:'writing',id:'zero',doc:{fb:{score20:0}}},
+  {kind:'eemock',id:'mock',doc:{score:null}},
+  {kind:'exam',id:'listening',doc:{score:null}},
+];
+const queueContext = vm.createContext({
+  ui:{hist:{status:'review',filter:'all',type:'all',period:'all',query:'',limit:1}},
+  resultEntries:()=>queueRows, resultMatches:()=>true, resultNeedsScore:context.needsScore,
+  unfinished:()=>[{id:'draft'}], retakeIds:()=>new Set(), todayStr:()=> '2026-12-21',
+  historyDays:rows=>rows.map(x=>x.id).join(','), resultCard:()=>'', unfinishedCard:()=> '',
+  esc:String, ico:()=>'', H_FILTERS:[],
+});
+const rangeSource=source.slice(source.indexOf("  function historyRange("),source.indexOf("  function activeHistoryFilters("));
+const rangeContext={parse:s=>new Date(s+"T12:00:00Z"),ymd:d=>Number.isFinite(d.getTime())?d.toISOString().slice(0,10):"",addDays:(date,n)=>{const d=new Date(date+"T12:00:00Z"); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10);}};
+vm.runInNewContext(rangeSource,rangeContext);
+assert.deepEqual(Array.from(rangeContext.historyRange('custom','2026-12-24','2026-05-12')),['2026-05-12','2026-05-12']);
+assert.deepEqual(Array.from(rangeContext.historyRange('custom','2026-12-24','2026-02-31')),['2026-12-24','2026-12-24']);
+assert(!rangeContext.validHistoryDate('2027-01-01','2026-12-24'));
+assert.deepEqual(Array.from(rangeContext.historyRange('today','2026-12-24')),['2026-12-24','2026-12-24']);
+assert.deepEqual(Array.from(rangeContext.historyRange('-1','2026-01-01')),['2025-12-31','2025-12-31']);
+assert.deepEqual(Array.from(rangeContext.historyRange('7','2026-12-24')),['2026-12-18','2026-12-24']);
+assert(!resultMatches({...entries[0],date:'2026-11-15',ts:0},{},'2026-11-13','2026-11-13'));
+const queueView = source.slice(source.indexOf('  const historyFormats'),source.indexOf('  function historyView('));
+vm.runInContext(queueView,queueContext);
+let queueHTML=queueContext.historyList();
+assert.match(queueHTML,/data-status="review" aria-pressed="true">À corriger <span>2/);
+assert.match(queueHTML,/data-status="done" aria-pressed="false"/);
+assert.match(queueHTML,/ungraded/); assert.doesNotMatch(queueHTML,/listening|zero/);
+assert.match(queueHTML,/h-more/);
+queueContext.ui.hist.limit=10;
+assert.match(queueContext.historyList(),/ungraded,mock/);
+queueContext.ui.hist.status='pending';
+assert.match(queueContext.historyList(),/draft/);
+assert.doesNotMatch(queueContext.historyList(),/ungraded/);
+queueContext.ui.hist.status='done';
+assert.match(queueContext.historyList(),/ungraded,zero,mock,listening/);
+console.log('Results review queue: ungraded writing, zero scores, pagination and unfinished work pass.');
+
+// Writing navigation links directly to the filtered review queue.
+const navSource=source.slice(source.indexOf('  function practiceNav('),source.indexOf('  function resultReturn('));
+const navContext={EE_IP:'writing-mock',ui:{w:{task:'t1'}},eeRunning:()=>false,ipGet:()=>null,ico:()=>'',examRunning:()=>false,XSPEC:{co:{ip:'co'}}};
+vm.runInNewContext(navSource,navContext);
+assert.match(navContext.practiceNav('writing','exercise'),/#progress\.history\.writing\.all\.review/);
+assert.doesNotMatch(navContext.practiceNav('co','exercise'),/\.review/);
+console.log('Writing navigation: direct review queue link is limited to writing practice.');
